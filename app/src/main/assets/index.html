@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Page</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--surface:#161616;--ink:#fff;--muted:#a9a9ad;--line:#2f2f33;--red:#fe2c55;--cyan:#25f4ee}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+#app{display:flex;flex-direction:column;height:100%}
+main{flex:1;min-height:0;overflow-y:auto;padding:22px 18px}
+h1{font-size:30px;line-height:1.1;margin:0 0 8px}
+h2{font-size:18px;margin:26px 0 10px}
+p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
+button,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px;min-width:0}
+button.primary{background:var(--red);border-color:var(--red);font-weight:700;font-size:19px;width:100%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.warn{border-color:var(--red)}
+.big{font-size:44px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1.1}
+.over .big{color:var(--red)}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;background:var(--cyan)}.over .meter i{background:var(--red)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pair{display:flex;gap:10px;margin:12px 0}.pair label{flex:1;min-width:0}.pair input{width:100%;font-size:26px;text-align:center}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.up{color:var(--red);font-weight:700}.down{color:var(--cyan);font-weight:700}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;border-top:1px solid var(--line)}
+nav button{border:0;background:none;color:var(--muted)}nav button[aria-current]{background:var(--surface);color:var(--ink);font-weight:700}
+</style>
+<div id="app"></div>
+<script>
+const NAMES={TIKTOK:'TikTok',INSTAGRAM:'Instagram',YOUTUBE:'YouTube Shorts'};
+let tab='today',S;
+const root=document.getElementById('app');
+const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`};
+const dur=ms=>{const s=Math.floor(ms/1000);return s<60?s+'s':hm(Math.floor(s/60))};
+const sum=d=>Object.keys(NAMES).reduce((a,k)=>a+d[k],0);
+
+function refresh(){
+  const focused=document.activeElement&&document.activeElement.tagName==='INPUT';
+  S=JSON.parse(Android.state());
+  if(focused)return;
+  const y=root.querySelector('main')?.scrollTop||0;
+  if(!S.limit){if(!root.querySelector('#save'))onboard();return}
+  ({today,history,limit})[tab]();
+  root.querySelector('main').scrollTop=y;
+}
+function shell(html){
+  root.innerHTML=`<main>${html}</main><nav>${[['today','Today'],['limit','Limit'],['history','Changes']].map(([k,n])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`;
+  root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.activeElement.blur();tab=b.dataset.t;refresh();root.querySelector('main').scrollTop=0});
+}
+function picker(start){
+  return `<div class="pair"><label>Hours<input id="h" type="number" inputmode="numeric" min="0" max="24" value="${start?Math.floor(start/60):''}"></label><label>Minutes<input id="m" type="number" inputmode="numeric" min="0" max="59" value="${start?start%60:''}"></label></div>
+  <div class="chips">${[30,60,120,180].map(v=>`<button data-v="${v}">${hm(v)}</button>`).join('')}</div>
+  <button class="primary" id="save">Save my limit</button><p id="err" class="up" role="alert"></p>`;
+}
+function bindPicker(){
+  const h=root.querySelector('#h'),m=root.querySelector('#m');
+  root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{h.value=Math.floor(b.dataset.v/60);m.value=b.dataset.v%60});
+  root.querySelector('#save').onclick=()=>{
+    const a=Number(h.value||0),b=Number(m.value||0),t=a*60+b;
+    if(!Number.isInteger(t)||a<0||b<0||b>59||t<1||t>1440){root.querySelector('#err').textContent='Choose between 1 minute and 24 hours.';return}
+    document.activeElement.blur();Android.setLimit(t);tab='today';root.innerHTML='';refresh();
+  };
+}
+function onboard(){
+  root.innerHTML=`<main><h1>How much scrolling a day?</h1><p class="muted">This covers TikTok, Instagram and YouTube Shorts together. When it runs out, TikTok and Instagram open for messages only and Shorts close, until midnight.</p>${picker(0)}</main>`;
+  bindPicker();
+}
+function today(){
+  const d=S.days[6],used=sum(d),over=used>=S.limit*60000;
+  const max=Math.max(1,...S.days.map(sum));
+  shell(`${S.serviceOn?'':`<div class="card warn" style="margin:0 0 16px"><h2 style="margin-top:0">Blocking is off</h2><p>Nothing is counted or blocked until you allow it.</p><p class="small muted">Settings → Accessibility → Downloaded apps → Last Page blocking → On. If it is greyed out, open App info, tap ⋮, choose “Allow restricted settings”, then try again.</p><button class="primary" id="acc">Open Accessibility</button><button id="info" style="width:100%;margin-top:8px">Open App info</button></div>`}
+  <div class="${over?'over':''}"><h1>${over?'Messages only now.':'Today'}</h1><div class="big">${dur(used)}</div><p class="muted">of your ${hm(S.limit)} limit${over?'. Resets at midnight.':`, ${dur(S.limit*60000-used)} left`}</p><div class="meter"><i style="width:${Math.min(100,used/(S.limit*600))}%"></i></div></div>
+  <h2>By app</h2>${Object.entries(NAMES).map(([k,n])=>`<div class="row"><span>${n}</span><b>${dur(d[k])}</b></div>`).join('')}
+  <h2>Last 7 days</h2>${S.days.slice().reverse().map(x=>`<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span class="muted small">${x.day}</span><span class="small">${dur(sum(x))}</span></div><div class="meter" style="margin-top:3px"><i style="width:${sum(x)/max*100}%;background:var(--cyan)"></i></div></div>`).join('')}
+  <h2>Something not blocked right?</h2><p class="muted small">Open the screen that misbehaves, come back, copy this report and send it. It holds screen element names, not your messages.</p><button id="rep" style="width:100%">Copy screen report</button>`);
+  const q=s=>root.querySelector(s);
+  if(q('#acc')){q('#acc').onclick=()=>Android.openAccessibility();q('#info').onclick=()=>Android.openAppInfo()}
+  q('#rep').onclick=e=>{Android.copyReport();e.target.textContent='Copied'};
+}
+function limit(){
+  shell(`<h1>Daily limit</h1><p class="muted">Now ${hm(S.limit)}. Every change is recorded and takes effect right away.</p>${picker(S.limit)}`);
+  bindPicker();
+}
+function history(){
+  const c=S.changes,up=c.filter(x=>x.to>x.from),down=c.filter(x=>x.to<x.from);
+  const total=a=>a.reduce((s,x)=>s+Math.abs(x.to-x.from),0),net=S.limit-S.firstLimit;
+  shell(`<h1>Limit changes</h1><div class="card"><div class="big">${c.length}</div><p>${c.length===1?'change':'changes'} so far</p>
+  <div class="row"><span class="up">▲ Increases</span><span>${up.length}, +${hm(total(up))}</span></div>
+  <div class="row"><span class="down">▼ Decreases</span><span>${down.length}, −${hm(total(down))}</span></div>
+  <div class="row"><span>Since your first limit (${hm(S.firstLimit)})</span><b class="${net>0?'up':net<0?'down':''}">${net>0?'+':net<0?'−':''}${hm(Math.abs(net))}</b></div></div>
+  <h2>Every change</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} → ${hm(x.to)}<br><span class="muted small">${new Date(x.at).toLocaleString()}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):'<p class="muted">You have not changed your limit yet.</p>'}`);
+}
+refresh();
+setInterval(()=>{if(S&&S.limit&&tab!=='limit')refresh()},3000);
+</script>
