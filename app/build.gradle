@@ -3,7 +3,7 @@ android {
     namespace 'app.lastpage'
     compileSdk 35
     defaultConfig {
-        applicationId 'app.lastpage'
+        applicationId 'app.lastpage.lite'
         minSdk 26
         targetSdk 35
         versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')

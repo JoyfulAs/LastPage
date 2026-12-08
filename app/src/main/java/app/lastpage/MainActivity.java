@@ -1,9 +1,6 @@
 package app.lastpage;
 
 import android.app.Activity;
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -33,29 +30,21 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        GuardService.startIfAllowed(this);
         web.evaluateJavascript("window.refresh && refresh()", null);
     }
 
-    private boolean serviceOn() {
-        String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (enabled == null) return false;
-        ComponentName mine = new ComponentName(this, GuardService.class);
-        for (String s : enabled.split(":")) if (mine.equals(ComponentName.unflattenFromString(s))) return true;
-        return false;
-    }
-
     private class Bridge {
-        @JavascriptInterface public String state() { return store.stateJson(serviceOn()); }
+        @JavascriptInterface public String state() {
+            return store.stateJson(GuardService.hasUsageAccess(MainActivity.this), Settings.canDrawOverlays(MainActivity.this));
+        }
         @JavascriptInterface public void setLimit(int minutes) { store.setLimit(minutes); }
-        @JavascriptInterface public void openAccessibility() {
-            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        @JavascriptInterface public void openUsage() { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); }
+        @JavascriptInterface public void openOverlay() {
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
         }
         @JavascriptInterface public void openAppInfo() {
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
-        }
-        @JavascriptInterface public void copyReport() {
-            ClipboardManager clip = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-            clip.setPrimaryClip(ClipData.newPlainText("Last Page screen report", store.reports()));
         }
     }
 }

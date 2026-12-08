@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: [main]
+    branches: [less-access]
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,8 +18,8 @@ jobs:
       - uses: actions/cache@v4
         with: { path: ~/.android/debug.keystore, key: debug-keystore-v1 }
       - run: gradle --no-daemon testDebugUnitTest assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk LastPage.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk LastPageLite.apk
       - uses: actions/upload-artifact@v4
-        with: { name: LastPage-apk, path: LastPage.apk }
+        with: { name: LastPageLite-apk, path: LastPageLite.apk }
       - env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "build-$GITHUB_RUN_NUMBER" LastPage.apk --title "Test build $GITHUB_RUN_NUMBER" --notes "Debug APK for testing." --target "$GITHUB_SHA"
+        run: gh release create "lite-$GITHUB_RUN_NUMBER" LastPageLite.apk --title "Lite test build $GITHUB_RUN_NUMBER" --notes "Debug APK for testing." --target "$GITHUB_SHA"

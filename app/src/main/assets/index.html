@@ -12,6 +12,7 @@ h1{font-size:30px;line-height:1.1;margin:0 0 8px}
 h2{font-size:18px;margin:26px 0 10px}
 p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
 button,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px;min-width:0}
+button:disabled{opacity:.5}
 button.primary{background:var(--red);border-color:var(--red);font-weight:700;font-size:19px;width:100%}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
 .warn{border-color:var(--red)}
@@ -28,7 +29,7 @@ nav button{border:0;background:none;color:var(--muted)}nav button[aria-current]{
 </style>
 <div id="app"></div>
 <script>
-const NAMES={TIKTOK:'TikTok',INSTAGRAM:'Instagram',YOUTUBE:'YouTube Shorts'};
+const NAMES={TIKTOK:'TikTok',INSTAGRAM:'Instagram',YOUTUBE:'YouTube'};
 let tab='today',S;
 const root=document.getElementById('app');
 const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`};
@@ -63,20 +64,19 @@ function bindPicker(){
   };
 }
 function onboard(){
-  root.innerHTML=`<main><h1>How much scrolling a day?</h1><p class="muted">This covers TikTok, Instagram and YouTube Shorts together. When it runs out, TikTok and Instagram open for messages only and Shorts close, until midnight.</p>${picker(0)}</main>`;
+  root.innerHTML=`<main><h1>How much scrolling a day?</h1><p class="muted">This covers all your time in TikTok, Instagram and YouTube together, messages included. When it runs out, all three are covered until midnight.</p>${picker(0)}</main>`;
   bindPicker();
 }
 function today(){
   const d=S.days[6],used=sum(d),over=used>=S.limit*60000;
   const max=Math.max(1,...S.days.map(sum));
-  shell(`${S.serviceOn?'':`<div class="card warn" style="margin:0 0 16px"><h2 style="margin-top:0">Blocking is off</h2><p>Nothing is counted or blocked until you allow it.</p><p class="small muted">Settings → Accessibility → Downloaded apps → Last Page blocking → On. If it is greyed out, open App info, tap ⋮, choose “Allow restricted settings”, then try again.</p><button class="primary" id="acc">Open Accessibility</button><button id="info" style="width:100%;margin-top:8px">Open App info</button></div>`}
-  <div class="${over?'over':''}"><h1>${over?'Messages only now.':'Today'}</h1><div class="big">${dur(used)}</div><p class="muted">of your ${hm(S.limit)} limit${over?'. Resets at midnight.':`, ${dur(S.limit*60000-used)} left`}</p><div class="meter"><i style="width:${Math.min(100,used/(S.limit*600))}%"></i></div></div>
+  const ready=S.usage&&S.overlay;
+  shell(`${ready?'':`<div class="card warn" style="margin:0 0 16px"><h2 style="margin-top:0">Two switches to turn on</h2><p>Nothing is counted or blocked until both are on. Find <b>Last Page Lite</b> in each list.</p><button class="primary" id="use" ${S.usage?'disabled':''}>${S.usage?'✓ Usage access':'1. Allow usage access'}</button><button class="primary" id="over" style="margin-top:8px" ${S.overlay?'disabled':''}>${S.overlay?'✓ Display over apps':'2. Allow display over apps'}</button><p class="small muted" style="margin-top:12px">Greyed out? Open App info, tap ⋮, choose “Allow restricted settings”.</p><button id="info" style="width:100%">Open App info</button></div>`}
+  <div class="${over?'over':''}"><h1>${over?'Time is up.':'Today'}</h1><div class="big">${dur(used)}</div><p class="muted">of your ${hm(S.limit)} limit${over?'. Resets at midnight.':`, ${dur(S.limit*60000-used)} left`}</p><div class="meter"><i style="width:${Math.min(100,used/(S.limit*600))}%"></i></div></div>
   <h2>By app</h2>${Object.entries(NAMES).map(([k,n])=>`<div class="row"><span>${n}</span><b>${dur(d[k])}</b></div>`).join('')}
-  <h2>Last 7 days</h2>${S.days.slice().reverse().map(x=>`<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span class="muted small">${x.day}</span><span class="small">${dur(sum(x))}</span></div><div class="meter" style="margin-top:3px"><i style="width:${sum(x)/max*100}%;background:var(--cyan)"></i></div></div>`).join('')}
-  <h2>Something not blocked right?</h2><p class="muted small">Open the screen that misbehaves, come back, copy this report and send it. It holds screen element names, not your messages.</p><button id="rep" style="width:100%">Copy screen report</button>`);
-  const q=s=>root.querySelector(s);
-  if(q('#acc')){q('#acc').onclick=()=>Android.openAccessibility();q('#info').onclick=()=>Android.openAppInfo()}
-  q('#rep').onclick=e=>{Android.copyReport();e.target.textContent='Copied'};
+  <h2>Last 7 days</h2>${S.days.slice().reverse().map(x=>`<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span class="muted small">${x.day}</span><span class="small">${dur(sum(x))}</span></div><div class="meter" style="margin-top:3px"><i style="width:${sum(x)/max*100}%;background:var(--cyan)"></i></div></div>`).join('')}`);
+  const q=x=>root.querySelector(x);
+  if(!ready){q('#use').onclick=()=>Android.openUsage();q('#over').onclick=()=>Android.openOverlay();q('#info').onclick=()=>Android.openAppInfo()}
 }
 function limit(){
   shell(`<h1>Daily limit</h1><p class="muted">Now ${hm(S.limit)}. Every change is recorded and takes effect right away.</p>${picker(S.limit)}`);

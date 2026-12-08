@@ -52,16 +52,7 @@ final class Store {
         p.edit().putLong("t." + d + "." + app.name(), used(d, app) + millis).apply();
     }
 
-    void setReport(Rules.App app, String text) { p.edit().putString("report." + app.name(), text).apply(); }
-
-    String reports() {
-        StringBuilder b = new StringBuilder();
-        for (Rules.App a : Rules.App.values())
-            b.append(a.name()).append(": ").append(p.getString("report." + a.name(), "not seen yet")).append("\n\n");
-        return b.toString();
-    }
-
-    String stateJson(boolean serviceOn) {
+    String stateJson(boolean usage, boolean overlay) {
         try {
             JSONArray days = new JSONArray();
             for (int i = 6; i >= 0; i--) {
@@ -73,7 +64,7 @@ final class Store {
                 days.put(o);
             }
             return new JSONObject().put("limit", limit()).put("firstLimit", p.getInt("firstLimit", 0))
-                    .put("serviceOn", serviceOn).put("days", days).put("changes", changes()).toString();
+                    .put("usage", usage).put("overlay", overlay).put("days", days).put("changes", changes()).toString();
         } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 }
