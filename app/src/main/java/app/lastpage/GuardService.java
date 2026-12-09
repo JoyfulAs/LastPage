@@ -168,7 +168,7 @@ public class GuardService extends Service {
         if (app != Rules.App.YOUTUBE) {
             box.addView(button("See messages (3 min)", 0xFF1C1C1E, 0xFF25F4EE, v -> seeMessages(app)));
         }
-        box.addView(button("+5 more minutes", 0xFF1C1C1E, 0xFF25F4EE, v -> { store.extend(); uncover(); }));
+        box.addView(button("+5 more minutes", 0xFF1C1C1E, 0xFF25F4EE, v -> { store.extend(app.name()); uncover(); }));
         box.addView(button("Open Last Page", Color.BLACK, 0xFFA9A9AD, v -> startActivity(
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
 
@@ -189,6 +189,7 @@ public class GuardService extends Service {
 
     /** Opens the app for 3 minutes. Instagram goes straight to the inbox, TikTok opens where you left it. */
     private void seeMessages(Rules.App app) {
+        store.logMessages(app.name());
         passApp = app;
         passUntil = SystemClock.elapsedRealtime() + MESSAGE_PASS;
         uncover();

@@ -40,7 +40,8 @@ let tab='today',S,sig='',lastUpd='',ticks=0;
 const root=document.getElementById('app');
 const q=x=>root.querySelector(x);
 const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`};
-const dur=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?`${h}h ${m}m ${s}s`:m?`${m}m ${s}s`:`${s}s`};
+const dur=ms=>hm(Math.max(0,Math.floor(ms/60000)));
+const ver=n=>'v0.'+String(n).padStart(2,'0');
 const sum=d=>Object.keys(NAMES).reduce((a,k)=>a+d[k],0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const typing=()=>document.activeElement&&document.activeElement.tagName==='INPUT';
@@ -153,7 +154,7 @@ function paintUpd(){
     idle:again,
     checking:'<p class="muted">Checking GitHub...</p>',
     none:`<p>${esc(u.message)}</p>${again}`,
-    found:`<p><b>Build ${u.version} is available.</b></p><button class="primary" id="inst">Download and install</button><button class="wide" id="gh" style="margin-top:8px">View on GitHub</button>`,
+    found:`<p><b>${ver(u.version)} is available.</b></p><button class="primary" id="inst">Download and install</button><button class="wide" id="gh" style="margin-top:8px">View on GitHub</button>`,
     downloading:`<p class="muted">${esc(u.message)}</p>`,
     installing:`<p>${esc(u.message)}</p>`,
     error:`<p class="up">${esc(u.message)}</p>${again}`
@@ -168,7 +169,7 @@ function settings(){
   <h2>Video counter</h2><p>${S.counter?'On. Swipes are being counted.':'Off.'}</p>
   <p class="muted small">Counts swipes in the three apps. It only hears that something scrolled and cannot read your screen. Android needs you to switch it on in Accessibility settings. If it is greyed out: App info, ⋮, Allow restricted settings.</p>
   <button class="wide" id="cnt">Open Accessibility settings</button><button class="wide" id="info" style="margin-top:8px">Open App info</button>
-  <h2>Updates</h2><p class="muted small">Installed: ${esc(S.versionName)} (build ${S.versionCode}). Looks at this app's releases on GitHub.</p><div id="upd"></div>`);
+  <h2>Updates</h2><p class="muted small">Installed: ${ver(S.versionCode)}. Looks at this app's releases on GitHub.</p><div id="upd"></div>`);
   bindPicker();
   q('#cnt').onclick=()=>Android.openAccessibility();q('#info').onclick=()=>Android.openAppInfo();
   paintUpd();window.updTimer=setInterval(paintUpd,1000);
@@ -176,13 +177,15 @@ function settings(){
 
 /* ---------- Changes ---------- */
 function history(){
-  const c=S.changes,up=c.filter(x=>x.to>x.from),down=c.filter(x=>x.to<x.from);
+  const ev=S.events||[],nExt=ev.filter(x=>x.type==='extend').length,nMsg=ev.length-nExt,c=S.changes,up=c.filter(x=>x.to>x.from),down=c.filter(x=>x.to<x.from);
   const total=a=>a.reduce((s,x)=>s+Math.abs(x.to-x.from),0),net=S.limit-S.firstLimit;
   shell(`<h1>Limit changes</h1><div class="card"><div class="big">${c.length}</div><p>${c.length===1?'change':'changes'} so far</p>
   <div class="row"><span class="up">▲ Increases</span><span>${up.length}, +${hm(total(up))}</span></div>
   <div class="row"><span class="down">▼ Decreases</span><span>${down.length}, −${hm(total(down))}</span></div>
   <div class="row"><span>Since your first limit (${hm(S.firstLimit)})</span><b class="${net>0?'up':net<0?'down':''}">${net>0?'+':net<0?'−':''}${hm(Math.abs(net))}</b></div></div>
-  <h2>Every change</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} → ${hm(x.to)}<br><span class="muted small">${new Date(x.at).toLocaleString()}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):'<p class="muted">You have not changed your limit yet.</p>'}`);
+  <h2>Extra time and messages</h2><div class="card" style="margin-top:0"><div class="row"><span>“+5 minutes” pressed</span><b>${nExt}</b></div><div class="row"><span>“See messages” used</span><b>${nMsg}</b></div></div>
+  ${ev.length?ev.slice(-50).reverse().map(x=>`<div class="row"><span>${x.type==='extend'?'+5 minutes':'See messages'} · ${NAMES[x.app]||'In Last Page'}<br><span class="muted small">${new Date(x.at).toLocaleString()}</span></span><span class="muted small">${x.type==='extend'?hm(x.bonus)+' extra that day':'3 min pass'}</span></div>`).join(''):'<p class="muted">Nothing yet.</p>'}
+  <h2>Every limit change</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} → ${hm(x.to)}<br><span class="muted small">${new Date(x.at).toLocaleString()}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):'<p class="muted">You have not changed your limit yet.</p>'}`);
 }
 refresh();
 setInterval(tick,1000);

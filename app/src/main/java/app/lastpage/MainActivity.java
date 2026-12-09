@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
             } catch (Exception e) { throw new IllegalStateException(e); }
         }
         @JavascriptInterface public void setLimit(int minutes) { store.setLimit(minutes); }
-        @JavascriptInterface public void extend() { store.extend(); }
+        @JavascriptInterface public void extend() { store.extend(null); }
         @JavascriptInterface public void openUsage() { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); }
         @JavascriptInterface public void openOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));

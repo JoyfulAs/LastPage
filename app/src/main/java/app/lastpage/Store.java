@@ -58,10 +58,30 @@ final class Store {
     int bonus() { return p.getInt("bonus." + today(), 0); }
     int extras() { return p.getInt("extra." + today(), 0); }
 
-    void extend() {
+    /** app is the covered app's name, or null when pressed inside Last Page. Every press is saved. */
+    void extend(String app) {
         String d = today();
-        p.edit().putInt("bonus." + d, Rules.bonusAfterExtension(bonus(), usedToday(), limit()))
-                .putInt("extra." + d, extras() + 1).apply();
+        int now = Rules.bonusAfterExtension(bonus(), usedToday(), limit());
+        p.edit().putInt("bonus." + d, now).putInt("extra." + d, extras() + 1).apply();
+        log("extend", app, now);
+    }
+
+    void logMessages(String app) { log("messages", app, 0); }
+
+    JSONArray events() {
+        try { return new JSONArray(p.getString("events", "[]")); }
+        catch (JSONException e) { return new JSONArray(); }
+    }
+
+    private void log(String type, String app, int bonus) {
+        try {
+            JSONArray all = events();
+            all.put(new JSONObject().put("at", System.currentTimeMillis()).put("type", type)
+                    .put("app", app == null ? "" : app).put("bonus", bonus));
+            JSONArray keep = new JSONArray();
+            for (int i = Math.max(0, all.length() - 1000); i < all.length(); i++) keep.put(all.get(i));
+            p.edit().putString("events", keep.toString()).apply();
+        } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
     long swipes(String day, Rules.App app) { return p.getLong("s." + day + "." + app.name(), 0); }
@@ -85,7 +105,7 @@ final class Store {
             return new JSONObject().put("limit", limit()).put("firstLimit", p.getInt("firstLimit", 0))
                     .put("bonus", bonus()).put("extras", extras())
                     .put("usage", usage).put("overlay", overlay).put("counter", counter)
-                    .put("days", days).put("changes", changes()).toString();
+                    .put("days", days).put("changes", changes()).put("events", events()).toString();
         } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 }

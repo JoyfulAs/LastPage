@@ -84,7 +84,7 @@ final class Updater {
                 }
                 long current = currentCode(c);
                 if (bestAsset == null || best <= current) {
-                    set("none", "You have the latest version (build " + current + ").");
+                    set("none", "You have the latest version (" + String.format("v0.%02d", current) + ").");
                     return;
                 }
                 apkUrl = bestAsset.getString("browser_download_url");

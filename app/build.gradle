@@ -6,8 +6,9 @@ android {
         applicationId 'app.lastpage.lite'
         minSdk 26
         targetSdk 35
-        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
-        versionName "0.1.${System.getenv('GITHUB_RUN_NUMBER') ?: '1'}"
+        def run = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionCode run
+        versionName String.format('0.%02d', run)
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
