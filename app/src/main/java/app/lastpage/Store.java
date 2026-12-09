@@ -2,12 +2,13 @@ package app.lastpage;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 
 /** All data lives in private SharedPreferences on the phone. */
 final class Store {
@@ -15,6 +16,7 @@ final class Store {
     Store(Context c) { p = c.getSharedPreferences("lastpage", Context.MODE_PRIVATE); }
 
     static String day(long when) { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(when)); }
+    private static String today() { return day(System.currentTimeMillis()); }
 
     /** 0 means the user has not chosen a limit yet, so nothing is blocked. */
     int limit() { return p.getInt("limit", 0); }
@@ -41,30 +43,49 @@ final class Store {
     long used(String day, Rules.App app) { return p.getLong("t." + day + "." + app.name(), 0); }
 
     long usedToday() {
-        String d = day(System.currentTimeMillis());
+        String d = today();
         long sum = 0;
         for (Rules.App a : Rules.App.values()) sum += used(d, a);
         return sum;
     }
 
     void add(Rules.App app, long millis) {
-        String d = day(System.currentTimeMillis());
+        String d = today();
         p.edit().putLong("t." + d + "." + app.name(), used(d, app) + millis).apply();
     }
 
-    String stateJson(boolean usage, boolean overlay) {
+    /** Extra minutes the user added for today. */
+    int bonus() { return p.getInt("bonus." + today(), 0); }
+    int extras() { return p.getInt("extra." + today(), 0); }
+
+    void extend() {
+        String d = today();
+        p.edit().putInt("bonus." + d, Rules.bonusAfterExtension(bonus(), usedToday(), limit()))
+                .putInt("extra." + d, extras() + 1).apply();
+    }
+
+    long swipes(String day, Rules.App app) { return p.getLong("s." + day + "." + app.name(), 0); }
+
+    void addSwipe(Rules.App app) {
+        String d = today();
+        p.edit().putLong("s." + d + "." + app.name(), swipes(d, app) + 1).apply();
+    }
+
+    String stateJson(boolean usage, boolean overlay, boolean counter) {
         try {
             JSONArray days = new JSONArray();
-            for (int i = 6; i >= 0; i--) {
-                java.util.Calendar c = java.util.Calendar.getInstance();
-                c.add(java.util.Calendar.DAY_OF_MONTH, -i);
+            for (int i = 13; i >= 0; i--) {
+                Calendar c = Calendar.getInstance();
+                c.add(Calendar.DAY_OF_MONTH, -i);
                 String d = day(c.getTimeInMillis());
                 JSONObject o = new JSONObject().put("day", d);
-                for (Rules.App a : Rules.App.values()) o.put(a.name(), used(d, a));
+                for (Rules.App a : Rules.App.values()) o.put(a.name(), used(d, a)).put("sw_" + a.name(), swipes(d, a));
                 days.put(o);
             }
             return new JSONObject().put("limit", limit()).put("firstLimit", p.getInt("firstLimit", 0))
-                    .put("usage", usage).put("overlay", overlay).put("days", days).put("changes", changes()).toString();
+                    .put("bonus", bonus()).put("extras", extras())
+                    .put("usage", usage).put("overlay", overlay).put("counter", counter)
+                    .put("days", days).put("changes", changes()).toString();
         } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 }

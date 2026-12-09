@@ -1,6 +1,7 @@
 package app.lastpage;
 
 import android.app.AppOpsManager;
+import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -8,6 +9,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
@@ -16,6 +18,7 @@ import android.graphics.PixelFormat;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -30,18 +33,19 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 /**
  * Asks Android which app is in front (Usage access) and covers TikTok, Instagram and YouTube
  * once the daily limit is used up (Display over other apps). It never sees what is on screen.
  */
 public class GuardService extends Service {
-    private static final long TICK = 500;
+    private static final long TICK = 500, MESSAGE_PASS = 3 * 60_000L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
     private String front;
-    private long queriedUntil, lastTick;
-    private Rules.App countingApp;
+    private long queriedUntil, lastTick, passUntil;
+    private Rules.App countingApp, coverApp, passApp;
     private View cover;
     private AudioFocusRequest focus;
 
@@ -107,13 +111,16 @@ public class GuardService extends Service {
 
         if (!hasUsageAccess(this) || !Settings.canDrawOverlays(this)) { stopSelf(); return; }
         boolean screenOn = getSystemService(PowerManager.class).isInteractive()
-                && !getSystemService(android.app.KeyguardManager.class).isKeyguardLocked();
+                && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         Rules.App app = screenOn ? Rules.appFor(frontPackage()) : null;
         if (app == null) { countingApp = null; uncover(); return; }
 
-        if (Rules.limitReached(store.usedToday(), store.limit())) {
+        // "See messages" opens the app for a few minutes without counting.
+        if (app == passApp && now < passUntil) { countingApp = null; uncover(); return; }
+
+        if (Rules.limitReached(store.usedToday(), store.limit(), store.bonus())) {
             countingApp = null;
-            cover();
+            cover(app);
             return;
         }
         uncover();
@@ -121,38 +128,56 @@ public class GuardService extends Service {
         countingApp = app;
     }
 
-    private void cover() {
-        if (cover != null) return;
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    private Button button(String label, int bg, int fg, View.OnClickListener click) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setTextColor(fg);
+        b.setBackgroundColor(bg);
+        b.setOnClickListener(click);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = dp(10);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    private TextView text(String s, int size, int color) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, 0, 0, dp(16));
+        return t;
+    }
+
+    private void cover(Rules.App app) {
+        if (cover != null && coverApp == app) return;
+        uncover();
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setBackgroundColor(Color.BLACK);
-        int pad = (int) (28 * getResources().getDisplayMetrics().density);
-        box.setPadding(pad, pad, pad, pad);
+        box.setPadding(dp(28), dp(28), dp(28), dp(28));
         box.addView(text("That is your last page.", 28, Color.WHITE));
         box.addView(text("Your scrolling time is used up. It resets at midnight.", 16, 0xFFA9A9AD));
 
-        Button close = new Button(this);
-        close.setText("Close");
-        close.setTextColor(Color.WHITE);
-        close.setBackgroundColor(0xFFFE2C55);
-        close.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
-        box.addView(close, new LinearLayout.LayoutParams(-1, -2));
-
-        Button open = new Button(this);
-        open.setText("Open Last Page");
-        open.setTextColor(0xFF25F4EE);
-        open.setBackgroundColor(Color.BLACK);
-        open.setOnClickListener(v -> startActivity(new Intent(this, MainActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
-        box.addView(open, new LinearLayout.LayoutParams(-1, -2));
+        box.addView(button("Close", 0xFFFE2C55, Color.WHITE, v -> startActivity(new Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
+        if (app != Rules.App.YOUTUBE) {
+            box.addView(button("See messages (3 min)", 0xFF1C1C1E, 0xFF25F4EE, v -> seeMessages(app)));
+        }
+        box.addView(button("+5 more minutes", 0xFF1C1C1E, 0xFF25F4EE, v -> { store.extend(); uncover(); }));
+        box.addView(button("Open Last Page", Color.BLACK, 0xFFA9A9AD, v -> startActivity(
+                new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
 
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(-1, -1,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE);
         getSystemService(WindowManager.class).addView(box, params);
         cover = box;
+        coverApp = app;
 
         // Taking audio focus makes the video underneath pause.
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -162,20 +187,31 @@ public class GuardService extends Service {
         getSystemService(AudioManager.class).requestAudioFocus(focus);
     }
 
-    private TextView text(String s, int size, int color) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(size);
-        t.setTextColor(color);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(0, 0, 0, 40);
-        return t;
+    /** Opens the app for 3 minutes. Instagram goes straight to the inbox, TikTok opens where you left it. */
+    private void seeMessages(Rules.App app) {
+        passApp = app;
+        passUntil = SystemClock.elapsedRealtime() + MESSAGE_PASS;
+        uncover();
+        Intent open = null;
+        if (app == Rules.App.INSTAGRAM) {
+            open = new Intent(Intent.ACTION_VIEW, Uri.parse("instagram://direct_inbox")).setPackage("com.instagram.android");
+        } else if (front != null) {
+            open = getPackageManager().getLaunchIntentForPackage(front);
+        }
+        try {
+            if (open != null) startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (ActivityNotFoundException e) {
+            Intent launch = getPackageManager().getLaunchIntentForPackage("com.instagram.android");
+            if (launch != null) startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+        if (app == Rules.App.TIKTOK) Toast.makeText(this, "Tap Inbox. Messages are open for 3 minutes.", Toast.LENGTH_LONG).show();
     }
 
     private void uncover() {
         if (cover == null) return;
         getSystemService(WindowManager.class).removeView(cover);
         cover = null;
+        coverApp = null;
         if (focus != null) getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
         focus = null;
     }
