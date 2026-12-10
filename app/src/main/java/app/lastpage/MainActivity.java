@@ -1,7 +1,6 @@
 package app.lastpage;
 
 import android.app.Activity;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -46,21 +45,11 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.refresh && refresh()", null);
     }
 
-    private boolean counterOn() {
-        String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (enabled == null) return false;
-        ComponentName mine = new ComponentName(this, SwipeService.class);
-        for (String s : enabled.split(":")) if (mine.equals(ComponentName.unflattenFromString(s))) return true;
-        return false;
-    }
-
-    private void refreshCounter() { if (SwipeService.instance != null) SwipeService.instance.applyPackages(); }
-
     private class Bridge {
         @JavascriptInterface public String state() {
             try {
                 JSONObject o = new JSONObject(store.stateJson(GuardService.hasUsageAccess(MainActivity.this),
-                        Settings.canDrawOverlays(MainActivity.this), counterOn()));
+                        Settings.canDrawOverlays(MainActivity.this)));
                 o.put("versionName", getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
                 o.put("versionCode", Updater.currentCode(MainActivity.this));
                 return o.toString();
@@ -71,8 +60,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void setLang(String lang) { store.setLang(lang); }
         @JavascriptInterface public void setSets(int n) { store.setSets(n); }
         @JavascriptInterface public void startSet() { store.startNextSet(); }
-        @JavascriptInterface public void lock(String pkg, String label) { store.lock(pkg, label); refreshCounter(); }
-        @JavascriptInterface public void unlock(String label) { store.unlockLabel(label); refreshCounter(); }
+        @JavascriptInterface public void lock(String pkg, String label) { store.lock(pkg, label); }
+        @JavascriptInterface public void unlock(String label) { store.unlockLabel(label); }
         @JavascriptInterface public String installedApps() {
             try {
                 PackageManager pm = getPackageManager();
@@ -93,7 +82,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
         }
-        @JavascriptInterface public void openAccessibility() { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         @JavascriptInterface public void openAppInfo() {
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
         }

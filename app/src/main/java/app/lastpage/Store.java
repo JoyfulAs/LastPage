@@ -129,7 +129,7 @@ final class Store {
         return true;
     }
 
-    /* ---------- extra minutes, message passes, swipes ---------- */
+    /* ---------- extra minutes and message passes ---------- */
 
     int bonus() { return p.getInt("bonus." + today(), 0); }
     int extras() { return p.getInt("extra." + today(), 0); }
@@ -161,25 +161,17 @@ final class Store {
         p.edit().putString("events", keep.toString()).apply();
     }
 
-    long swipes(String day, String id) { return p.getLong("s." + day + "." + id, 0); }
-
-    void addSwipe(String id) {
-        String d = today();
-        p.edit().putLong("s." + d + "." + id, swipes(d, id) + 1).apply();
-    }
-
     /* ---------- everything the screens need ---------- */
 
-    String stateJson(boolean usage, boolean overlay, boolean counter) {
+    String stateJson(boolean usage, boolean overlay) {
         try {
             String[] dayKeys = new String[14];
-            Map<String, JSONObject> times = new HashMap<>(), swipes = new HashMap<>();
+            Map<String, JSONObject> times = new HashMap<>();
             for (int i = 13, k = 0; i >= 0; i--, k++) {
                 Calendar c = Calendar.getInstance();
                 c.add(Calendar.DAY_OF_MONTH, -i);
                 dayKeys[k] = day(c.getTimeInMillis());
                 times.put(dayKeys[k], new JSONObject());
-                swipes.put(dayKeys[k], new JSONObject());
             }
             Set<String> lockedIds = new LinkedHashSet<>();
             for (String pkg : locked()) lockedIds.add(Rules.idFor(pkg));
@@ -188,24 +180,23 @@ final class Store {
             for (Map.Entry<String, ?> e : p.getAll().entrySet()) {
                 String key = e.getKey();
                 if (key.length() < 14 || key.charAt(12) != '.' || !(e.getValue() instanceof Long)) continue;
-                boolean isTime = key.startsWith("t."), isSwipe = key.startsWith("s.");
-                if (!isTime && !isSwipe) continue;
+                if (!key.startsWith("t.")) continue;
                 String d = key.substring(2, 12), id = key.substring(13);
-                JSONObject target = (isTime ? times : swipes).get(d);
+                JSONObject target = times.get(d);
                 if (target == null) continue;
                 target.put(id, (long) (Long) e.getValue());
                 ids.add(id);
             }
 
             JSONArray days = new JSONArray(), apps = new JSONArray(), lockedList = new JSONArray();
-            for (String d : dayKeys) days.put(new JSONObject().put("day", d).put("t", times.get(d)).put("s", swipes.get(d)));
+            for (String d : dayKeys) days.put(new JSONObject().put("day", d).put("t", times.get(d)));
             for (String id : ids) apps.put(new JSONObject().put("id", id).put("label", label(id)).put("locked", lockedIds.contains(id)));
             for (String pkg : locked()) lockedList.put(new JSONObject().put("pkg", pkg).put("label", label(Rules.idFor(pkg))));
 
             return new JSONObject().put("limit", limit()).put("firstLimit", p.getInt("firstLimit", 0))
                     .put("bonus", bonus()).put("extras", extras())
                     .put("sets", sets()).put("unlocked", unlocked()).put("lang", lang())
-                    .put("usage", usage).put("overlay", overlay).put("counter", counter)
+                    .put("usage", usage).put("overlay", overlay)
                     .put("apps", apps).put("locked", lockedList)
                     .put("days", days).put("changes", changes()).put("events", events()).toString();
         } catch (JSONException e) { throw new IllegalStateException(e); }
