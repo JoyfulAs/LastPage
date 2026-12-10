@@ -7,7 +7,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 #app{display:flex;flex-direction:column;height:100%}
-main{flex:1;min-height:0;overflow-y:auto;padding:22px 18px}
+main{flex:1;min-height:0;overflow-y:auto;padding:14px 18px 22px}
 h1{font-size:30px;line-height:1.1;margin:0 0 8px}
 h2{font-size:18px;margin:26px 0 10px}
 p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
@@ -15,86 +15,189 @@ button,input{font:inherit;color:inherit;background:var(--surface);border:1px sol
 button:disabled{opacity:.5}
 button.primary{background:var(--red);border-color:var(--red);font-weight:700;font-size:19px;width:100%}
 button.wide{width:100%}
+.top{display:flex;justify-content:flex-end;margin-bottom:8px}
+.top button{min-height:36px;padding:6px 14px;font-size:13px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
 .warn{border-color:var(--red)}
 .big{font-size:40px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1.1}
 .over .big{color:var(--red)}
-.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}
-.meter i{display:block;height:100%;background:var(--cyan)}.over .meter i{background:var(--red)}
-.row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.row>b{text-align:right;font-weight:600}
+.segs{display:flex;gap:4px;margin-top:10px}
+.seg{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.seg b{display:block;height:100%;background:var(--cyan)}.over .seg b{background:var(--red)}
+.seg.off{opacity:.45}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row>b{text-align:end;font-weight:600}
+.row>button{min-height:38px;padding:6px 14px;font-size:13px;flex:none}
 .pair{display:flex;gap:10px;margin:12px 0}.pair label{flex:1;min-width:0}.pair input{width:100%;font-size:26px;text-align:center}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
 .up{color:var(--red);font-weight:700}.down{color:var(--cyan);font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--muted)}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.pick{margin-top:6px;text-align:start;width:100%}
+#q{width:100%;margin-top:10px}
 svg{display:block;width:100%;height:auto}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;border-top:1px solid var(--line)}
 nav button{border:0;background:none;color:var(--muted);padding:8px 2px;font-size:14px}nav button[aria-current]{background:var(--surface);color:var(--ink);font-weight:700}
 </style>
 <div id="app"></div>
 <script>
-const NAMES={TIKTOK:'TikTok',INSTAGRAM:'Instagram',YOUTUBE:'YouTube'};
-const COL={TIKTOK:'var(--cyan)',INSTAGRAM:'var(--red)',YOUTUBE:'#ffffff'};
-let tab='today',S,sig='',lastUpd='',ticks=0;
+/* ---------- words ---------- */
+const LANGS={
+en:{
+'u.h':'h','u.m':'m','u.s':'s','lang':'العربية',
+'nav.today':'Today','nav.stats':'Stats','nav.settings':'Settings','nav.changes':'Changes',
+'onb.title':'How much scrolling a day?','onb.body':'This covers all your time in your locked apps together, messages included. When it runs out, they are covered until midnight.',
+'hours':'Hours','minutes':'Minutes','save':'Save my limit','err.range':'Choose between 1 minute and 24 hours.',
+'setup.title':'Two switches to turn on','setup.body':'Nothing is counted or blocked until both are on. Find <b>Last Page Lite</b> in each list.',
+'setup.usage':'1. Allow usage access','usage.done':'✓ Usage access','setup.overlay':'2. Allow display over apps','overlay.done':'✓ Display over apps',
+'setup.hint':'Greyed out? Open App info, tap ⋮, choose “Allow restricted settings”.','appinfo':'Open App info',
+'today.timeup':'Time is up.','today.setdone':'Set {n} is used up.',
+'today.of':'of {total}','today.bonus':' (your {limit} plus {extra} extra)','today.reset':'Resets at midnight.','today.left':'{t} left',
+'today.startset':'Start set {n} of {total} ({size})','today.plus':'+5 minutes for today',
+'today.extended':'Extended {n}× today, {extra} extra in total.','today.byapp':'By app','swipes':'{n} swipes',
+'today.counteroff':'The swipe counter is off. You can turn it on in Settings.','today.noapps':'No apps are locked. Add some in Settings.',
+'stats.title':'Your days','stats.sub':'Time in your locked apps over the last 14 days.','stats.limitnote':'The dashed line is your current limit, drawn on every day.',
+'stats.swipes':'Videos swiped','stats.head':'Today · 14 days','stats.swnote':'A swipe is one scroll. It also counts scrolling in chats and feeds, so treat it as an estimate.',
+'stats.swoff':'The swipe counter is off. Turn it on in Settings.','stats.legendlimit':'- - your limit','stats.aria':'Daily time in your locked apps over the last 14 days',
+'set.title':'Settings','limit.h':'Daily limit','limit.now':'Now {limit}. Every change is recorded and takes effect right away.',
+'sets.h':'Sets','sets.body':'Split your daily limit into sets. When a set runs out you have to open Last Page and start the next one. All sets count toward the same total.',
+'sets.n':'Number of sets','sets.short':'{n} sets of {size} each','sets.each':'{n} sets of {size} each (1 set means no split)','sets.save':'Save sets','sets.err':'Choose between 1 and 12 sets.',
+'apps.h':'Locked apps','apps.body':'Time in these apps counts toward your limit, and they are covered when it is used up.','apps.remove':'Remove','apps.add':'Add an app',
+'apps.search':'Search your apps','apps.close':'Close list','apps.none':'No apps found.',
+'counter.h':'Video counter','counter.on':'On. Swipes are being counted.','counter.off':'Off.',
+'counter.body':'Counts swipes in your locked apps. It only hears that something scrolled and cannot read your screen. Android needs you to switch it on in Accessibility settings. If it is greyed out: App info, ⋮, Allow restricted settings.',
+'counter.open':'Open Accessibility settings',
+'upd.h':'Updates','upd.installed':'Installed: {v}. Looks at this app\'s releases on GitHub.','upd.check':'Check for updates','upd.available':'{v} is available.',
+'upd.install':'Download and install','upd.gh':'View on GitHub',
+'upd.checking':'Checking GitHub...','upd.none':'You have the latest version ({a}).',
+'upd.private':'I cannot see the GitHub repository. It has to be public for update checks.','upd.http':'GitHub answered {a}. Try again later.',
+'upd.nonet':'Could not reach GitHub. Check your internet and try again.','upd.checksum':'The download did not match GitHub\'s checksum, so I did not install it.',
+'upd.installfail':'The update could not be installed: {a}','upd.allow':'Turn on “Allow from this source” for Last Page Lite, then come back. The update starts by itself.',
+'upd.downloading':'Downloading the update...','upd.confirm':'Confirm the install when Android asks.','upd.updated':'Updated.',
+'upd.unfinished':'The install did not finish. {a}',
+'hist.title':'Limit changes','hist.one':'1 change so far','hist.n':'{n} changes so far','hist.inc':'▲ Increases','hist.dec':'▼ Decreases','hist.since':'Since your first limit ({v})',
+'hist.extra':'Extra time, messages and sets','ev.plus':'“+5 minutes” pressed','ev.msg':'“See messages” used','ev.set':'Sets started','ev.setchg':'Sets changed',
+'ev.row.plus':'+5 minutes','ev.row.msg':'See messages','ev.row.set':'Started set {n}','ev.row.sets':'Sets {a} → {b}','ev.inapp':'In Last Page',
+'ev.extra':'{x} extra that day','ev.pass':'3 min pass','ev.none':'Nothing yet.','hist.every':'Every limit change','hist.nochange':'You have not changed your limit yet.'
+},
+ar:{
+'u.h':'س','u.m':'د','u.s':'ث','lang':'English',
+'nav.today':'اليوم','nav.stats':'الإحصاءات','nav.settings':'الإعدادات','nav.changes':'السجل',
+'onb.title':'كم من الوقت تريد أن تقضيه في التصفح يوميًا؟','onb.body':'هذا يشمل كل وقتك في التطبيقات المقفلة معًا، بما في ذلك الرسائل. وعندما ينتهي، تُغطّى حتى منتصف الليل.',
+'hours':'ساعات','minutes':'دقائق','save':'احفظ حدّي','err.range':'اختر بين دقيقة واحدة و24 ساعة.',
+'setup.title':'يجب تفعيل خيارين','setup.body':'لن يُحتسب شيء ولن يُحجب حتى يُفعَّل الخياران. ابحث عن <b>Last Page Lite</b> في كل قائمة.',
+'setup.usage':'1. السماح بالوصول إلى الاستخدام','usage.done':'✓ الوصول إلى الاستخدام','setup.overlay':'2. السماح بالعرض فوق التطبيقات','overlay.done':'✓ العرض فوق التطبيقات',
+'setup.hint':'الخيار باهت؟ افتح معلومات التطبيق، اضغط ⋮، ثم اختر «السماح بالإعدادات المقيّدة».','appinfo':'فتح معلومات التطبيق',
+'today.timeup':'انتهى الوقت.','today.setdone':'انتهت المجموعة {n}.',
+'today.of':'من {total}','today.bonus':' (حدّك {limit} مع {extra} إضافية)','today.reset':'يبدأ من جديد عند منتصف الليل.','today.left':'متبقي {t}',
+'today.startset':'ابدأ المجموعة {n} من {total} ({size})','today.plus':'+5 دقائق لهذا اليوم',
+'today.extended':'تم التمديد {n} مرة اليوم، بإجمالي {extra} إضافية.','today.byapp':'حسب التطبيق','swipes':'{n} تمريرة',
+'today.counteroff':'عدّاد التمريرات متوقف. يمكنك تشغيله من الإعدادات.','today.noapps':'لا توجد تطبيقات مقفلة. أضف بعضها من الإعدادات.',
+'stats.title':'أيامك','stats.sub':'الوقت في تطبيقاتك المقفلة خلال آخر 14 يومًا.','stats.limitnote':'الخط المتقطع هو حدّك الحالي، مرسوم على كل يوم.',
+'stats.swipes':'الفيديوهات التي مررتَ عليها','stats.head':'اليوم · 14 يومًا','stats.swnote':'التمريرة هي حركة تمرير واحدة. وتُحتسب أيضًا حركات التمرير في المحادثات والخلاصات، لذا اعتبرها تقديرًا.',
+'stats.swoff':'عدّاد التمريرات متوقف. شغّله من الإعدادات.','stats.legendlimit':'- - حدّك','stats.aria':'الوقت اليومي في تطبيقاتك المقفلة خلال آخر 14 يومًا',
+'set.title':'الإعدادات','limit.h':'الحد اليومي','limit.now':'الحد الحالي {limit}. يُسجَّل كل تغيير ويسري فورًا.',
+'sets.h':'المجموعات','sets.body':'قسّم حدّك اليومي إلى مجموعات. عندما تنتهي مجموعة عليك فتح Last Page وبدء التالية. كل المجموعات تُحتسب ضمن الإجمالي نفسه.',
+'sets.n':'عدد المجموعات','sets.short':'{n} مجموعات، {size} لكل مجموعة','sets.each':'{n} مجموعات، {size} لكل مجموعة (مجموعة واحدة تعني بلا تقسيم)','sets.save':'احفظ المجموعات','sets.err':'اختر بين 1 و12 مجموعة.',
+'apps.h':'التطبيقات المقفلة','apps.body':'يُحتسب الوقت في هذه التطبيقات ضمن حدّك، وتُغطّى عندما ينتهي.','apps.remove':'إزالة','apps.add':'إضافة تطبيق',
+'apps.search':'ابحث في تطبيقاتك','apps.close':'إغلاق القائمة','apps.none':'لم يتم العثور على تطبيقات.',
+'counter.h':'عدّاد الفيديوهات','counter.on':'يعمل. تُحتسب التمريرات.','counter.off':'متوقف.',
+'counter.body':'يعدّ التمريرات في تطبيقاتك المقفلة. هو يسمع فقط أن شيئًا ما تم تمريره ولا يستطيع قراءة شاشتك. يحتاج أندرويد إلى تشغيله من إعدادات إمكانية الوصول. إذا كان باهتًا: معلومات التطبيق، ⋮، السماح بالإعدادات المقيّدة.',
+'counter.open':'فتح إعدادات إمكانية الوصول',
+'upd.h':'التحديثات','upd.installed':'المثبّت: {v}. يفحص إصدارات هذا التطبيق على GitHub.','upd.check':'التحقق من التحديثات','upd.available':'{v} متاح.',
+'upd.install':'تنزيل وتثبيت','upd.gh':'عرض على GitHub',
+'upd.checking':'جارٍ التحقق من GitHub...','upd.none':'لديك أحدث إصدار ({a}).',
+'upd.private':'لا أستطيع رؤية مستودع GitHub. يجب أن يكون عامًا حتى يعمل فحص التحديثات.','upd.http':'ردّ GitHub بالرمز {a}. حاول لاحقًا.',
+'upd.nonet':'تعذّر الوصول إلى GitHub. تحقق من الإنترنت وحاول مجددًا.','upd.checksum':'التنزيل لا يطابق المجموع الاختباري من GitHub، لذلك لم أقم بتثبيته.',
+'upd.installfail':'تعذّر تثبيت التحديث: {a}','upd.allow':'فعّل «السماح من هذا المصدر» لـ Last Page Lite ثم ارجع. سيبدأ التحديث تلقائيًا.',
+'upd.downloading':'جارٍ تنزيل التحديث...','upd.confirm':'أكّد التثبيت عندما يطلب أندرويد ذلك.','upd.updated':'تم التحديث.',
+'upd.unfinished':'لم يكتمل التثبيت. {a}',
+'hist.title':'تغييرات الحد','hist.one':'تغيير واحد حتى الآن','hist.n':'{n} تغييرات حتى الآن','hist.inc':'▲ الزيادات','hist.dec':'▼ التخفيضات','hist.since':'منذ أول حد لك ({v})',
+'hist.extra':'الوقت الإضافي والرسائل والمجموعات','ev.plus':'ضغطات «+5 دقائق»','ev.msg':'مرات استخدام «عرض الرسائل»','ev.set':'المجموعات التي بدأتها','ev.setchg':'تغييرات عدد المجموعات',
+'ev.row.plus':'+5 دقائق','ev.row.msg':'عرض الرسائل','ev.row.set':'بدأت المجموعة {n}','ev.row.sets':'المجموعات {a} → {b}','ev.inapp':'داخل Last Page',
+'ev.extra':'{x} إضافية في ذلك اليوم','ev.pass':'تصريح 3 دقائق','ev.none':'لا شيء بعد.','hist.every':'كل تغيير للحد','hist.nochange':'لم تغيّر حدّك بعد.'
+}};
+let lang='en';
+const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+
+/* ---------- helpers ---------- */
+const PAL=['#25f4ee','#fe2c55','#ffffff','#f5a623','#a78bfa','#34c759','#ff7ab6','#8e8e93'];
+let tab='today',S,sig='',lastUpd='',ticks=0,picking=false,installed=[];
 const root=document.getElementById('app');
 const q=x=>root.querySelector(x);
-const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`};
-const dur=ms=>hm(Math.max(0,Math.floor(ms/60000)));
+const hm=m=>{const h=Math.floor(m/60),r=m%60,H=t('u.h'),M=t('u.m');return h?(r?`${h}${H} ${r}${M}`:`${h}${H}`):`${r}${M}`};
+const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,H=t('u.h'),M=t('u.m'),X=t('u.s');return h?`${h}${H} ${m}${M} ${x}${X}`:m?`${m}${M} ${x}${X}`:`${x}${X}`};
 const ver=n=>'v0.'+String(n).padStart(2,'0');
-const sum=d=>Object.keys(NAMES).reduce((a,k)=>a+d[k],0);
+const sum=d=>Object.values(d.t).reduce((a,b)=>a+b,0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const typing=()=>document.activeElement&&document.activeElement.tagName==='INPUT';
-const cap=()=>(S.limit+S.bonus)*60000;
-const isOver=()=>sum(S.days[13])>=cap();
-const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.counter,isOver()].join();
+const used=()=>sum(S.days[13]);
+const base=()=>S.unlocked>=S.sets?S.limit*60000:Math.floor(S.limit*60000*S.unlocked/S.sets);
+const budget=()=>base()+S.bonus*60000;
+const isOver=()=>used()>=budget();
+const moreSets=()=>S.unlocked<S.sets;
+const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.counter,S.sets,S.unlocked,S.apps.length,S.locked.length,isOver()].join();
+const labelOf=id=>{const a=S.apps.find(x=>x.id===id);return a?a.label:''};
+function applyLang(){lang=S.lang==='ar'?'ar':'en';document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.lang=lang}
+const dateText=ms=>new Date(ms).toLocaleString(lang==='ar'?'ar-EG-u-nu-latn':undefined);
 
+function render(){if(!S.limit)onboard();else({today,stats,settings,history})[tab]()}
 function refresh(){
-  S=JSON.parse(Android.state());
+  S=JSON.parse(Android.state());applyLang();
   if(typing())return;
   const y=q('main')?q('main').scrollTop:0;
   if(!S.limit){if(!q('#save'))onboard();return}
-  ({today,stats,settings,history})[tab]();
+  render();
   q('main').scrollTop=y;
 }
+function langButton(){return `<div class="top"><button id="lang">${t('lang')}</button></div>`}
+function bindLang(){q('#lang').onclick=()=>{Android.setLang(lang==='ar'?'en':'ar');S=JSON.parse(Android.state());applyLang();render()}}
 function shell(html){
   stopUpd();
-  root.innerHTML=`<main>${html}</main><nav>${[['today','Today'],['stats','Stats'],['settings','Settings'],['history','Changes']].map(([k,n])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`;
-  root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(document.activeElement)document.activeElement.blur();tab=b.dataset.t;refresh();q('main').scrollTop=0});
+  root.innerHTML=`<main>${langButton()}${html}</main><nav>${['today','stats','settings','changes'].map(k=>`<button data-t="${k==='changes'?'history':k}" ${(k==='changes'?'history':k)===tab?'aria-current="page"':''}>${t('nav.'+k)}</button>`).join('')}</nav>`;
+  bindLang();
+  root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(document.activeElement)document.activeElement.blur();tab=b.dataset.t;picking=false;refresh();q('main').scrollTop=0});
 }
 function picker(start){
-  return `<div class="pair"><label>Hours<input id="h" type="number" inputmode="numeric" min="0" max="24" value="${start?Math.floor(start/60):''}"></label><label>Minutes<input id="m" type="number" inputmode="numeric" min="0" max="59" value="${start?start%60:''}"></label></div>
+  return `<div class="pair"><label>${t('hours')}<input id="h" type="number" inputmode="numeric" min="0" max="24" value="${start?Math.floor(start/60):''}"></label><label>${t('minutes')}<input id="m" type="number" inputmode="numeric" min="0" max="59" value="${start?start%60:''}"></label></div>
   <div class="chips">${[30,60,120,180].map(v=>`<button data-v="${v}">${hm(v)}</button>`).join('')}</div>
-  <button class="primary" id="save">Save my limit</button><p id="err" class="up" role="alert"></p>`;
+  <button class="primary" id="save">${t('save')}</button><p id="err" class="up" role="alert"></p>`;
 }
 function bindPicker(){
   const h=q('#h'),m=q('#m');
   root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{h.value=Math.floor(b.dataset.v/60);m.value=b.dataset.v%60});
   q('#save').onclick=()=>{
-    const a=Number(h.value||0),b=Number(m.value||0),t=a*60+b;
-    if(!Number.isInteger(t)||a<0||b<0||b>59||t<1||t>1440){q('#err').textContent='Choose between 1 minute and 24 hours.';return}
-    document.activeElement.blur();Android.setLimit(t);tab='today';root.innerHTML='';refresh();
+    const a=Number(h.value||0),b=Number(m.value||0),v=a*60+b;
+    if(!Number.isInteger(v)||a<0||b<0||b>59||v<1||v>1440){q('#err').textContent=t('err.range');return}
+    document.activeElement.blur();Android.setLimit(v);tab='today';root.innerHTML='';refresh();
   };
 }
 function onboard(){
-  root.innerHTML=`<main><h1>How much scrolling a day?</h1><p class="muted">This covers all your time in TikTok, Instagram and YouTube together, messages included. When it runs out, all three are covered until midnight.</p>${picker(0)}</main>`;
-  bindPicker();
+  root.innerHTML=`<main>${langButton()}<h1>${t('onb.title')}</h1><p class="muted">${t('onb.body')}</p>${picker(0)}</main>`;
+  bindLang();bindPicker();
 }
 
 /* ---------- Today ---------- */
-const leftText=(used)=>used>=cap()?'Resets at midnight.':`${dur(cap()-used)} left`;
-const rowText=(d,k)=>dur(d[k])+(S.counter?` · ${d['sw_'+k]} swipes`:'');
+const leftText=u=>{const x=u<budget()?t('today.left',{t:dur(budget()-u)}):(moreSets()?'':t('today.reset'));return x?' · '+x:''};
+const rowList=d=>S.apps.filter(a=>a.locked||(d.t[a.id]||0)>0);
+const rowText=(d,id)=>dur(d.t[id]||0)+(S.counter?` · ${t('swipes',{n:d.s[id]||0})}`:'');
+const segs=u=>{const size=S.limit*60000/S.sets;return Array.from({length:S.sets},(_,i)=>{const last=i===S.sets-1;const w=Math.min(100,Math.max(0,(u-i*size)/size*100));return `<i class="seg ${i<S.unlocked?'':'off'}"><b id="seg${i}" style="width:${last&&u>=S.limit*60000?100:w}%"></b></i>`}).join('')};
 function today(){
-  const d=S.days[13],used=sum(d),over=used>=cap(),ready=S.usage&&S.overlay;
+  const d=S.days[13],u=used(),over=isOver(),ready=S.usage&&S.overlay,rows=rowList(d);
   sig=signature();
-  shell(`${ready?'':`<div class="card warn" style="margin:0 0 16px"><h2 style="margin-top:0">Two switches to turn on</h2><p>Nothing is counted or blocked until both are on. Find <b>Last Page Lite</b> in each list.</p><button class="primary" id="use" ${S.usage?'disabled':''}>${S.usage?'✓ Usage access':'1. Allow usage access'}</button><button class="primary" id="over" style="margin-top:8px" ${S.overlay?'disabled':''}>${S.overlay?'✓ Display over apps':'2. Allow display over apps'}</button><p class="small muted" style="margin-top:12px">Greyed out? Open App info, tap ⋮, choose “Allow restricted settings”.</p><button class="wide" id="info">Open App info</button></div>`}
-  <div class="${over?'over':''}"><h1>${over?'Time is up.':'Today'}</h1><div class="big" id="big">${dur(used)}</div>
-  <p class="muted">of ${hm(S.limit+S.bonus)}${S.bonus?` (your ${hm(S.limit)} plus ${hm(S.bonus)} extra)`:''} · <span id="left">${leftText(used)}</span></p><div class="meter"><i id="bar" style="width:${Math.min(100,used/cap()*100)}%"></i></div></div>
-  <button class="wide" id="plus" style="margin-top:14px">+5 minutes for today</button>
-  ${S.extras?`<p class="muted small" style="margin-top:8px">Extended ${S.extras}× today, ${hm(S.bonus)} extra in total.</p>`:''}
-  <h2>By app</h2>${Object.entries(NAMES).map(([k,n])=>`<div class="row"><span>${n}</span><b id="t-${k}">${rowText(d,k)}</b></div>`).join('')}
-  ${S.counter?'':'<p class="muted small" style="margin-top:12px">The swipe counter is off. You can turn it on in Settings.</p>'}`);
+  const head=over?(moreSets()?t('today.setdone',{n:S.unlocked}):t('today.timeup')):t('nav.today');
+  shell(`${ready?'':`<div class="card warn" style="margin:0 0 16px"><h2 style="margin-top:0">${t('setup.title')}</h2><p>${t('setup.body')}</p><button class="primary" id="use" ${S.usage?'disabled':''}>${S.usage?t('usage.done'):t('setup.usage')}</button><button class="primary" id="over" style="margin-top:8px" ${S.overlay?'disabled':''}>${S.overlay?t('overlay.done'):t('setup.overlay')}</button><p class="small muted" style="margin-top:12px">${t('setup.hint')}</p><button class="wide" id="info">${t('appinfo')}</button></div>`}
+  <div class="${over?'over':''}"><h1>${head}</h1><div class="big" id="big">${dur(u)}</div>
+  <p class="muted">${t('today.of',{total:hm(S.limit+S.bonus)})}${S.bonus?t('today.bonus',{limit:hm(S.limit),extra:hm(S.bonus)}):''}<span id="left">${leftText(u)}</span></p>
+  <div class="segs">${segs(u)}</div>
+  ${S.sets>1?`<p class="muted small" style="margin-top:8px">${t('sets.short',{n:S.sets,size:dur(S.limit*60000/S.sets)})}</p>`:''}</div>
+  ${over&&moreSets()?`<button class="primary" id="startset" style="margin-top:14px">${t('today.startset',{n:S.unlocked+1,total:S.sets,size:dur(S.limit*60000/S.sets)})}</button>`:''}
+  <button class="wide" id="plus" style="margin-top:14px">${t('today.plus')}</button>
+  ${S.extras?`<p class="muted small" style="margin-top:8px">${t('today.extended',{n:S.extras,extra:hm(S.bonus)})}</p>`:''}
+  <h2>${t('today.byapp')}</h2>${rows.length?rows.map((a,i)=>`<div class="row"><span>${esc(a.label)}</span><b id="t-${i}">${rowText(d,a.id)}</b></div>`).join(''):`<p class="muted">${t('today.noapps')}</p>`}
+  ${S.counter?'':`<p class="muted small" style="margin-top:12px">${t('today.counteroff')}</p>`}`);
   if(!ready){q('#use').onclick=()=>Android.openUsage();q('#over').onclick=()=>Android.openOverlay();q('#info').onclick=()=>Android.openAppInfo()}
+  if(q('#startset'))q('#startset').onclick=()=>{Android.startSet();refresh()};
   q('#plus').onclick=()=>{Android.extend();refresh()};
 }
 /* Update only the numbers each second, so buttons are never replaced under a finger. */
@@ -104,11 +207,11 @@ function tick(){
   if(!S.limit||typing())return;
   if(tab==='today'){
     if(signature()!==sig){refresh();return}
-    const d=S.days[13],used=sum(d);
-    q('#big').textContent=dur(used);
-    q('#left').textContent=leftText(used);
-    q('#bar').style.width=Math.min(100,used/cap()*100)+'%';
-    Object.keys(NAMES).forEach(k=>{q('#t-'+k).textContent=rowText(d,k)});
+    const d=S.days[13],u=used(),size=S.limit*60000/S.sets;
+    q('#big').textContent=dur(u);
+    q('#left').textContent=leftText(u);
+    for(let i=0;i<S.sets;i++){const w=Math.min(100,Math.max(0,(u-i*size)/size*100));q('#seg'+i).style.width=(i===S.sets-1&&u>=S.limit*60000?100:w)+'%'}
+    rowList(d).forEach((a,i)=>{const el=q('#t-'+i);if(el)el.textContent=rowText(d,a.id)});
   }else if(tab==='stats'&&ticks%5===0)refresh();
 }
 
@@ -123,69 +226,104 @@ function chart(days,limit){
   let g='';
   for(let v=0;v<=max;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end" font-size="10" fill="var(--muted)">${hm(v)}</text>`;
   days.forEach((d,i)=>{
-    let base=0;const x=L+i*bw+bw*.15;
-    Object.keys(NAMES).forEach(k=>{const m=d[k]/60000;if(m<=0)return;g+=`<rect x="${x}" width="${bw*.7}" y="${y(base+m)}" height="${Math.max(1,y(base)-y(base+m))}" fill="${COL[k]}"/>`;base+=m});
+    let b=0;const x=L+i*bw+bw*.15;
+    S.apps.forEach((a,k)=>{const m=(d.t[a.id]||0)/60000;if(m<=0)return;g+=`<rect x="${x}" width="${bw*.7}" y="${y(b+m)}" height="${Math.max(1,y(b)-y(b+m))}" fill="${PAL[k%PAL.length]}"/>`;b+=m});
     g+=`<text x="${x+bw*.35}" y="${H-9}" text-anchor="middle" font-size="9" fill="${i===days.length-1?'var(--ink)':'var(--muted)'}" ${i===days.length-1?'font-weight="700"':''}>${d.day.slice(8)}</text>`;
   });
   g+=`<line x1="${L}" x2="${W-R}" y1="${y(limit)}" y2="${y(limit)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
-  const total=Math.round(days.reduce((a,d)=>a+mins(d),0));
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily time in the three apps over the last 14 days, ${hm(total)} in total">${g}</svg>
-  <div class="legend">${Object.entries(NAMES).map(([k,n])=>`<span><i style="background:${COL[k]}"></i>${n}</span>`).join('')}<span>- - your limit</span></div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('stats.aria'))}" direction="ltr">${g}</svg>
+  <div class="legend">${S.apps.map((a,k)=>`<span><i style="background:${PAL[k%PAL.length]}"></i>${esc(a.label)}</span>`).join('')}<span>${t('stats.legendlimit')}</span></div>`;
 }
 function stats(){
-  const days=S.days,swipes=k=>days.reduce((a,d)=>a+d['sw_'+k],0);
-  shell(`<h1>Your days</h1><p class="muted">Time in TikTok, Instagram and YouTube over the last 14 days.</p>
+  const days=S.days,total=id=>days.reduce((a,d)=>a+(d.s[id]||0),0);
+  shell(`<h1>${t('stats.title')}</h1><p class="muted">${t('stats.sub')}</p>
   <div class="card">${chart(days,S.limit)}</div>
-  <p class="muted small" style="margin-top:8px">The dashed line is your current limit, drawn on every day.</p>
-  <h2>Videos swiped</h2>
-  ${S.counter?`<div class="row" style="font-weight:700"><span></span><span>Today · 14 days</span></div>${Object.entries(NAMES).map(([k,n])=>`<div class="row"><span>${n}</span><b>${days[13]['sw_'+k]} · ${swipes(k)}</b></div>`).join('')}
-  <p class="muted small" style="margin-top:10px">A swipe is one scroll. It also counts scrolling in chats and feeds, so treat it as an estimate.</p>`
-  :`<p class="muted">The swipe counter is off. Turn it on in Settings.</p>`}`);
+  <p class="muted small" style="margin-top:8px">${t('stats.limitnote')}</p>
+  <h2>${t('stats.swipes')}</h2>
+  ${S.counter?`<div class="row" style="font-weight:700"><span></span><span>${t('stats.head')}</span></div>${S.apps.map(a=>`<div class="row"><span>${esc(a.label)}</span><b>${days[13].s[a.id]||0} · ${total(a.id)}</b></div>`).join('')}
+  <p class="muted small" style="margin-top:10px">${t('stats.swnote')}</p>`:`<p class="muted">${t('stats.swoff')}</p>`}`);
 }
 
 /* ---------- Settings ---------- */
 function stopUpd(){if(window.updTimer){clearInterval(window.updTimer);window.updTimer=null}lastUpd=''}
 function paintUpd(){
   const box=q('#upd');if(!box){stopUpd();return}
-  const u=JSON.parse(Android.updateState()),key=JSON.stringify(u);
+  const u=JSON.parse(Android.updateState()),key=JSON.stringify(u)+lang;
   if(key===lastUpd)return;lastUpd=key;
-  const again='<button class="wide" id="chk" style="margin-top:8px">Check for updates</button>';
+  const msg=u.key?`<p class="${u.phase==='error'||u.phase==='needperm'?'up':'muted'}">${esc(t('upd.'+u.key,{a:u.arg}))}</p>`:'';
+  const again=`<button class="wide" id="chk" style="margin-top:8px">${t('upd.check')}</button>`;
+  const install=u.version>0?`<p><b>${t('upd.available',{v:ver(u.version)})}</b></p><button class="primary" id="inst">${t('upd.install')}</button><button class="wide" id="gh" style="margin-top:8px">${t('upd.gh')}</button>`:'';
   const html={
     idle:again,
-    checking:'<p class="muted">Checking GitHub...</p>',
-    none:`<p>${esc(u.message)}</p>${again}`,
-    found:`<p><b>${ver(u.version)} is available.</b></p><button class="primary" id="inst">Download and install</button><button class="wide" id="gh" style="margin-top:8px">View on GitHub</button>`,
-    downloading:`<p class="muted">${esc(u.message)}</p>`,
-    installing:`<p>${esc(u.message)}</p>`,
-    error:`<p class="up">${esc(u.message)}</p>${again}`
+    checking:msg,
+    none:msg+again,
+    found:install,
+    needperm:msg+install,
+    downloading:msg,
+    installing:msg,
+    error:msg+install+again
   }[u.phase]||again;
   box.innerHTML=html;
-  if(q('#chk'))q('#chk').onclick=()=>{Android.checkUpdate();paintUpd()};
-  if(q('#inst'))q('#inst').onclick=()=>{Android.installUpdate();paintUpd()};
+  if(q('#chk'))q('#chk').onclick=()=>{Android.checkUpdate();lastUpd='';paintUpd()};
+  if(q('#inst'))q('#inst').onclick=()=>{Android.installUpdate();lastUpd='';paintUpd()};
   if(q('#gh'))q('#gh').onclick=()=>Android.openLink(u.link);
 }
+function renderPicks(){
+  const box=q('#pl');if(!box)return;
+  const needle=(q('#q').value||'').toLowerCase(),have=new Set(S.locked.map(a=>a.pkg));
+  const list=installed.filter(a=>!have.has(a.pkg)&&a.label.toLowerCase().includes(needle)).slice(0,80);
+  box.innerHTML=list.length?list.map(a=>`<button class="pick" data-pk="${esc(a.pkg)}" data-lb="${esc(a.label)}">${esc(a.label)}</button>`).join(''):`<p class="muted">${t('apps.none')}</p>`;
+  box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{Android.lock(b.dataset.pk,b.dataset.lb);picking=false;refresh()});
+}
 function settings(){
-  shell(`<h1>Settings</h1><h2 style="margin-top:6px">Daily limit</h2><p class="muted">Now ${hm(S.limit)}. Every change is recorded and takes effect right away.</p>${picker(S.limit)}
-  <h2>Video counter</h2><p>${S.counter?'On. Swipes are being counted.':'Off.'}</p>
-  <p class="muted small">Counts swipes in the three apps. It only hears that something scrolled and cannot read your screen. Android needs you to switch it on in Accessibility settings. If it is greyed out: App info, ⋮, Allow restricted settings.</p>
-  <button class="wide" id="cnt">Open Accessibility settings</button><button class="wide" id="info" style="margin-top:8px">Open App info</button>
-  <h2>Updates</h2><p class="muted small">Installed: ${ver(S.versionCode)}. Looks at this app's releases on GitHub.</p><div id="upd"></div>`);
+  const names=[];S.locked.forEach(a=>{if(!names.includes(a.label))names.push(a.label)});
+  shell(`<h1>${t('set.title')}</h1><h2 style="margin-top:6px">${t('limit.h')}</h2><p class="muted">${t('limit.now',{limit:hm(S.limit)})}</p>${picker(S.limit)}
+  <h2>${t('sets.h')}</h2><p class="muted small">${t('sets.body')}</p>
+  <div class="pair"><label>${t('sets.n')}<input id="sets" type="number" inputmode="numeric" min="1" max="12" value="${S.sets}"></label></div>
+  <div class="chips">${[1,2,3,4].map(v=>`<button data-sv="${v}">${v}</button>`).join('')}</div>
+  <p class="muted small">${t('sets.each',{n:S.sets,size:hm(Math.round(S.limit/S.sets))})}</p>
+  <button class="wide" id="savesets">${t('sets.save')}</button><p id="serr" class="up" role="alert"></p>
+  <h2>${t('apps.h')}</h2><p class="muted small">${t('apps.body')}</p>
+  ${names.map(n=>`<div class="row"><span>${esc(n)}</span><button data-un="${esc(n)}">${t('apps.remove')}</button></div>`).join('')}
+  <button class="wide" id="addapp" style="margin-top:12px">${picking?t('apps.close'):t('apps.add')}</button>
+  ${picking?`<input id="q" type="text" placeholder="${esc(t('apps.search'))}" aria-label="${esc(t('apps.search'))}"><div id="pl"></div>`:''}
+  <h2>${t('counter.h')}</h2><p>${S.counter?t('counter.on'):t('counter.off')}</p>
+  <p class="muted small">${t('counter.body')}</p>
+  <button class="wide" id="cnt">${t('counter.open')}</button><button class="wide" id="info" style="margin-top:8px">${t('appinfo')}</button>
+  <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:ver(S.versionCode)})}</p><div id="upd"></div>`);
   bindPicker();
+  root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{q('#sets').value=b.dataset.sv});
+  q('#savesets').onclick=()=>{const n=Number(q('#sets').value);if(!Number.isInteger(n)||n<1||n>12){q('#serr').textContent=t('sets.err');return}document.activeElement.blur();Android.setSets(n);refresh()};
+  root.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{Android.unlock(b.dataset.un);refresh()});
+  q('#addapp').onclick=()=>{picking=!picking;if(picking)installed=JSON.parse(Android.installedApps());refresh();if(picking){q('#q').oninput=renderPicks;renderPicks()}};
+  if(picking){q('#q').oninput=renderPicks;renderPicks()}
   q('#cnt').onclick=()=>Android.openAccessibility();q('#info').onclick=()=>Android.openAppInfo();
   paintUpd();window.updTimer=setInterval(paintUpd,1000);
 }
 
 /* ---------- Changes ---------- */
+function evRow(x){
+  let name='',right='';
+  if(x.type==='extend'){name=t('ev.row.plus');right=t('ev.extra',{x:hm(x.bonus)})}
+  else if(x.type==='messages'){name=t('ev.row.msg');right=t('ev.pass')}
+  else if(x.type==='set'){name=t('ev.row.set',{n:x.n})}
+  else if(x.type==='sets'){name=t('ev.row.sets',{a:x.from,b:x.to})}
+  const where=(x.type==='extend'||x.type==='messages')?' · '+esc(labelOf(x.app)||t('ev.inapp')):'';
+  return `<div class="row"><span>${name}${where}<br><span class="muted small">${dateText(x.at)}</span></span><span class="muted small">${right}</span></div>`;
+}
 function history(){
-  const ev=S.events||[],nExt=ev.filter(x=>x.type==='extend').length,nMsg=ev.length-nExt,c=S.changes,up=c.filter(x=>x.to>x.from),down=c.filter(x=>x.to<x.from);
+  const ev=S.events||[],n=type=>ev.filter(x=>x.type===type).length;
+  const c=S.changes,up=c.filter(x=>x.to>x.from),down=c.filter(x=>x.to<x.from);
   const total=a=>a.reduce((s,x)=>s+Math.abs(x.to-x.from),0),net=S.limit-S.firstLimit;
-  shell(`<h1>Limit changes</h1><div class="card"><div class="big">${c.length}</div><p>${c.length===1?'change':'changes'} so far</p>
-  <div class="row"><span class="up">▲ Increases</span><span>${up.length}, +${hm(total(up))}</span></div>
-  <div class="row"><span class="down">▼ Decreases</span><span>${down.length}, −${hm(total(down))}</span></div>
-  <div class="row"><span>Since your first limit (${hm(S.firstLimit)})</span><b class="${net>0?'up':net<0?'down':''}">${net>0?'+':net<0?'−':''}${hm(Math.abs(net))}</b></div></div>
-  <h2>Extra time and messages</h2><div class="card" style="margin-top:0"><div class="row"><span>“+5 minutes” pressed</span><b>${nExt}</b></div><div class="row"><span>“See messages” used</span><b>${nMsg}</b></div></div>
-  ${ev.length?ev.slice(-50).reverse().map(x=>`<div class="row"><span>${x.type==='extend'?'+5 minutes':'See messages'} · ${NAMES[x.app]||'In Last Page'}<br><span class="muted small">${new Date(x.at).toLocaleString()}</span></span><span class="muted small">${x.type==='extend'?hm(x.bonus)+' extra that day':'3 min pass'}</span></div>`).join(''):'<p class="muted">Nothing yet.</p>'}
-  <h2>Every limit change</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} → ${hm(x.to)}<br><span class="muted small">${new Date(x.at).toLocaleString()}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):'<p class="muted">You have not changed your limit yet.</p>'}`);
+  shell(`<h1>${t('hist.title')}</h1><div class="card"><div class="big">${c.length}</div><p>${c.length===1?t('hist.one'):t('hist.n',{n:c.length})}</p>
+  <div class="row"><span class="up">${t('hist.inc')}</span><span>${up.length}, +${hm(total(up))}</span></div>
+  <div class="row"><span class="down">${t('hist.dec')}</span><span>${down.length}, −${hm(total(down))}</span></div>
+  <div class="row"><span>${t('hist.since',{v:hm(S.firstLimit)})}</span><b class="${net>0?'up':net<0?'down':''}">${net>0?'+':net<0?'−':''}${hm(Math.abs(net))}</b></div></div>
+  <h2>${t('hist.extra')}</h2><div class="card" style="margin-top:0">
+  <div class="row"><span>${t('ev.plus')}</span><b>${n('extend')}</b></div><div class="row"><span>${t('ev.msg')}</span><b>${n('messages')}</b></div>
+  <div class="row"><span>${t('ev.set')}</span><b>${n('set')}</b></div><div class="row"><span>${t('ev.setchg')}</span><b>${n('sets')}</b></div></div>
+  ${ev.length?ev.slice(-50).reverse().map(evRow).join(''):`<p class="muted">${t('ev.none')}</p>`}
+  <h2>${t('hist.every')}</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} → ${hm(x.to)}<br><span class="muted small">${dateText(x.at)}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):`<p class="muted">${t('hist.nochange')}</p>`}`);
 }
 refresh();
 setInterval(tick,1000);

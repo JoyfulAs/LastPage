@@ -2,33 +2,44 @@ package app.lastpage;
 
 /** Pure rules, kept free of Android types so they can be unit tested. */
 public final class Rules {
-    public enum App { TIKTOK, INSTAGRAM, YOUTUBE }
+    public static final String[] DEFAULT_PACKAGES = {
+        "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.zhiliaoapp.musically.go",
+        "com.instagram.android", "com.google.android.youtube"};
 
-    public static App appFor(String pkg) {
+    /** Stable id for an app. The first three keep their old ids so saved history still matches. */
+    public static String idFor(String pkg) {
         if (pkg == null) return null;
         switch (pkg) {
             case "com.zhiliaoapp.musically":
             case "com.ss.android.ugc.trill":
-            case "com.zhiliaoapp.musically.go": return App.TIKTOK;
-            case "com.instagram.android": return App.INSTAGRAM;
-            case "com.google.android.youtube": return App.YOUTUBE;
-            default: return null;
+            case "com.zhiliaoapp.musically.go": return "TIKTOK";
+            case "com.instagram.android": return "INSTAGRAM";
+            case "com.google.android.youtube": return "YOUTUBE";
+            default: return pkg;
         }
     }
 
-    public static boolean limitReached(long usedMillis, int limitMinutes) {
-        return limitMinutes > 0 && usedMillis >= limitMinutes * 60_000L;
+    /** Time allowed so far, without extra minutes. Set 1 is open from the start. */
+    public static long baseMillis(int limitMinutes, int sets, int unlocked) {
+        long total = limitMinutes * 60_000L;
+        int n = Math.max(1, sets);
+        int u = Math.max(1, Math.min(unlocked, n));
+        return u >= n ? total : total * u / n;
     }
 
-    /** The limit plus today's extra minutes. No limit chosen means nothing is blocked. */
-    public static boolean limitReached(long usedMillis, int limitMinutes, int bonusMinutes) {
-        return limitMinutes > 0 && limitReached(usedMillis, limitMinutes + bonusMinutes);
+    public static long budgetMillis(int limitMinutes, int sets, int unlocked, int bonusMinutes) {
+        return baseMillis(limitMinutes, sets, unlocked) + bonusMinutes * 60_000L;
+    }
+
+    /** No limit chosen yet means nothing is blocked. */
+    public static boolean limitReached(long usedMillis, int limitMinutes, int sets, int unlocked, int bonusMinutes) {
+        return limitMinutes > 0 && usedMillis >= budgetMillis(limitMinutes, sets, unlocked, bonusMinutes);
     }
 
     /** "+5 minutes" always leaves 5 minutes from now, even if the time ran a little past the limit. */
-    public static int bonusAfterExtension(int bonus, long usedMillis, int limitMinutes) {
-        int usedMinutes = (int) ((usedMillis + 59_999) / 60_000);
-        return Math.max(bonus + 5, usedMinutes - limitMinutes + 5);
+    public static int bonusAfterExtension(int bonusMinutes, long usedMillis, long baseMillis) {
+        long need = (usedMillis + 300_000 - baseMillis + 59_999) / 60_000;
+        return (int) Math.max(bonusMinutes + 5, need);
     }
 
     /** "lite-12" gives 12. Any other tag gives -1. */

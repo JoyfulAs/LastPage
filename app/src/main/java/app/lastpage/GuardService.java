@@ -36,8 +36,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * Asks Android which app is in front (Usage access) and covers TikTok, Instagram and YouTube
- * once the daily limit is used up (Display over other apps). It never sees what is on screen.
+ * Asks Android which app is in front (Usage access) and covers your locked apps once the limit is
+ * used up (Display over other apps). It never sees what is on screen.
  */
 public class GuardService extends Service {
     private static final long TICK = 500, MESSAGE_PASS = 3 * 60_000L;
@@ -45,7 +45,7 @@ public class GuardService extends Service {
     private Store store;
     private String front;
     private long queriedUntil, lastTick, passUntil;
-    private Rules.App countingApp, coverApp, passApp;
+    private String countingApp, coverKey, passApp;
     private View cover;
     private AudioFocusRequest focus;
 
@@ -72,7 +72,7 @@ public class GuardService extends Service {
         nm.createNotificationChannel(new NotificationChannel("guard", "Counting", NotificationManager.IMPORTANCE_MIN));
         Notification n = new Notification.Builder(this, "guard")
                 .setSmallIcon(R.drawable.icon)
-                .setContentTitle("Last Page is counting")
+                .setContentTitle(Texts.get(store, "notif.title"))
                 .setContentIntent(PendingIntent.getActivity(this, 0,
                         new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
                 .build();
@@ -112,19 +112,20 @@ public class GuardService extends Service {
         if (!hasUsageAccess(this) || !Settings.canDrawOverlays(this)) { stopSelf(); return; }
         boolean screenOn = getSystemService(PowerManager.class).isInteractive()
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
-        Rules.App app = screenOn ? Rules.appFor(frontPackage()) : null;
+        String pkg = screenOn ? frontPackage() : null;
+        String app = pkg != null && store.locked().contains(pkg) ? Rules.idFor(pkg) : null;
         if (app == null) { countingApp = null; uncover(); return; }
 
         // "See messages" opens the app for a few minutes without counting.
-        if (app == passApp && now < passUntil) { countingApp = null; uncover(); return; }
+        if (app.equals(passApp) && now < passUntil) { countingApp = null; uncover(); return; }
 
-        if (Rules.limitReached(store.usedToday(), store.limit(), store.bonus())) {
+        if (store.limitReached()) {
             countingApp = null;
             cover(app);
             return;
         }
         uncover();
-        if (countingApp == app) store.add(app, elapsed);
+        if (app.equals(countingApp)) store.add(app, elapsed);
         countingApp = app;
     }
 
@@ -152,24 +153,28 @@ public class GuardService extends Service {
         return t;
     }
 
-    private void cover(Rules.App app) {
-        if (cover != null && coverApp == app) return;
+    private void cover(String app) {
+        int sets = store.sets(), unlocked = store.unlocked();
+        boolean moreSets = unlocked < sets;
+        String key = app + "|" + unlocked + "/" + sets + "|" + store.lang();
+        if (cover != null && key.equals(coverKey)) return;
         uncover();
+
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setBackgroundColor(Color.BLACK);
         box.setPadding(dp(28), dp(28), dp(28), dp(28));
-        box.addView(text("That is your last page.", 28, Color.WHITE));
-        box.addView(text("Your scrolling time is used up. It resets at midnight.", 16, 0xFFA9A9AD));
+        box.addView(text(moreSets ? Texts.get(store, "cover.set.title", unlocked, sets) : Texts.get(store, "cover.done.title"), 28, Color.WHITE));
+        box.addView(text(moreSets ? Texts.get(store, "cover.set.body", unlocked + 1) : Texts.get(store, "cover.done.body"), 16, 0xFFA9A9AD));
 
-        box.addView(button("Close", 0xFFFE2C55, Color.WHITE, v -> startActivity(new Intent(Intent.ACTION_MAIN)
+        box.addView(button(Texts.get(store, "btn.close"), 0xFFFE2C55, Color.WHITE, v -> startActivity(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
-        if (app != Rules.App.YOUTUBE) {
-            box.addView(button("See messages (3 min)", 0xFF1C1C1E, 0xFF25F4EE, v -> seeMessages(app)));
+        if (!app.equals("YOUTUBE")) {
+            box.addView(button(Texts.get(store, "btn.messages"), 0xFF1C1C1E, 0xFF25F4EE, v -> seeMessages(app)));
         }
-        box.addView(button("+5 more minutes", 0xFF1C1C1E, 0xFF25F4EE, v -> { store.extend(app.name()); uncover(); }));
-        box.addView(button("Open Last Page", Color.BLACK, 0xFFA9A9AD, v -> startActivity(
+        box.addView(button(Texts.get(store, "btn.plus"), 0xFF1C1C1E, 0xFF25F4EE, v -> { store.extend(app); uncover(); }));
+        box.addView(button(Texts.get(store, "btn.open"), Color.BLACK, moreSets ? 0xFF25F4EE : 0xFFA9A9AD, v -> startActivity(
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
 
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(-1, -1,
@@ -177,7 +182,7 @@ public class GuardService extends Service {
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE);
         getSystemService(WindowManager.class).addView(box, params);
         cover = box;
-        coverApp = app;
+        coverKey = key;
 
         // Taking audio focus makes the video underneath pause.
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -187,14 +192,14 @@ public class GuardService extends Service {
         getSystemService(AudioManager.class).requestAudioFocus(focus);
     }
 
-    /** Opens the app for 3 minutes. Instagram goes straight to the inbox, TikTok opens where you left it. */
-    private void seeMessages(Rules.App app) {
-        store.logMessages(app.name());
+    /** Opens the app for 3 minutes. Instagram goes straight to the inbox, other apps open where you left them. */
+    private void seeMessages(String app) {
+        store.logMessages(app);
         passApp = app;
         passUntil = SystemClock.elapsedRealtime() + MESSAGE_PASS;
         uncover();
         Intent open = null;
-        if (app == Rules.App.INSTAGRAM) {
+        if (app.equals("INSTAGRAM")) {
             open = new Intent(Intent.ACTION_VIEW, Uri.parse("instagram://direct_inbox")).setPackage("com.instagram.android");
         } else if (front != null) {
             open = getPackageManager().getLaunchIntentForPackage(front);
@@ -205,14 +210,14 @@ public class GuardService extends Service {
             Intent launch = getPackageManager().getLaunchIntentForPackage("com.instagram.android");
             if (launch != null) startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
-        if (app == Rules.App.TIKTOK) Toast.makeText(this, "Tap Inbox. Messages are open for 3 minutes.", Toast.LENGTH_LONG).show();
+        if (app.equals("TIKTOK")) Toast.makeText(this, Texts.get(store, "toast.tiktok"), Toast.LENGTH_LONG).show();
     }
 
     private void uncover() {
         if (cover == null) return;
         getSystemService(WindowManager.class).removeView(cover);
         cover = null;
-        coverApp = null;
+        coverKey = null;
         if (focus != null) getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
         focus = null;
     }

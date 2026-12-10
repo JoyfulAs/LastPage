@@ -8,6 +8,14 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
@@ -33,6 +41,8 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         GuardService.startIfAllowed(this);
+        // Back from the "install unknown apps" screen: carry on with the update by itself.
+        if (Updater.waitingForPermission && getPackageManager().canRequestPackageInstalls()) Updater.install(this);
         web.evaluateJavascript("window.refresh && refresh()", null);
     }
 
@@ -43,6 +53,8 @@ public class MainActivity extends Activity {
         for (String s : enabled.split(":")) if (mine.equals(ComponentName.unflattenFromString(s))) return true;
         return false;
     }
+
+    private void refreshCounter() { if (SwipeService.instance != null) SwipeService.instance.applyPackages(); }
 
     private class Bridge {
         @JavascriptInterface public String state() {
@@ -56,6 +68,27 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void setLimit(int minutes) { store.setLimit(minutes); }
         @JavascriptInterface public void extend() { store.extend(null); }
+        @JavascriptInterface public void setLang(String lang) { store.setLang(lang); }
+        @JavascriptInterface public void setSets(int n) { store.setSets(n); }
+        @JavascriptInterface public void startSet() { store.startNextSet(); }
+        @JavascriptInterface public void lock(String pkg, String label) { store.lock(pkg, label); refreshCounter(); }
+        @JavascriptInterface public void unlock(String label) { store.unlockLabel(label); refreshCounter(); }
+        @JavascriptInterface public String installedApps() {
+            try {
+                PackageManager pm = getPackageManager();
+                Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+                Set<String> seen = new HashSet<>();
+                List<String[]> apps = new ArrayList<>();
+                for (ResolveInfo ri : pm.queryIntentActivities(launcher, 0)) {
+                    String pkg = ri.activityInfo.packageName;
+                    if (!pkg.equals(getPackageName()) && seen.add(pkg)) apps.add(new String[]{pkg, ri.loadLabel(pm).toString()});
+                }
+                Collections.sort(apps, (a, b) -> a[1].compareToIgnoreCase(b[1]));
+                JSONArray out = new JSONArray();
+                for (String[] a : apps) out.put(new JSONObject().put("pkg", a[0]).put("label", a[1]));
+                return out.toString();
+            } catch (Exception e) { return "[]"; }
+        }
         @JavascriptInterface public void openUsage() { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); }
         @JavascriptInterface public void openOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
@@ -68,7 +101,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String updateState() { return Updater.state(); }
         @JavascriptInterface public void installUpdate() {
             if (!getPackageManager().canRequestPackageInstalls()) {
-                Updater.set("error", "Allow Last Page Lite to install apps, come back, and tap Install again.");
+                Updater.waitingForPermission = true;
+                Updater.set("needperm", "allow", "");
                 startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
                 return;
             }

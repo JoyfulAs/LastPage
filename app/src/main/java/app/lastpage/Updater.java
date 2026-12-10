@@ -1,9 +1,9 @@
 package app.lastpage;
 
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
-import android.app.PendingIntent;
 import android.os.Build;
 import java.io.File;
 import java.io.FileInputStream;
@@ -13,26 +13,34 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Looks for a newer release on GitHub, downloads it, checks it, and hands it to Android to install. */
+/**
+ * Looks for a newer release on GitHub, downloads it, checks it, and hands it to Android to install.
+ * Messages are sent as keys so the screen can show them in the chosen language.
+ */
 final class Updater {
     private static final String API = "https://api.github.com/repos/JoyfulAs/LastPage/releases?per_page=20";
-    private static volatile JSONObject state = make("idle", "", -1, "");
-    private static String apkUrl = "", digest = "";
+    private static volatile JSONObject state = make("idle", "", "", -1, "");
+    private static volatile Releases.Pick found;
+    /** True while the user is in Android's settings turning on "install unknown apps" for this app. */
+    static volatile boolean waitingForPermission;
 
     static String state() { return state.toString(); }
 
-    private static JSONObject make(String phase, String message, int version, String link) {
+    private static JSONObject make(String phase, String key, String arg, int version, String link) {
         JSONObject o = new JSONObject();
-        try { o.put("phase", phase).put("message", message).put("version", version).put("link", link); }
+        try { o.put("phase", phase).put("key", key).put("arg", arg).put("version", version).put("link", link); }
         catch (JSONException e) { throw new IllegalStateException(e); }
         return o;
     }
 
-    static void set(String phase, String message) { state = make(phase, message, -1, ""); }
+    /** Changes the message but keeps the update that was found, so Install stays available after a problem. */
+    static void set(String phase, String key, String arg) {
+        Releases.Pick p = found;
+        state = make(phase, key, arg, p == null ? -1 : p.version, p == null ? "" : p.pageUrl);
+    }
 
     private static boolean busy() {
         String p = state.optString("phase");
@@ -56,66 +64,51 @@ final class Updater {
     static void check(Context context) {
         if (busy()) return;
         Context c = context.getApplicationContext();
-        set("checking", "Checking GitHub...");
+        found = null;
+        waitingForPermission = false;
+        set("checking", "checking", "");
         new Thread(() -> {
             try {
                 HttpURLConnection h = open(API);
                 int code = h.getResponseCode();
-                if (code == 404) { set("error", "I cannot see the GitHub repository. It has to be public for update checks."); return; }
-                if (code != 200) { set("error", "GitHub answered " + code + ". Try again later."); return; }
+                if (code == 404) { set("error", "private", ""); return; }
+                if (code != 200) { set("error", "http", String.valueOf(code)); return; }
                 StringBuilder body = new StringBuilder();
                 try (InputStream in = h.getInputStream()) {
                     byte[] buf = new byte[8192];
                     for (int n; (n = in.read(buf)) > 0; ) body.append(new String(buf, 0, n, "UTF-8"));
                 }
-                JSONArray releases = new JSONArray(body.toString());
-                int best = -1;
-                JSONObject bestRelease = null, bestAsset = null;
-                for (int i = 0; i < releases.length(); i++) {
-                    JSONObject r = releases.getJSONObject(i);
-                    if (r.optBoolean("draft") || r.optBoolean("prerelease")) continue;
-                    int v = Rules.liteVersion(r.optString("tag_name"));
-                    if (v <= best) continue;
-                    JSONArray assets = r.optJSONArray("assets");
-                    for (int j = 0; assets != null && j < assets.length(); j++) {
-                        JSONObject a = assets.getJSONObject(j);
-                        if ("LastPageLite.apk".equals(a.optString("name"))) { best = v; bestRelease = r; bestAsset = a; }
-                    }
-                }
                 long current = currentCode(c);
-                if (bestAsset == null || best <= current) {
-                    set("none", "You have the latest version (" + String.format("v0.%02d", current) + ").");
-                    return;
-                }
-                apkUrl = bestAsset.getString("browser_download_url");
-                digest = bestAsset.optString("digest", "");
-                state = make("found", "", best, bestRelease.optString("html_url"));
+                Releases.Pick pick = Releases.pick(body.toString(), current);
+                if (pick == null) { set("none", "none", String.format("v0.%02d", current)); return; }
+                found = pick;
+                set("found", "", "");
             } catch (Exception e) {
-                set("error", "Could not reach GitHub. Check your internet and try again.");
+                set("error", "nonet", "");
             }
         }).start();
     }
 
+    /** Needs "install unknown apps" to be allowed. The screen checks that first. */
     static void install(Context context) {
-        if (busy() || apkUrl.isEmpty()) return;
+        Releases.Pick pick = found;
+        if (pick == null || busy()) return;
+        waitingForPermission = false;
         Context c = context.getApplicationContext();
-        set("downloading", "Downloading the update...");
+        set("downloading", "downloading", "");
         new Thread(() -> {
             File file = new File(c.getCacheDir(), "update.apk");
             try {
-                HttpURLConnection h = open(apkUrl);
+                HttpURLConnection h = open(pick.apkUrl);
                 MessageDigest sha = MessageDigest.getInstance("SHA-256");
                 try (InputStream in = h.getInputStream(); OutputStream out = new FileOutputStream(file)) {
                     byte[] buf = new byte[16384];
                     for (int n; (n = in.read(buf)) > 0; ) { out.write(buf, 0, n); sha.update(buf, 0, n); }
                 }
-                if (digest.startsWith("sha256:")) {
+                if (pick.digest.startsWith("sha256:")) {
                     StringBuilder hex = new StringBuilder();
                     for (byte b : sha.digest()) hex.append(String.format("%02x", b));
-                    if (!hex.toString().equalsIgnoreCase(digest.substring(7))) {
-                        set("error", "The download did not match GitHub's checksum, so I did not install it.");
-                        return;
-                    }
+                    if (!hex.toString().equalsIgnoreCase(pick.digest.substring(7))) { set("error", "checksum", ""); return; }
                 }
                 PackageInstaller installer = c.getPackageManager().getPackageInstaller();
                 PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -129,14 +122,13 @@ final class Updater {
                         for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
                         session.fsync(out);
                     }
-                    Intent result = new Intent(c, InstallReceiver.class);
-                    PendingIntent pending = PendingIntent.getBroadcast(c, id, result,
+                    PendingIntent pending = PendingIntent.getBroadcast(c, id, new Intent(c, InstallReceiver.class),
                             PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
                     session.commit(pending.getIntentSender());
                 }
-                set("installing", "Confirm the install when Android asks.");
+                set("installing", "confirm", "");
             } catch (Exception e) {
-                set("error", "The update could not be installed: " + e.getClass().getSimpleName());
+                set("error", "installfail", e.getClass().getSimpleName());
             } finally {
                 file.delete();
             }

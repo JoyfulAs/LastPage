@@ -17,9 +17,9 @@ public class InstallReceiver extends BroadcastReceiver {
             else confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
             if (confirm != null) context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
-            Updater.set("none", "Updated.");
+            Updater.set("none", "updated", "");
         } else {
-            Updater.set("error", "The install did not finish. " + intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
+            Updater.set("error", "unfinished", String.valueOf(intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)));
         }
     }
 }

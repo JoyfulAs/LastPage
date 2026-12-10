@@ -2,6 +2,18 @@ plugins { id 'com.android.application' }
 android {
     namespace 'app.lastpage'
     compileSdk 35
+    def keystore = System.getenv('KEYSTORE_PATH')
+    if (keystore) {
+        // One saved key signs every build, so each new build installs over the last one.
+        signingConfigs {
+            shared {
+                storeFile file(keystore)
+                storePassword System.getenv('KEY_PASSWORD')
+                keyAlias 'lastpage'
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
     defaultConfig {
         applicationId 'app.lastpage.lite'
         minSdk 26
@@ -10,6 +22,12 @@ android {
         versionCode run
         versionName String.format('0.%02d', run)
     }
+    buildTypes {
+        debug { if (keystore) signingConfig signingConfigs.shared }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
-dependencies { testImplementation 'junit:junit:4.13.2' }
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

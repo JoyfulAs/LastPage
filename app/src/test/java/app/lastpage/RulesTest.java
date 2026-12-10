@@ -5,32 +5,53 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 public class RulesTest {
-    @Test public void limit() {
-        assertFalse(limitReached(59_999, 1));
-        assertTrue(limitReached(60_000, 1));
-        assertFalse("no limit chosen yet", limitReached(60_000, 0));
+    private static final long MIN = 60_000L;
+
+    @Test public void noLimitChosenBlocksNothing() {
+        assertFalse(limitReached(10 * MIN, 0, 1, 1, 5));
     }
 
-    @Test public void extraMinutesMoveTheLimit() {
-        assertTrue(limitReached(60 * 60_000L, 60, 0));
-        assertFalse(limitReached(60 * 60_000L, 60, 5));
-        assertTrue(limitReached(65 * 60_000L, 60, 5));
-        assertFalse("no limit chosen yet", limitReached(10 * 60_000L, 0, 5));
+    @Test public void oneSetBehavesLikeAPlainLimit() {
+        assertFalse(limitReached(60 * MIN - 1, 60, 1, 1, 0));
+        assertTrue(limitReached(60 * MIN, 60, 1, 1, 0));
+        assertFalse(limitReached(60 * MIN, 60, 1, 1, 5));
+        assertTrue(limitReached(65 * MIN, 60, 1, 1, 5));
+    }
+
+    @Test public void splitLimitOpensOneSetAtATime() {
+        assertEquals(30 * MIN, baseMillis(60, 2, 1));
+        assertEquals(60 * MIN, baseMillis(60, 2, 2));
+        assertEquals("unlocked cannot exceed sets", 60 * MIN, baseMillis(60, 2, 5));
+        assertFalse(limitReached(30 * MIN - 1, 60, 2, 1, 0));
+        assertTrue("first set used up", limitReached(30 * MIN, 60, 2, 1, 0));
+        assertFalse("second set started", limitReached(30 * MIN, 60, 2, 2, 0));
+        assertTrue("all sets used", limitReached(60 * MIN, 60, 2, 2, 0));
+    }
+
+    @Test public void allSetsAlwaysAddUpToTheWholeLimit() {
+        for (int limit : new int[]{1, 7, 45, 61, 100, 1440})
+            for (int sets = 1; sets <= 12; sets++)
+                assertEquals(limit * MIN, baseMillis(limit, sets, sets));
+        assertEquals(61 * MIN / 3, baseMillis(61, 3, 1));
     }
 
     @Test public void extensionAlwaysLeavesFiveMinutes() {
-        assertEquals(5, bonusAfterExtension(0, 60 * 60_000L, 60));
-        assertEquals(10, bonusAfterExtension(5, 65 * 60_000L, 60));
-        assertEquals(7, bonusAfterExtension(0, 61 * 60_000L + 1_000, 60));
-        assertEquals("pressed early", 5, bonusAfterExtension(0, 10 * 60_000L, 60));
-        int bonus = bonusAfterExtension(0, 61 * 60_000L + 1_000, 60);
-        assertFalse(limitReached(61 * 60_000L + 1_000, 60, bonus));
+        assertEquals(5, bonusAfterExtension(0, 3600_000L, 3600_000L));
+        assertEquals(10, bonusAfterExtension(5, 65 * MIN, 60 * MIN));
+        assertEquals(7, bonusAfterExtension(0, 61 * MIN + 1_000, 60 * MIN));
+        assertEquals("pressed early", 5, bonusAfterExtension(0, 10 * MIN, 60 * MIN));
+        long used = 61 * MIN + 1_000;
+        int bonus = bonusAfterExtension(0, used, 60 * MIN);
+        assertFalse(limitReached(used, 60, 1, 1, bonus));
+        long base = baseMillis(60, 2, 1);
+        int b2 = bonusAfterExtension(0, base, base);
+        assertFalse("extra time works inside a set", limitReached(base, 60, 2, 1, b2));
     }
 
-    @Test public void packages() {
-        assertEquals(App.TIKTOK, appFor("com.ss.android.ugc.trill"));
-        assertEquals(App.YOUTUBE, appFor("com.google.android.youtube"));
-        assertNull(appFor("com.whatsapp"));
+    @Test public void appIds() {
+        assertEquals("TIKTOK", idFor("com.ss.android.ugc.trill"));
+        assertEquals("YOUTUBE", idFor("com.google.android.youtube"));
+        assertEquals("com.whatsapp", idFor("com.whatsapp"));
     }
 
     @Test public void releaseTags() {
