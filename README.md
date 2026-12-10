@@ -15,3 +15,5 @@ A version of Last Page with no accessibility access needed for blocking. The ful
 - Swipe counts are estimates. They also include scrolling in chats and feeds.
 - Update checks need the repository to be public. Android always asks you to confirm an install.
 - Not yet tested on a real phone. Some phones stop background apps: set battery use to Unrestricted if counting stops.
+
+(Releases are named v0.NN; each is signed with the same saved key so it installs over the last.)
