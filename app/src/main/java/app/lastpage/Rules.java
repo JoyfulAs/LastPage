@@ -19,6 +19,26 @@ public final class Rules {
         }
     }
 
+    /** TikTok, Instagram and YouTube can never be removed from the locked list. */
+    public static boolean isMain(String id) {
+        return "TIKTOK".equals(id) || "INSTAGRAM".equals(id) || "YOUTUBE".equals(id);
+    }
+
+    /** Largest whole number of minutes that is still strictly under 15% of the daily limit. */
+    public static int maxFirstCapMinutes(int limitMinutes) {
+        if (limitMinutes <= 0) return 0;
+        return (limitMinutes * 15 - 1) / 100;
+    }
+
+    /** The saved choice, kept inside 0..max. 0 means no first-opening limit. */
+    public static int effectiveFirstCap(int saved, int limitMinutes) {
+        return Math.max(0, Math.min(saved, maxFirstCapMinutes(limitMinutes)));
+    }
+
+    public static boolean firstCapReached(long usedMillis, int capMinutes) {
+        return capMinutes > 0 && usedMillis >= capMinutes * 60_000L;
+    }
+
     /** Time allowed so far, without extra minutes. Set 1 is open from the start. */
     public static long baseMillis(int limitMinutes, int sets, int unlocked) {
         long total = limitMinutes * 60_000L;

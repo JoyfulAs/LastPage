@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void extend() { store.extend(null); }
         @JavascriptInterface public void setLang(String lang) { store.setLang(lang); }
         @JavascriptInterface public void setSets(int n) { store.setSets(n); }
+        @JavascriptInterface public void setFirstCap(int n) { store.setFirstCap(n); }
         @JavascriptInterface public void startSet() { store.startNextSet(); }
         @JavascriptInterface public void lock(String pkg, String label) { store.lock(pkg, label); }
         @JavascriptInterface public void unlock(String label) { store.unlockLabel(label); }

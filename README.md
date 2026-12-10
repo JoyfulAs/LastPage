@@ -16,3 +16,10 @@ A version of Last Page that needs no accessibility access. The full version is o
 - Not yet tested on a real phone. Some phones stop background apps: set battery use to Unrestricted if counting stops.
 
 (Releases are named v0.NN; each is signed with the same saved key so it installs over the last.)
+
+## v0.08
+
+- TikTok, Instagram and YouTube are always locked and cannot be removed in the app.
+- First-opening limit: the first session of each day in each of those apps ends after a number of minutes you choose, always under 15% of your daily limit.
+- The language is chosen on first launch and can be changed in Settings.
+- Durations no longer show zero units (for example `2h 30m`, not `2h 30m 0s`).

@@ -9,6 +9,8 @@ final class Texts {
         {"cover.done.body", "Your scrolling time is used up. It resets at midnight.", "انتهى وقتك في التصفح. يبدأ من جديد عند منتصف الليل."},
         {"cover.set.title", "Set %d of %d is used up.", "انتهت المجموعة %d من %d."},
         {"cover.set.body", "Open Last Page to start set %d.", "افتح Last Page لتبدأ المجموعة %d."},
+        {"cover.first.title", "Your first %s session today is over.", "انتهت أول جلسة لك اليوم في %s."},
+        {"cover.first.body", "Close it now. Your normal daily limit still applies after this.", "أغلقه الآن. يبقى حدك اليومي المعتاد ساريًا بعد ذلك."},
         {"btn.close", "Close", "إغلاق"},
         {"btn.messages", "See messages (3 min)", "عرض الرسائل (3 دقائق)"},
         {"btn.plus", "+5 more minutes", "+5 دقائق إضافية"},

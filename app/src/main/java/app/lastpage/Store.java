@@ -25,6 +25,7 @@ final class Store {
     private static String today() { return day(System.currentTimeMillis()); }
 
     String lang() { return p.getString("lang", "en"); }
+    boolean langChosen() { return p.contains("lang"); }
     void setLang(String l) { if ("ar".equals(l) || "en".equals(l)) p.edit().putString("lang", l).apply(); }
 
     /** 0 means the user has not chosen a limit yet, so nothing is blocked. */
@@ -54,11 +55,12 @@ final class Store {
     Set<String> locked() {
         Set<String> out = new LinkedHashSet<>();
         String saved = p.getString("locked", null);
-        if (saved == null) { out.addAll(Arrays.asList(Rules.DEFAULT_PACKAGES)); return out; }
+        out.addAll(Arrays.asList(Rules.DEFAULT_PACKAGES)); // the three main apps are always locked
+        if (saved == null) return out;
         try {
             JSONArray a = new JSONArray(saved);
             for (int i = 0; i < a.length(); i++) out.add(a.getString(i));
-        } catch (JSONException e) { out.addAll(Arrays.asList(Rules.DEFAULT_PACKAGES)); }
+        } catch (JSONException e) { /* defaults only */ }
         return out;
     }
 
@@ -83,7 +85,8 @@ final class Store {
     /** Removes every package that shows under this name, so the three TikTok versions go together. */
     void unlockLabel(String label) {
         Set<String> s = locked();
-        for (String pkg : new HashSet<>(s)) if (label(Rules.idFor(pkg)).equals(label)) s.remove(pkg);
+        for (String pkg : new HashSet<>(s))
+            if (!Rules.isMain(Rules.idFor(pkg)) && label(Rules.idFor(pkg)).equals(label)) s.remove(pkg);
         saveLocked(s);
     }
 
@@ -102,7 +105,37 @@ final class Store {
 
     void add(String id, long millis) {
         String d = today();
-        p.edit().putLong("t." + d + "." + id, used(d, id) + millis).apply();
+        SharedPreferences.Editor e = p.edit().putLong("t." + d + "." + id, used(d, id) + millis);
+        if (Rules.isMain(id) && !p.getBoolean("firstDone." + d + "." + id, false))
+            e.putLong("first." + d + "." + id, firstUsed(id) + millis);
+        e.apply();
+    }
+
+    /* ---------- first opening of the day ---------- */
+
+    int firstCapSaved() { return p.getInt("firstCap", 0); }
+    int firstCap() { return Rules.effectiveFirstCap(firstCapSaved(), limit()); }
+    long firstUsed(String id) { return p.getLong("first." + today() + "." + id, 0); }
+    boolean firstDone(String id) { return p.getBoolean("firstDone." + today() + "." + id, false); }
+
+    /** True while the first session of the day for this app has used up its allowance. */
+    boolean firstCapReached(String id) {
+        return Rules.isMain(id) && !firstDone(id) && Rules.firstCapReached(firstUsed(id), firstCap());
+    }
+
+    /** Called when the app is left. The first session is over once any time was spent in it. */
+    void endSession(String id) {
+        if (!Rules.isMain(id) || firstDone(id) || firstUsed(id) <= 0) return;
+        p.edit().putBoolean("firstDone." + today() + "." + id, true).apply();
+    }
+
+    void setFirstCap(int minutes) {
+        int max = Rules.maxFirstCapMinutes(limit());
+        int old = firstCap();
+        if (minutes < 0 || minutes > max || minutes == old) return;
+        p.edit().putInt("firstCap", minutes).apply();
+        try { log(new JSONObject().put("type", "firstcap").put("from", old).put("to", minutes)); }
+        catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
     /* ---------- sets ---------- */
@@ -190,10 +223,15 @@ final class Store {
 
             JSONArray days = new JSONArray(), apps = new JSONArray(), lockedList = new JSONArray();
             for (String d : dayKeys) days.put(new JSONObject().put("day", d).put("t", times.get(d)));
-            for (String id : ids) apps.put(new JSONObject().put("id", id).put("label", label(id)).put("locked", lockedIds.contains(id)));
+            for (String id : ids) apps.put(new JSONObject().put("id", id).put("label", label(id)).put("locked", lockedIds.contains(id)).put("fixed", Rules.isMain(id)));
             for (String pkg : locked()) lockedList.put(new JSONObject().put("pkg", pkg).put("label", label(Rules.idFor(pkg))));
 
-            return new JSONObject().put("limit", limit()).put("firstLimit", p.getInt("firstLimit", 0))
+            JSONObject first = new JSONObject();
+            for (String id : new String[]{"TIKTOK", "INSTAGRAM", "YOUTUBE"})
+                first.put(id, new JSONObject().put("used", firstUsed(id)).put("done", firstDone(id)));
+            return new JSONObject().put("limit", limit()).put("firstCap", firstCap())
+                    .put("firstMax", Rules.maxFirstCapMinutes(limit())).put("first", first)
+                    .put("langChosen", langChosen()).put("firstLimit", p.getInt("firstLimit", 0))
                     .put("bonus", bonus()).put("extras", extras())
                     .put("sets", sets()).put("unlocked", unlocked()).put("lang", lang())
                     .put("usage", usage).put("overlay", overlay)

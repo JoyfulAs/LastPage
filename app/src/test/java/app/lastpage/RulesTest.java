@@ -60,4 +60,34 @@ public class RulesTest {
         assertEquals(-1, liteVersion("lite-x"));
         assertEquals(-1, liteVersion(null));
     }
+
+    @Test public void mainAppsAreFixed() {
+        assertTrue(isMain("TIKTOK"));
+        assertTrue(isMain("INSTAGRAM"));
+        assertTrue(isMain("YOUTUBE"));
+        assertFalse(isMain("com.whatsapp"));
+    }
+
+    @Test public void firstOpeningCapStaysUnder15Percent() {
+        assertEquals(8, maxFirstCapMinutes(60));
+        assertEquals(14, maxFirstCapMinutes(100));
+        assertEquals(2, maxFirstCapMinutes(20));
+        assertEquals(0, maxFirstCapMinutes(6));
+        assertEquals(0, maxFirstCapMinutes(0));
+        for (int limit = 1; limit <= 1440; limit++) {
+            int max = maxFirstCapMinutes(limit);
+            assertTrue("strictly under 15% for " + limit, max * 100 < limit * 15);
+            assertTrue("largest such number for " + limit, (max + 1) * 100 >= limit * 15);
+        }
+    }
+
+    @Test public void firstOpeningCapIsClamped() {
+        assertEquals(8, effectiveFirstCap(30, 60));
+        assertEquals(5, effectiveFirstCap(5, 60));
+        assertEquals(0, effectiveFirstCap(-3, 60));
+        assertEquals("shrinks with a smaller daily limit", 2, effectiveFirstCap(8, 20));
+        assertFalse(firstCapReached(10 * MIN, 0));
+        assertFalse(firstCapReached(4 * MIN, 5));
+        assertTrue(firstCapReached(5 * MIN, 5));
+    }
 }

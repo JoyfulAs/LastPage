@@ -114,19 +114,26 @@ public class GuardService extends Service {
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         String pkg = screenOn ? frontPackage() : null;
         String app = pkg != null && store.locked().contains(pkg) ? Rules.idFor(pkg) : null;
-        if (app == null) { countingApp = null; uncover(); return; }
+        if (app == null) { endSession(); uncover(); return; }
+        if (countingApp != null && !app.equals(countingApp)) endSession();
 
         // "See messages" opens the app for a few minutes without counting.
-        if (app.equals(passApp) && now < passUntil) { countingApp = null; uncover(); return; }
+        if (app.equals(passApp) && now < passUntil) { endSession(); uncover(); return; }
 
         if (store.limitReached()) {
-            countingApp = null;
-            cover(app);
+            endSession();
+            cover(app, false);
             return;
         }
+        if (store.firstCapReached(app)) { cover(app, true); return; } // countingApp stays, so leaving ends the session
         uncover();
         if (app.equals(countingApp)) store.add(app, elapsed);
         countingApp = app;
+    }
+
+    private void endSession() {
+        if (countingApp != null) store.endSession(countingApp);
+        countingApp = null;
     }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
@@ -153,10 +160,10 @@ public class GuardService extends Service {
         return t;
     }
 
-    private void cover(String app) {
+    private void cover(String app, boolean first) {
         int sets = store.sets(), unlocked = store.unlocked();
-        boolean moreSets = unlocked < sets;
-        String key = app + "|" + unlocked + "/" + sets + "|" + store.lang();
+        boolean moreSets = !first && unlocked < sets;
+        String key = app + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first;
         if (cover != null && key.equals(coverKey)) return;
         uncover();
 
@@ -165,15 +172,19 @@ public class GuardService extends Service {
         box.setGravity(Gravity.CENTER);
         box.setBackgroundColor(Color.BLACK);
         box.setPadding(dp(28), dp(28), dp(28), dp(28));
-        box.addView(text(moreSets ? Texts.get(store, "cover.set.title", unlocked, sets) : Texts.get(store, "cover.done.title"), 28, Color.WHITE));
-        box.addView(text(moreSets ? Texts.get(store, "cover.set.body", unlocked + 1) : Texts.get(store, "cover.done.body"), 16, 0xFFA9A9AD));
+        String title = first ? Texts.get(store, "cover.first.title", store.label(app))
+                : moreSets ? Texts.get(store, "cover.set.title", unlocked, sets) : Texts.get(store, "cover.done.title");
+        String body = first ? Texts.get(store, "cover.first.body")
+                : moreSets ? Texts.get(store, "cover.set.body", unlocked + 1) : Texts.get(store, "cover.done.body");
+        box.addView(text(title, 28, Color.WHITE));
+        box.addView(text(body, 16, 0xFFA9A9AD));
 
         box.addView(button(Texts.get(store, "btn.close"), 0xFFFE2C55, Color.WHITE, v -> startActivity(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
         if (!app.equals("YOUTUBE")) {
             box.addView(button(Texts.get(store, "btn.messages"), 0xFF1C1C1E, 0xFF25F4EE, v -> seeMessages(app)));
         }
-        box.addView(button(Texts.get(store, "btn.plus"), 0xFF1C1C1E, 0xFF25F4EE, v -> { store.extend(app); uncover(); }));
+        if (!first) box.addView(button(Texts.get(store, "btn.plus"), 0xFF1C1C1E, 0xFF25F4EE, v -> { store.extend(app); uncover(); }));
         box.addView(button(Texts.get(store, "btn.open"), Color.BLACK, moreSets ? 0xFF25F4EE : 0xFFA9A9AD, v -> startActivity(
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
 

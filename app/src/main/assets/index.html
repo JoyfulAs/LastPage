@@ -37,6 +37,7 @@ button.wide{width:100%}
 #q{width:100%;margin-top:10px}
 svg{display:block;width:100%;height:auto}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;border-top:1px solid var(--line)}
+.chips button[aria-current]{background:var(--red);border-color:var(--red);font-weight:700}
 nav button{border:0;background:none;color:var(--muted);padding:8px 2px;font-size:14px}nav button[aria-current]{background:var(--surface);color:var(--ink);font-weight:700}
 </style>
 <div id="app"></div>
@@ -117,6 +118,18 @@ ar:{
 'ev.row.plus':'+5 دقائق','ev.row.msg':'عرض الرسائل','ev.row.set':'بدأت المجموعة {n}','ev.row.sets':'المجموعات {a} → {b}','ev.inapp':'داخل Last Page',
 'ev.extra':'{x} إضافية في ذلك اليوم','ev.pass':'تصريح 3 دقائق','ev.none':'لا شيء بعد.','hist.every':'كل تغيير للحد','hist.nochange':'لم تغيّر حدّك بعد.'
 }};
+Object.assign(LANGS.en,{'lang.pick':'Choose your language','lang.h':'Language','lang.en':'English','lang.ar':'العربية',
+'apps.fixed':'Always on','apps.fixednote':'TikTok, Instagram and YouTube are always locked and cannot be removed.',
+'first.h':'First opening of the day','first.body':'The first time you open TikTok, Instagram or YouTube each day, that session ends after the minutes you choose. It must stay under 15% of your {limit} daily limit.',
+'first.label':'Minutes (0 = off)','first.max':'Highest allowed: {max} min','first.save':'Save first-opening limit','first.small':'Your daily limit is too small for a first-opening limit. Raise the daily limit to use this.',
+'first.err':'Enter a whole number from 0 to {max}.','first.ready':'Ready · {m}','first.left':'{t} left','first.used':'Used','first.now':'Now: {m}','first.off':'Now: off',
+'ev.firstchg':'First-opening limit changes','ev.row.first':'First-opening limit {a} → {b} min'});
+Object.assign(LANGS.ar,{'lang.pick':'اختر لغتك','lang.h':'اللغة','lang.en':'English','lang.ar':'العربية',
+'apps.fixed':'مفعّل دائمًا','apps.fixednote':'تيك توك وإنستغرام ويوتيوب مقفلة دائمًا ولا يمكن إزالتها.',
+'first.h':'أول فتح في اليوم','first.body':'في أول مرة تفتح فيها تيك توك أو إنستغرام أو يوتيوب كل يوم، تنتهي تلك الجلسة بعد عدد الدقائق الذي تختاره. ويجب أن يبقى أقل من 15% من حدّك اليومي {limit}.',
+'first.label':'الدقائق (0 = إيقاف)','first.max':'أعلى قيمة مسموحة: {max} د','first.save':'حفظ حد أول فتح','first.small':'حدّك اليومي صغير جدًا لحد أول فتح. ارفع الحد اليومي لاستخدام هذا الخيار.',
+'first.err':'أدخل رقمًا صحيحًا من 0 إلى {max}.','first.ready':'جاهز · {m}','first.left':'متبقي {t}','first.used':'انتهى','first.now':'الآن: {m}','first.off':'الآن: متوقف',
+'ev.firstchg':'تغييرات حد أول فتح','ev.row.first':'حد أول فتح {a} ← {b} د'});
 let lang='en';
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
@@ -126,7 +139,7 @@ let tab='today',S,sig='',lastUpd='',ticks=0,picking=false,installed=[];
 const root=document.getElementById('app');
 const q=x=>root.querySelector(x);
 const hm=m=>{const h=Math.floor(m/60),r=m%60,H=t('u.h'),M=t('u.m');return h?(r?`${h}${H} ${r}${M}`:`${h}${H}`):`${r}${M}`};
-const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,H=t('u.h'),M=t('u.m'),X=t('u.s');return h?`${h}${H} ${m}${M} ${x}${X}`:m?`${m}${M} ${x}${X}`:`${x}${X}`};
+const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,H=t('u.h'),M=t('u.m'),X=t('u.s');const parts=[];if(h)parts.push(h+H);if(m)parts.push(m+M);if(x||!parts.length)parts.push(x+X);return parts.join(' ')};
 const ver=n=>'v0.'+String(n).padStart(2,'0');
 const sum=d=>Object.values(d.t).reduce((a,b)=>a+b,0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -136,17 +149,18 @@ const base=()=>S.unlocked>=S.sets?S.limit*60000:Math.floor(S.limit*60000*S.unloc
 const budget=()=>base()+S.bonus*60000;
 const isOver=()=>used()>=budget();
 const moreSets=()=>S.unlocked<S.sets;
-const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.sets,S.unlocked,S.apps.length,S.locked.length,isOver()].join();
+const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.sets,S.unlocked,S.apps.length,S.locked.length,S.firstCap,S.langChosen,isOver()].join();
 const labelOf=id=>{const a=S.apps.find(x=>x.id===id);return a?a.label:''};
 function applyLang(){lang=S.lang==='ar'?'ar':'en';document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.lang=lang}
 const dateText=ms=>new Date(ms).toLocaleString(lang==='ar'?'ar-EG-u-nu-latn':undefined);
 
-function render(){if(!S.limit)onboard();else({today,stats,settings,history})[tab]()}
+function render(){if(!S.langChosen)langScreen();else if(!S.limit)onboard();else({today,stats,settings,history})[tab]()}
 function refresh(){
   S=JSON.parse(Android.state());applyLang();
   if(typing())return;
   const y=q('main')?q('main').scrollTop:0;
-  if(!S.limit){if(!q('#save'))onboard();return}
+  if(!S.langChosen){if(!q('#pickAr'))render();return}
+  if(!S.limit){if(!q('#save'))render();return}
   render();
   q('main').scrollTop=y;
 }
@@ -172,6 +186,13 @@ function bindPicker(){
     document.activeElement.blur();Android.setLimit(v);tab='today';root.innerHTML='';refresh();
   };
 }
+function langScreen(){
+  document.documentElement.dir='ltr';
+  root.innerHTML=`<main><h1>Choose your language<br>اختر لغتك</h1><p class="muted">You can change it later in Settings.<br>يمكنك تغييرها لاحقًا من الإعدادات.</p>
+  <button class="primary" id="pickEn" style="margin-top:18px">English</button><button class="primary" id="pickAr" style="margin-top:12px">العربية</button></main>`;
+  q('#pickEn').onclick=()=>{Android.setLang('en');refresh()};
+  q('#pickAr').onclick=()=>{Android.setLang('ar');refresh()};
+}
 function onboard(){
   root.innerHTML=`<main>${langButton()}<h1>${t('onb.title')}</h1><p class="muted">${t('onb.body')}</p>${picker(0)}</main>`;
   bindLang();bindPicker();
@@ -181,6 +202,8 @@ function onboard(){
 const leftText=u=>{const x=u<budget()?t('today.left',{t:dur(budget()-u)}):(moreSets()?'':t('today.reset'));return x?' · '+x:''};
 const rowList=d=>S.apps.filter(a=>a.locked||(d.t[a.id]||0)>0);
 const rowText=(d,id)=>dur(d.t[id]||0);
+const FIRST=['TIKTOK','INSTAGRAM','YOUTUBE'];
+const firstText=id=>{const f=S.first[id],cap=S.firstCap*60000;return f.done?t('first.used'):f.used>0?t('first.left',{t:dur(Math.max(0,cap-f.used))}):t('first.ready',{m:hm(S.firstCap)})};
 const segs=u=>{const size=S.limit*60000/S.sets;return Array.from({length:S.sets},(_,i)=>{const last=i===S.sets-1;const w=Math.min(100,Math.max(0,(u-i*size)/size*100));return `<i class="seg ${i<S.unlocked?'':'off'}"><b id="seg${i}" style="width:${last&&u>=S.limit*60000?100:w}%"></b></i>`}).join('')};
 function today(){
   const d=S.days[13],u=used(),over=isOver(),ready=S.usage&&S.overlay,rows=rowList(d);
@@ -194,6 +217,7 @@ function today(){
   ${over&&moreSets()?`<button class="primary" id="startset" style="margin-top:14px">${t('today.startset',{n:S.unlocked+1,total:S.sets,size:dur(S.limit*60000/S.sets)})}</button>`:''}
   <button class="wide" id="plus" style="margin-top:14px">${t('today.plus')}</button>
   ${S.extras?`<p class="muted small" style="margin-top:8px">${t('today.extended',{n:S.extras,extra:hm(S.bonus)})}</p>`:''}
+  ${S.firstCap>0?`<h2>${t('first.h')}</h2>${FIRST.map(id=>`<div class="row"><span>${esc(labelOf(id))}</span><b id="f-${id}">${firstText(id)}</b></div>`).join('')}`:''}
   <h2>${t('today.byapp')}</h2>${rows.length?rows.map((a,i)=>`<div class="row"><span>${esc(a.label)}</span><b id="t-${i}">${rowText(d,a.id)}</b></div>`).join(''):`<p class="muted">${t('today.noapps')}</p>`}`);
   if(!ready){q('#use').onclick=()=>Android.openUsage();q('#over').onclick=()=>Android.openOverlay();q('#info').onclick=()=>Android.openAppInfo()}
   if(q('#startset'))q('#startset').onclick=()=>{Android.startSet();refresh()};
@@ -203,7 +227,7 @@ function today(){
 function tick(){
   ticks++;
   S=JSON.parse(Android.state());
-  if(!S.limit||typing())return;
+  if(!S.langChosen||!S.limit||typing())return;
   if(tab==='today'){
     if(signature()!==sig){refresh();return}
     const d=S.days[13],u=used(),size=S.limit*60000/S.sets;
@@ -211,6 +235,7 @@ function tick(){
     q('#left').textContent=leftText(u);
     for(let i=0;i<S.sets;i++){const w=Math.min(100,Math.max(0,(u-i*size)/size*100));q('#seg'+i).style.width=(i===S.sets-1&&u>=S.limit*60000?100:w)+'%'}
     rowList(d).forEach((a,i)=>{const el=q('#t-'+i);if(el)el.textContent=rowText(d,a.id)});
+    if(S.firstCap>0)FIRST.forEach(id=>{const el=q('#f-'+id);if(el)el.textContent=firstText(id)});
   }else if(tab==='stats'&&ticks%5===0)refresh();
 }
 
@@ -272,6 +297,7 @@ function renderPicks(){
   box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{Android.lock(b.dataset.pk,b.dataset.lb);picking=false;refresh()});
 }
 function settings(){
+  const fixed=new Set(S.apps.filter(a=>a.fixed).map(a=>a.label));
   const names=[];S.locked.forEach(a=>{if(!names.includes(a.label))names.push(a.label)});
   shell(`<h1>${t('set.title')}</h1><h2 style="margin-top:6px">${t('limit.h')}</h2><p class="muted">${t('limit.now',{limit:hm(S.limit)})}</p>${picker(S.limit)}
   <h2>${t('sets.h')}</h2><p class="muted small">${t('sets.body')}</p>
@@ -279,14 +305,22 @@ function settings(){
   <div class="chips">${[1,2,3,4].map(v=>`<button data-sv="${v}">${v}</button>`).join('')}</div>
   <p class="muted small">${t('sets.each',{n:S.sets,size:hm(Math.round(S.limit/S.sets))})}</p>
   <button class="wide" id="savesets">${t('sets.save')}</button><p id="serr" class="up" role="alert"></p>
+  <h2>${t('first.h')}</h2><p class="muted small">${t('first.body',{limit:hm(S.limit)})}</p>
+  ${S.firstMax<1?`<p class="muted small">${t('first.small')}</p>`:`<div class="pair"><label>${t('first.label')}<input id="fc" type="number" inputmode="numeric" min="0" max="${S.firstMax}" value="${S.firstCap}"></label></div>
+  <p class="muted small">${t('first.max',{max:S.firstMax})} · ${S.firstCap?t('first.now',{m:hm(S.firstCap)}):t('first.off')}</p>
+  <button class="wide" id="savefc">${t('first.save')}</button><p id="ferr" class="up" role="alert"></p>`}
   <h2>${t('apps.h')}</h2><p class="muted small">${t('apps.body')}</p>
-  ${names.map(n=>`<div class="row"><span>${esc(n)}</span><button data-un="${esc(n)}">${t('apps.remove')}</button></div>`).join('')}
+  <p class="muted small">${t('apps.fixednote')}</p>
+  ${names.map(n=>`<div class="row"><span>${esc(n)}</span>${fixed.has(n)?`<span class="muted small">${t('apps.fixed')}</span>`:`<button data-un="${esc(n)}">${t('apps.remove')}</button>`}</div>`).join('')}
   <button class="wide" id="addapp" style="margin-top:12px">${picking?t('apps.close'):t('apps.add')}</button>
   ${picking?`<input id="q" type="text" placeholder="${esc(t('apps.search'))}" aria-label="${esc(t('apps.search'))}"><div id="pl"></div>`:''}
+  <h2>${t('lang.h')}</h2><div class="chips">${['en','ar'].map(l=>`<button data-lg="${l}" ${lang===l?'aria-current="true" class="primary"':''}>${t('lang.'+l)}</button>`).join('')}</div>
   <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:ver(S.versionCode)})}</p><div id="upd"></div>`);
   bindPicker();
   root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{q('#sets').value=b.dataset.sv});
   q('#savesets').onclick=()=>{const n=Number(q('#sets').value);if(!Number.isInteger(n)||n<1||n>12){q('#serr').textContent=t('sets.err');return}document.activeElement.blur();Android.setSets(n);refresh()};
+  root.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{Android.setLang(b.dataset.lg);refresh()});
+  if(q('#savefc'))q('#savefc').onclick=()=>{const n=Number(q('#fc').value);if(!Number.isInteger(n)||n<0||n>S.firstMax){q('#ferr').textContent=t('first.err',{max:S.firstMax});return}document.activeElement.blur();Android.setFirstCap(n);refresh()};
   root.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{Android.unlock(b.dataset.un);refresh()});
   q('#addapp').onclick=()=>{picking=!picking;if(picking)installed=JSON.parse(Android.installedApps());refresh();if(picking){q('#q').oninput=renderPicks;renderPicks()}};
   if(picking){q('#q').oninput=renderPicks;renderPicks()}
@@ -300,6 +334,7 @@ function evRow(x){
   else if(x.type==='messages'){name=t('ev.row.msg');right=t('ev.pass')}
   else if(x.type==='set'){name=t('ev.row.set',{n:x.n})}
   else if(x.type==='sets'){name=t('ev.row.sets',{a:x.from,b:x.to})}
+  else if(x.type==='firstcap'){name=t('ev.row.first',{a:x.from,b:x.to})}
   const where=(x.type==='extend'||x.type==='messages')?' · '+esc(labelOf(x.app)||t('ev.inapp')):'';
   return `<div class="row"><span>${name}${where}<br><span class="muted small">${dateText(x.at)}</span></span><span class="muted small">${right}</span></div>`;
 }
@@ -313,7 +348,8 @@ function history(){
   <div class="row"><span>${t('hist.since',{v:hm(S.firstLimit)})}</span><b class="${net>0?'up':net<0?'down':''}">${net>0?'+':net<0?'−':''}${hm(Math.abs(net))}</b></div></div>
   <h2>${t('hist.extra')}</h2><div class="card" style="margin-top:0">
   <div class="row"><span>${t('ev.plus')}</span><b>${n('extend')}</b></div><div class="row"><span>${t('ev.msg')}</span><b>${n('messages')}</b></div>
-  <div class="row"><span>${t('ev.set')}</span><b>${n('set')}</b></div><div class="row"><span>${t('ev.setchg')}</span><b>${n('sets')}</b></div></div>
+  <div class="row"><span>${t('ev.set')}</span><b>${n('set')}</b></div><div class="row"><span>${t('ev.setchg')}</span><b>${n('sets')}</b></div>
+  <div class="row"><span>${t('ev.firstchg')}</span><b>${n('firstcap')}</b></div></div>
   ${ev.length?ev.slice(-50).reverse().map(evRow).join(''):`<p class="muted">${t('ev.none')}</p>`}
   <h2>${t('hist.every')}</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} → ${hm(x.to)}<br><span class="muted small">${dateText(x.at)}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):`<p class="muted">${t('hist.nochange')}</p>`}`);
 }
