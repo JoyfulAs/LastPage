@@ -52,3 +52,18 @@ A version of Last Page that needs no accessibility access. The full version is o
 ## v0.15
 
 - Once the whole daily total is used, no more sets are offered; only the extra minutes you added with "+5 minutes" remain.
+
+## v0.16
+
+- Bedtime lock between two times each night; it can only be changed while it is not active.
+- Raising the daily limit starts tomorrow. Lowering applies at once.
+- Break: lock all apps for 1, 3 or 8 hours; it cannot be cancelled.
+- Streak of days under the limit, and the best streak.
+- Note to future you, shown on the block screen.
+- Mark the current quest finished from the block screen.
+- Breathing prompt during the 30 second wait before "+5 more minutes".
+- Backup and restore (restore works only on a fresh install).
+- Stats: busiest hours chart and a count of why you opened apps.
+- A question on the first opening of each app each day (can be turned off).
+- Home screen widget: time left and the current quest.
+- Arabic wording and number agreement corrected.

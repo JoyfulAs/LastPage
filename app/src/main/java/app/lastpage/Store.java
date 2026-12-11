@@ -8,6 +8,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
@@ -29,19 +30,33 @@ final class Store {
     void setLang(String l) { if ("ar".equals(l) || "en".equals(l)) p.edit().putString("lang", l).apply(); }
 
     /** 0 means the user has not chosen a limit yet, so nothing is blocked. */
-    int limit() { return p.getInt("limit", 0); }
+    int limit() {
+        String pendingDay = p.getString("pendingDay", null);
+        if (pendingDay != null && today().compareTo(pendingDay) >= 0) { // a raise chosen yesterday starts today
+            p.edit().putInt("limit", p.getInt("pendingLimit", p.getInt("limit", 0)))
+                    .remove("pendingDay").remove("pendingLimit").apply();
+        }
+        return p.getInt("limit", 0);
+    }
 
+    int pendingLimit() { limit(); return p.getString("pendingDay", null) == null ? 0 : p.getInt("pendingLimit", 0); }
+
+    /** Lowering applies at once. Raising starts tomorrow, so the limit cannot be stretched in the middle of a day. */
     void setLimit(int minutes) {
         int old = limit();
-        if (minutes < 1 || minutes > 24 * 60 || minutes == old) return;
-        SharedPreferences.Editor e = p.edit().putInt("limit", minutes);
+        if (minutes < 1 || minutes > 24 * 60) return;
+        if (minutes == old) { p.edit().remove("pendingDay").remove("pendingLimit").apply(); return; } // cancels a waiting raise
+        boolean raise = old > 0 && minutes > old;
+        SharedPreferences.Editor e = p.edit();
+        if (raise) e.putInt("pendingLimit", minutes).putString("pendingDay", dayOffset(1));
+        else e.putInt("limit", minutes).remove("pendingLimit").remove("pendingDay");
         if (old > 0) { // the first choice is not a change
             try {
                 JSONArray log = changes();
-                log.put(new JSONObject().put("at", System.currentTimeMillis()).put("from", old).put("to", minutes));
+                log.put(new JSONObject().put("at", System.currentTimeMillis()).put("from", old).put("to", minutes).put("pending", raise));
                 e.putString("changes", log.toString());
             } catch (JSONException ex) { throw new IllegalStateException(ex); }
-        } else e.putInt("firstLimit", minutes);
+        } else e.putInt("firstLimit", minutes).putString("firstDay", today());
         e.apply();
     }
 
@@ -108,6 +123,8 @@ final class Store {
         SharedPreferences.Editor e = p.edit().putLong("t." + d + "." + id, used(d, id) + millis);
         if (Rules.isMain(id) && !p.getBoolean("firstDone." + d + "." + id, false))
             e.putLong("first." + d + "." + id, firstUsed(id) + millis);
+        String hk = "h." + d + "." + String.format(Locale.US, "%02d", Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+        e.putLong(hk, p.getLong(hk, 0) + millis);
         e.apply();
     }
 
@@ -309,6 +326,153 @@ final class Store {
         return out;
     }
 
+    /* ---------- bedtime, breaks, note, streak, reasons, backup ---------- */
+
+    boolean bedOn() { return p.getBoolean("bedOn", false); }
+    String bedStart() { return p.getString("bedStart", "23:00"); }
+    String bedEnd() { return p.getString("bedEnd", "06:00"); }
+    private static int nowMinutes() { Calendar c = Calendar.getInstance(); return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE); }
+    boolean bedtimeNow() { return bedOn() && Rules.inBedtime(Rules.parseHm(bedStart()), Rules.parseHm(bedEnd()), nowMinutes()); }
+
+    /** The bedtime lock can only be changed while it is not active. */
+    void setBedtime(boolean on, String start, String end) {
+        if (bedtimeNow() || Rules.parseHm(start) < 0 || Rules.parseHm(end) < 0 || start.equals(end)) return;
+        p.edit().putBoolean("bedOn", on).putString("bedStart", start).putString("bedEnd", end).apply();
+        try { log(new JSONObject().put("type", "bed").put("on", on).put("start", start).put("end", end)); }
+        catch (JSONException e) { throw new IllegalStateException(e); }
+    }
+
+    long breakUntil() { return p.getLong("breakUntil", 0); }
+    boolean breakNow() { return System.currentTimeMillis() < breakUntil(); }
+
+    /** A break cannot be cancelled. A new one can only make it longer. */
+    void startBreak(int hours) {
+        if (hours != 1 && hours != 3 && hours != 8) return;
+        p.edit().putLong("breakUntil", Math.max(breakUntil(), System.currentTimeMillis() + hours * 3_600_000L)).apply();
+        try { log(new JSONObject().put("type", "break").put("hours", hours)); }
+        catch (JSONException e) { throw new IllegalStateException(e); }
+    }
+
+    static String hm(long ms) { return new SimpleDateFormat("HH:mm", Locale.US).format(new Date(ms)); }
+
+    String note() { return p.getString("note", ""); }
+    void setNote(String s) {
+        s = s == null ? "" : s.trim();
+        if (s.length() > 140) s = s.substring(0, 140);
+        p.edit().putString("note", s).apply();
+    }
+
+    /** First day this install has data for, so days before it never count towards a streak. */
+    private String firstDay() {
+        String f = p.getString("firstDay", null);
+        if (f != null) return f;
+        String min = today();
+        for (String k : p.getAll().keySet()) if (k.startsWith("t.") && k.length() >= 12 && k.substring(2, 12).compareTo(min) < 0) min = k.substring(2, 12);
+        p.edit().putString("firstDay", min).apply();
+        return min;
+    }
+
+    /** Days in a row (ending today) with total use at or under the limit. */
+    int streak() {
+        int lim = limit();
+        if (lim <= 0) return 0;
+        Map<String, Long> perDay = new HashMap<>();
+        for (Map.Entry<String, ?> e : p.getAll().entrySet()) {
+            String k = e.getKey();
+            if (k.startsWith("t.") && k.length() > 13 && e.getValue() instanceof Long)
+                perDay.merge(k.substring(2, 12), (Long) e.getValue(), Long::sum);
+        }
+        String first = firstDay();
+        int n = 0;
+        for (int i = 0; i < 400; i++) {
+            String d = dayOffset(-i);
+            if (d.compareTo(first) < 0 || perDay.getOrDefault(d, 0L) > lim * 60_000L) break;
+            n++;
+        }
+        return n;
+    }
+
+    int bestStreak() {
+        int best = Math.max(p.getInt("best", 0), streak());
+        if (best != p.getInt("best", 0)) p.edit().putInt("best", best).apply();
+        return best;
+    }
+
+    boolean askWhy() { return p.getBoolean("askWhy", true); }
+    void setAskWhy(boolean on) { p.edit().putBoolean("askWhy", on).apply(); }
+
+    /** True when there is nothing to ask: the first opening of the day is asked once per app. */
+    boolean reasonAsked(String id) {
+        return limit() <= 0 || !askWhy() || !Rules.isMain(id) || p.getBoolean("asked." + today() + "." + id, false);
+    }
+
+    void answerReason(String id, String reason) {
+        SharedPreferences.Editor e = p.edit().putBoolean("asked." + today() + "." + id, true);
+        if (!"skip".equals(reason)) { String k = "why." + today() + "." + reason; e.putInt(k, p.getInt(k, 0) + 1); }
+        e.apply();
+    }
+
+    private JSONObject moreState() throws JSONException {
+        JSONObject why = new JSONObject();
+        long[] hours = new long[24];
+        for (int i = 0; i < 7; i++) {
+            String d = dayOffset(-i);
+            for (String r : new String[]{"bored", "stressed", "notification", "habit"})
+                why.put(r, why.optInt(r, 0) + p.getInt("why." + d + "." + r, 0));
+            for (int h = 0; h < 24; h++) hours[h] += p.getLong("h." + d + "." + String.format(Locale.US, "%02d", h), 0);
+        }
+        JSONArray hs = new JSONArray();
+        for (long h : hours) hs.put(h);
+        return new JSONObject().put("pendingLimit", pendingLimit()).put("streak", streak()).put("best", bestStreak())
+                .put("note", note()).put("bedOn", bedOn()).put("bedStart", bedStart()).put("bedEnd", bedEnd())
+                .put("bedNow", bedtimeNow()).put("breakUntil", breakUntil()).put("breakNow", breakNow())
+                .put("askWhy", askWhy()).put("why", why).put("hours", hs);
+    }
+
+    String exportJson() {
+        try {
+            JSONObject data = new JSONObject();
+            for (Map.Entry<String, ?> e : p.getAll().entrySet()) {
+                Object v = e.getValue();
+                String type = v instanceof Integer ? "i" : v instanceof Long ? "l" : v instanceof Boolean ? "b" : v instanceof String ? "s" : null;
+                if (type != null) data.put(e.getKey(), new JSONArray().put(type).put(v));
+            }
+            return new JSONObject().put("app", "lastpage").put("v", 1).put("data", data).toString();
+        } catch (JSONException e) { throw new IllegalStateException(e); }
+    }
+
+    private static boolean importable(String k) {
+        for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "qd.", "notified.", "label."})
+            if (k.startsWith(x)) return true;
+        return Arrays.asList("limit", "firstLimit", "sets", "firstCap", "lang", "locked", "changes", "events", "quests", "note",
+                "bedOn", "bedStart", "bedEnd", "firstDay", "best", "askWhy").contains(k);
+    }
+
+    /** Restores a backup. Only a fresh install accepts one, so it cannot be used to wipe today's use. Returns ok, notfresh or invalid. */
+    String importJson(String json) {
+        if (limit() > 0) return "notfresh";
+        try {
+            JSONObject root = new JSONObject(json == null ? "" : json.trim());
+            if (!"lastpage".equals(root.optString("app"))) return "invalid";
+            JSONObject data = root.getJSONObject("data");
+            SharedPreferences.Editor e = p.edit();
+            for (Iterator<String> it = data.keys(); it.hasNext(); ) {
+                String k = it.next();
+                if (!importable(k)) continue;
+                JSONArray a = data.getJSONArray(k);
+                switch (a.getString(0)) {
+                    case "i": e.putInt(k, a.getInt(1)); break;
+                    case "l": e.putLong(k, a.getLong(1)); break;
+                    case "b": e.putBoolean(k, a.getBoolean(1)); break;
+                    case "s": e.putString(k, a.getString(1)); break;
+                    default: break;
+                }
+            }
+            e.apply();
+            return "ok";
+        } catch (JSONException e) { return "invalid"; }
+    }
+
     /** Quests finished per day for the last 14 days, oldest first. */
     JSONArray questsDoneSince(int daysBack) {
         JSONArray a = new JSONArray();
@@ -351,7 +515,7 @@ final class Store {
             JSONObject first = new JSONObject();
             for (String id : new String[]{"TIKTOK", "INSTAGRAM", "YOUTUBE"})
                 first.put(id, new JSONObject().put("used", firstUsed(id)).put("done", firstDone(id)));
-            return new JSONObject().put("limit", limit()).put("firstCap", firstCap())
+            JSONObject out = new JSONObject().put("limit", limit()).put("firstCap", firstCap())
                     .put("quests", purge()).put("questsDone", questsDoneSince(13)).put("today", today()).put("tomorrow", dayOffset(1))
                     .put("firstMax", Rules.maxFirstCapMinutes(limit())).put("first", first)
                     .put("langChosen", langChosen()).put("firstLimit", p.getInt("firstLimit", 0))
@@ -359,7 +523,10 @@ final class Store {
                     .put("sets", sets()).put("minSets", Rules.minSetsToday(usedToday(), sets())).put("unlocked", unlocked()).put("cap", capped() ? cap() : 0).put("spent", totalSpent()).put("lang", lang())
                     .put("usage", usage).put("overlay", overlay)
                     .put("apps", apps).put("locked", lockedList)
-                    .put("days", days).put("changes", changes()).put("events", events()).toString();
+                    .put("days", days).put("changes", changes()).put("events", events());
+            JSONObject more = moreState();
+            for (Iterator<String> it = more.keys(); it.hasNext(); ) { String k = it.next(); out.put(k, more.get(k)); }
+            return out.toString();
         } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 }

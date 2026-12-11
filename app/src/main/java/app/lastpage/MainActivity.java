@@ -59,15 +59,29 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void extend() { store.extend(null); }
         @JavascriptInterface public void setLang(String lang) { store.setLang(lang); }
         @JavascriptInterface public void setSets(int n) { store.setSets(n); }
+        @JavascriptInterface public void setBedtime(boolean on, String start, String end) { store.setBedtime(on, start, end); }
+        @JavascriptInterface public void startBreak(int hours) { store.startBreak(hours); }
+        @JavascriptInterface public void setNote(String text) { store.setNote(text); }
+        @JavascriptInterface public void setAskWhy(boolean on) { store.setAskWhy(on); }
+        @JavascriptInterface public String exportBackup() { return store.exportJson(); }
+        @JavascriptInterface public String importBackup(String json) { return store.importJson(json); }
+        @JavascriptInterface public void copy(String text) {
+            ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE))
+                    .setPrimaryClip(android.content.ClipData.newPlainText("Last Page backup", text));
+        }
+        @JavascriptInterface public void share(String text) {
+            runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, text), null)));
+        }
         @JavascriptInterface public void askNotifications() {
             if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                     != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7));
         }
         @JavascriptInterface public void setFirstCap(int n) { store.setFirstCap(n); }
-        @JavascriptInterface public void addQuest(String text, int dayOffset, String time) { store.addQuest(text, dayOffset, time); }
-        @JavascriptInterface public void doneQuest(String id, boolean done) { try { store.setQuestDone(Long.parseLong(id), done); } catch (NumberFormatException e) { /* ignore */ } }
-        @JavascriptInterface public void removeQuest(String id) { try { store.removeQuest(Long.parseLong(id)); } catch (NumberFormatException e) { /* ignore */ } }
+        @JavascriptInterface public void addQuest(String text, int dayOffset, String time) { store.addQuest(text, dayOffset, time); LastPageWidget.refresh(MainActivity.this); }
+        @JavascriptInterface public void doneQuest(String id, boolean done) { try { store.setQuestDone(Long.parseLong(id), done); LastPageWidget.refresh(MainActivity.this); } catch (NumberFormatException e) { /* ignore */ } }
+        @JavascriptInterface public void removeQuest(String id) { try { store.removeQuest(Long.parseLong(id)); LastPageWidget.refresh(MainActivity.this); } catch (NumberFormatException e) { /* ignore */ } }
         @JavascriptInterface public void startSet() { store.startNextSet(); }
         @JavascriptInterface public void lock(String pkg, String label) { store.lock(pkg, label); }
         @JavascriptInterface public void unlock(String label) { store.unlockLabel(label); }

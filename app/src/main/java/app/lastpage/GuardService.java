@@ -48,7 +48,7 @@ public class GuardService extends Service {
     private String countingApp, coverKey, passApp;
     private View cover;
     private android.os.CountDownTimer waitTimer;
-    private long lastReminderCheck;
+    private long lastReminderCheck, lastWidget;
     private AudioFocusRequest focus;
 
     static boolean hasUsageAccess(Context c) {
@@ -114,6 +114,7 @@ public class GuardService extends Service {
 
         if (!hasUsageAccess(this) || !Settings.canDrawOverlays(this)) { stopSelf(); return; }
         if (now - lastReminderCheck > 10_000) { lastReminderCheck = now; remind(); }
+        if (now - lastWidget > 30_000) { lastWidget = now; LastPageWidget.refresh(this); }
         boolean screenOn = getSystemService(PowerManager.class).isInteractive()
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         String pkg = screenOn ? frontPackage() : null;
@@ -121,15 +122,20 @@ public class GuardService extends Service {
         if (app == null) { endSession(); uncover(); return; }
         if (countingApp != null && !app.equals(countingApp)) endSession();
 
+        // A break or the bedtime lock beats everything, including "See messages".
+        if (store.breakNow()) { endSession(); cover(app, false, "break"); return; }
+        if (store.bedtimeNow()) { endSession(); cover(app, false, "bed"); return; }
+
         // "See messages" opens the app for a few minutes without counting.
         if (app.equals(passApp) && now < passUntil) { endSession(); uncover(); return; }
 
         if (store.limitReached()) {
             endSession();
-            cover(app, false);
+            cover(app, false, null);
             return;
         }
-        if (store.firstCapReached(app)) { cover(app, true); return; } // countingApp stays, so leaving ends the session
+        if (store.firstCapReached(app)) { cover(app, true, null); return; } // countingApp stays, so leaving ends the session
+        if (!store.reasonAsked(app)) { countingApp = null; coverReason(app); return; }
         uncover();
         if (app.equals(countingApp)) store.add(app, elapsed);
         countingApp = app;
@@ -151,6 +157,36 @@ public class GuardService extends Service {
                             new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
                     .build());
         }
+    }
+
+    /** A small question on the first opening of each app each day. Answers are only counted. */
+    private void coverReason(String app) {
+        String key = "reason|" + app + "|" + store.lang();
+        if (cover != null && key.equals(coverKey)) return;
+        uncover();
+        boolean ar = "ar".equals(store.lang());
+        int muted = 0xFFA9A9AD, cyan = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(dp(24), dp(40), dp(24), dp(32));
+        box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        TextView brand = label("LAST PAGE", 12, cyan, true, 14);
+        brand.setLetterSpacing(0.25f);
+        box.addView(brand);
+        box.addView(label(Texts.get(store, "why.title", store.label(app)), 28, Color.WHITE, true, 22));
+        for (String r : new String[]{"bored", "stressed", "notification", "habit"})
+            box.addView(button(Texts.get(store, "why." + r), surface, Color.WHITE, line, v -> { store.answerReason(app, r); uncover(); }));
+        box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, 0, v -> { store.answerReason(app, "skip"); uncover(); }));
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Color.BLACK);
+        scroll.addView(box, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        getSystemService(WindowManager.class).addView(scroll, new WindowManager.LayoutParams(-1, -1,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE));
+        cover = scroll;
+        coverKey = key;
     }
 
     private void endSession() {
@@ -196,14 +232,14 @@ public class GuardService extends Service {
         return t;
     }
 
-    private void cover(String app, boolean first) {
+    private void cover(String app, boolean first, String special) {
         int sets = store.sets(), unlocked = store.unlocked();
-        boolean moreSets = !first && !store.totalSpent() && (unlocked < sets || store.capped());
+        boolean moreSets = special == null && !first && !store.totalSpent() && (unlocked < sets || store.capped());
         java.util.List<org.json.JSONObject> quests = store.openToday();
         StringBuilder qkey = new StringBuilder();
         for (org.json.JSONObject q : quests) qkey.append(q.optLong("id")).append(',');
-        boolean capped = !first && store.capped();
-        String key = app + "|" + capped + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + qkey;
+        boolean capped = special == null && !first && store.capped();
+        String key = app + "|" + capped + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + special + "|" + store.note() + "|" + qkey;
         if (cover != null && key.equals(coverKey)) return;
         uncover();
 
@@ -220,10 +256,14 @@ public class GuardService extends Service {
         brand.setLetterSpacing(0.25f);
         box.addView(brand);
 
-        String title = first ? Texts.get(store, "cover.first.title", store.label(app))
+        String title = "bed".equals(special) ? Texts.get(store, "cover.bed.title")
+                : "break".equals(special) ? Texts.get(store, "cover.break.title")
+                : first ? Texts.get(store, "cover.first.title", store.label(app))
                 : capped ? Texts.get(store, "cover.cap.title")
                 : moreSets ? Texts.get(store, "cover.set.title", unlocked, sets) : Texts.get(store, "cover.done.title");
-        String body = first ? Texts.get(store, "cover.first.body")
+        String body = "bed".equals(special) ? Texts.get(store, "cover.bed.body", store.bedEnd())
+                : "break".equals(special) ? Texts.get(store, "cover.break.body", Store.hm(store.breakUntil()))
+                : first ? Texts.get(store, "cover.first.body")
                 : capped ? Texts.get(store, "cover.cap.body", unlocked)
                 : moreSets ? Texts.get(store, "cover.set.body", unlocked + 1) : Texts.get(store, "cover.done.body");
         box.addView(label(title, 30, Color.WHITE, true, 10));
@@ -233,13 +273,33 @@ public class GuardService extends Service {
         String stat = first ? Texts.get(store, "cover.first.stat", Texts.dur(store, store.firstCap() * 60_000L))
                 : Texts.get(store, "cover.stat", Texts.dur(store, store.usedToday()),
                         Texts.dur(store, Rules.budgetMillis(store.limit(), sets, unlocked, store.bonus())));
-        TextView pill = label(stat, 14, Color.WHITE, true, 0);
-        pill.setPadding(dp(14), dp(8), dp(14), dp(8));
-        pill.setBackground(shape(surface, 20, line));
-        LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(-2, -2);
-        pillLp.bottomMargin = dp(20);
-        pill.setLayoutParams(pillLp);
-        box.addView(pill);
+        if (special == null) {
+            TextView pill = label(stat, 14, Color.WHITE, true, 0);
+            pill.setPadding(dp(14), dp(8), dp(14), dp(8));
+            pill.setBackground(shape(surface, 20, line));
+            LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(-2, -2);
+            pillLp.bottomMargin = dp(20);
+            pill.setLayoutParams(pillLp);
+            box.addView(pill);
+        }
+
+        // The note you wrote to yourself.
+        if (!store.note().isEmpty()) {
+            LinearLayout nc = new LinearLayout(this);
+            nc.setOrientation(LinearLayout.VERTICAL);
+            nc.setPadding(dp(18), dp(14), dp(18), dp(6));
+            nc.setBackground(shape(surface, 16, line));
+            LinearLayout.LayoutParams ncLp = new LinearLayout.LayoutParams(-1, -2);
+            ncLp.bottomMargin = dp(14);
+            nc.setLayoutParams(ncLp);
+            TextView nh = label(Texts.get(store, "cover.note.h"), 11, cyan, true, 8);
+            nh.setLetterSpacing(ar ? 0f : 0.18f);
+            nc.addView(nh);
+            TextView nt = label("\u201C" + store.note() + "\u201D", 17, Color.WHITE, false, 8);
+            nt.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.ITALIC));
+            nc.addView(nt);
+            box.addView(nc);
+        }
 
         // Current quest: the unfinished quests for today.
         LinearLayout card = new LinearLayout(this);
@@ -258,7 +318,10 @@ public class GuardService extends Service {
             org.json.JSONObject cur = quests.get(0);
             String time = cur.optString("time");
             card.addView(label(cur.optString("text"), 20, Color.WHITE, true, time.isEmpty() ? 12 : 2));
-            if (!time.isEmpty()) card.addView(label(time, 14, cyan, false, 12));
+            if (!time.isEmpty()) card.addView(label(time, 14, cyan, false, 8));
+            TextView done = label(Texts.get(store, "btn.quest.done"), 14, cyan, true, 12);
+            done.setOnClickListener(v -> { store.setQuestDone(cur.optLong("id"), true); LastPageWidget.refresh(this); uncover(); });
+            card.addView(done);
             if (quests.size() > 1) {
                 card.addView(label(Texts.get(store, "cover.quest.also"), 12, muted, true, 4));
                 for (int i = 1; i < Math.min(4, quests.size()); i++) {
@@ -272,15 +335,25 @@ public class GuardService extends Service {
 
         box.addView(button(Texts.get(store, "btn.close"), 0xFFFE2C55, Color.WHITE, 0, v -> startActivity(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
-        if (!app.equals("YOUTUBE")) {
+        if (special == null && !app.equals("YOUTUBE")) {
             box.addView(button(Texts.get(store, "btn.messages"), surface, Color.WHITE, line, v -> seeMessages(app)));
         }
-        if (!first) {
+        if (!first && special == null) {
+            TextView breath = label(Texts.get(store, "breath.in"), 15, cyan, false, 6);
+            breath.setGravity(Gravity.CENTER);
+            box.addView(breath);
             Button plus = button(Texts.get(store, "btn.plus.wait", Rules.PLUS_WAIT_SECONDS), surface, muted, line, v -> { store.extend(app); uncover(); });
             plus.setEnabled(false);
             waitTimer = new android.os.CountDownTimer(Rules.PLUS_WAIT_SECONDS * 1000L, 1000) {
-                @Override public void onTick(long left) { plus.setText(Texts.get(store, "btn.plus.wait", (int) Math.ceil(left / 1000.0))); }
-                @Override public void onFinish() { plus.setText(Texts.get(store, "btn.plus")); plus.setTextColor(Color.WHITE); plus.setEnabled(true); }
+                @Override public void onTick(long left) {
+                    int s = (int) Math.ceil(left / 1000.0);
+                    plus.setText(Texts.get(store, "btn.plus.wait", s));
+                    breath.setText(Texts.get(store, ((Rules.PLUS_WAIT_SECONDS - s) / 4) % 2 == 0 ? "breath.in" : "breath.out"));
+                }
+                @Override public void onFinish() {
+                    plus.setText(Texts.get(store, "btn.plus")); plus.setTextColor(Color.WHITE); plus.setEnabled(true);
+                    breath.setVisibility(View.GONE);
+                }
             }.start();
             box.addView(plus);
         }

@@ -126,4 +126,18 @@ public class RulesTest {
         assertTrue(totalSpent(60 * MIN, 60));
         assertFalse("no limit chosen", totalSpent(10 * MIN, 0));
     }
+
+    @Test public void bedtimeWindow() {
+        assertEquals(23 * 60, parseHm("23:00"));
+        assertEquals(-1, parseHm("24:00"));
+        assertEquals(-1, parseHm("7:5"));
+        int start = parseHm("23:00"), end = parseHm("06:00");
+        assertTrue(inBedtime(start, end, parseHm("23:30")));
+        assertTrue(inBedtime(start, end, parseHm("00:30")));
+        assertTrue(inBedtime(start, end, parseHm("05:59")));
+        assertFalse(inBedtime(start, end, parseHm("06:00")));
+        assertFalse(inBedtime(start, end, parseHm("14:00")));
+        assertTrue("same day window", inBedtime(parseHm("13:00"), parseHm("15:00"), parseHm("14:00")));
+        assertFalse("empty window", inBedtime(60, 60, 60));
+    }
 }

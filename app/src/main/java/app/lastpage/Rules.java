@@ -88,6 +88,18 @@ public final class Rules {
         return limitMinutes > 0 && usedMillis >= limitMinutes * 60_000L;
     }
 
+    /** "HH:mm" to minutes after midnight, or -1 when it is not a valid time. */
+    public static int parseHm(String s) {
+        if (s == null || !s.matches("([01]\\d|2[0-3]):[0-5]\\d")) return -1;
+        return Integer.parseInt(s.substring(0, 2)) * 60 + Integer.parseInt(s.substring(3));
+    }
+
+    /** True when now is inside the bedtime window. The window may cross midnight. */
+    public static boolean inBedtime(int start, int end, int now) {
+        if (start < 0 || end < 0 || start == end) return false;
+        return start < end ? now >= start && now < end : now >= start || now < end;
+    }
+
     public static final int PLUS_WAIT_SECONDS = 30;
     public static final long DAY_MS = 24L * 60 * 60 * 1000;
 

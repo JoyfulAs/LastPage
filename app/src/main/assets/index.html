@@ -37,6 +37,9 @@ button.wide{width:100%}
 #q{width:100%;margin-top:10px}
 svg{display:block;width:100%;height:auto}
 nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px;border-top:1px solid var(--line)}
+.hrs{display:flex;align-items:flex-end;gap:2px;height:90px;direction:ltr}.hrs i{flex:1;background:var(--cyan);border-radius:2px 2px 0 0;min-height:2px}
+.hrsl{display:flex;justify-content:space-between;direction:ltr;color:var(--muted);font-size:11px;margin-top:4px}
+textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
 .stepper{display:flex;direction:ltr;gap:10px;margin:12px 0}.stepper input{flex:1;width:100%;font-size:30px;text-align:center;-moz-appearance:textfield}.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.stepper button{width:64px;font-size:30px;padding:0}
 .chips.three{grid-template-columns:repeat(3,1fr);direction:ltr}
 .chips.two{grid-template-columns:repeat(2,1fr);margin:12px 0}
@@ -61,14 +64,14 @@ en:{
 'today.timeup':'Time is up.','today.setdone':'Set {n} is used up.',
 'today.of':'of {total}','today.bonus':' (your {limit} plus {extra} extra)','today.reset':'Resets at midnight.','today.left':'{t} left',
 'today.startset':'Start set {n} of {total} ({size})','today.contset':'Continue set {n} of {total} ({size})','today.plus':'+5 minutes for today',
-'today.extended':'Extended {n}× today, {extra} extra in total.','today.byapp':'By app',
+'today.extended':'Extended {w} today, {extra} extra in total.','today.byapp':'By app',
 'today.noapps':'No apps are locked. Add some in Settings.',
 'stats.title':'Your days','stats.sub':'Time in your locked apps over the last 14 days.','stats.limitnote':'The dashed line is your current limit, drawn on every day.',
 
 'stats.legendlimit':'- - your limit','stats.aria':'Daily time in your locked apps over the last 14 days',
-'set.title':'Settings','limit.h':'Daily limit','limit.now':'Now {limit}. Every change is recorded and takes effect right away.',
+'set.title':'Settings','limit.h':'Daily limit','limit.now':'Now {limit}. Every change is recorded. Lowering applies at once; raising starts tomorrow.',
 'sets.h':'Sets','sets.body':'Split your daily limit into sets. When a set runs out you have to open Last Page and start the next one. All sets count toward the same total.',
-'sets.n':'Number of sets','sets.short':'{n} sets of {size} each','sets.each':'{n} sets of {size} each (1 set means no split)','sets.save':'Save sets','sets.err':'Choose between 1 and 12 sets.',
+'sets.n':'Number of sets','sets.short':'{w} of {size} each','sets.each':'{w} of {size} each (1 set means no split)','sets.save':'Save sets','sets.err':'Choose between 1 and 12 sets.',
 'apps.h':'Locked apps','apps.body':'Time in these apps counts toward your limit, and they are covered when it is used up.','apps.remove':'Remove','apps.add':'Add an app',
 'apps.search':'Search your apps','apps.close':'Close list','apps.none':'No apps found.',
 
@@ -77,12 +80,12 @@ en:{
 'upd.h':'Updates','upd.installed':'Installed: {v}. Looks at this app\'s releases on GitHub.','upd.check':'Check for updates','upd.available':'{v} is available.',
 'upd.install':'Download and install','upd.gh':'View on GitHub',
 'upd.checking':'Checking GitHub...','upd.none':'You have the latest version ({a}).',
-'upd.private':'I cannot see the GitHub repository. It has to be public for update checks.','upd.http':'GitHub answered {a}. Try again later.',
-'upd.nonet':'Could not reach GitHub. Check your internet and try again.','upd.checksum':'The download did not match GitHub\'s checksum, so I did not install it.',
+'upd.private':'The GitHub repository cannot be reached. It has to be public for update checks.','upd.http':'GitHub answered {a}. Try again later.',
+'upd.nonet':'Could not reach GitHub. Check your internet and try again.','upd.checksum':'The download did not match GitHub\'s checksum, so it was not installed.',
 'upd.installfail':'The update could not be installed: {a}','upd.allow':'Turn on “Allow from this source” for Last Page Lite, then come back. The update starts by itself.',
 'upd.downloading':'Downloading the update...','upd.confirm':'Confirm the install when Android asks.','upd.updated':'Updated.',
 'upd.unfinished':'The install did not finish. {a}',
-'hist.title':'Limit changes','hist.one':'1 change so far','hist.n':'{n} changes so far','hist.inc':'▲ Increases','hist.dec':'▼ Decreases','hist.since':'Since your first limit ({v})',
+'hist.title':'Limit changes','hist.one':'1 change so far','hist.n':'{w} so far','hist.inc':'▲ Increases','hist.dec':'▼ Decreases','hist.since':'Since your first limit ({v})',
 'hist.extra':'Extra time, messages and sets','ev.plus':'“+5 minutes” pressed','ev.msg':'“See messages” used','ev.set':'Sets started','ev.setchg':'Sets changed',
 'ev.row.plus':'+5 minutes','ev.row.msg':'See messages','ev.row.set':'Started set {n}','ev.row.sets':'Sets {a} → {b}','ev.inapp':'In Last Page',
 'ev.extra':'{x} extra that day','ev.pass':'3 min pass','ev.none':'Nothing yet.','hist.every':'Every limit change','hist.nochange':'You have not changed your limit yet.'
@@ -98,14 +101,14 @@ ar:{
 'today.timeup':'انتهى الوقت.','today.setdone':'انتهت المجموعة {n}.',
 'today.of':'من {total}','today.bonus':' (حدّك {limit} مع {extra} إضافية)','today.reset':'يبدأ من جديد عند منتصف الليل.','today.left':'متبقي {t}',
 'today.startset':'ابدأ المجموعة {n} من {total} ({size})','today.contset':'تابع المجموعة {n} من {total} ({size})','today.plus':'+5 دقائق لهذا اليوم',
-'today.extended':'تم التمديد {n} مرة اليوم، بإجمالي {extra} إضافية.','today.byapp':'حسب التطبيق',
+'today.extended':'تم التمديد {w} اليوم، بإجمالي {extra} إضافية.','today.byapp':'حسب التطبيق',
 'today.noapps':'لا توجد تطبيقات مقفلة. أضف بعضها من الإعدادات.',
 'stats.title':'أيامك','stats.sub':'الوقت في تطبيقاتك المقفلة خلال آخر 14 يومًا.','stats.limitnote':'الخط المتقطع هو حدّك الحالي، مرسوم على كل يوم.',
 
 'stats.legendlimit':'- - حدّك','stats.aria':'الوقت اليومي في تطبيقاتك المقفلة خلال آخر 14 يومًا',
-'set.title':'الإعدادات','limit.h':'الحد اليومي','limit.now':'الحد الحالي {limit}. يُسجَّل كل تغيير ويسري فورًا.',
+'set.title':'الإعدادات','limit.h':'الحد اليومي','limit.now':'الحد الحالي {limit}. يُسجَّل كل تغيير. التخفيض يسري فورًا والرفع يبدأ غدًا.',
 'sets.h':'المجموعات','sets.body':'قسّم حدّك اليومي إلى مجموعات. عندما تنتهي مجموعة عليك فتح Last Page وبدء التالية. كل المجموعات تُحتسب ضمن الإجمالي نفسه.',
-'sets.n':'عدد المجموعات','sets.short':'{n} مجموعات، {size} لكل مجموعة','sets.each':'{n} مجموعات، {size} لكل مجموعة (مجموعة واحدة تعني بلا تقسيم)','sets.save':'احفظ المجموعات','sets.err':'اختر بين 1 و12 مجموعة.',
+'sets.n':'عدد المجموعات','sets.short':'{w}، {size} لكل مجموعة','sets.each':'{w}، {size} لكل مجموعة (مجموعة واحدة تعني بلا تقسيم)','sets.save':'احفظ المجموعات','sets.err':'اختر بين 1 و12 مجموعة.',
 'apps.h':'التطبيقات المقفلة','apps.body':'يُحتسب الوقت في هذه التطبيقات ضمن حدّك، وتُغطّى عندما ينتهي.','apps.remove':'إزالة','apps.add':'إضافة تطبيق',
 'apps.search':'ابحث في تطبيقاتك','apps.close':'إغلاق القائمة','apps.none':'لم يتم العثور على تطبيقات.',
 
@@ -114,12 +117,12 @@ ar:{
 'upd.h':'التحديثات','upd.installed':'المثبّت: {v}. يفحص إصدارات هذا التطبيق على GitHub.','upd.check':'التحقق من التحديثات','upd.available':'{v} متاح.',
 'upd.install':'تنزيل وتثبيت','upd.gh':'عرض على GitHub',
 'upd.checking':'جارٍ التحقق من GitHub...','upd.none':'لديك أحدث إصدار ({a}).',
-'upd.private':'لا أستطيع رؤية مستودع GitHub. يجب أن يكون عامًا حتى يعمل فحص التحديثات.','upd.http':'ردّ GitHub بالرمز {a}. حاول لاحقًا.',
-'upd.nonet':'تعذّر الوصول إلى GitHub. تحقق من الإنترنت وحاول مجددًا.','upd.checksum':'التنزيل لا يطابق المجموع الاختباري من GitHub، لذلك لم أقم بتثبيته.',
+'upd.private':'تعذّر الوصول إلى مستودع GitHub. يجب أن يكون عامًا حتى يعمل فحص التحديثات.','upd.http':'ردّ GitHub بالرمز {a}. حاول لاحقًا.',
+'upd.nonet':'تعذّر الوصول إلى GitHub. تحقق من الإنترنت وحاول مجددًا.','upd.checksum':'التنزيل لا يطابق المجموع الاختباري من GitHub، لذلك لم يتم تثبيته.',
 'upd.installfail':'تعذّر تثبيت التحديث: {a}','upd.allow':'فعّل «السماح من هذا المصدر» لـ Last Page Lite ثم ارجع. سيبدأ التحديث تلقائيًا.',
 'upd.downloading':'جارٍ تنزيل التحديث...','upd.confirm':'أكّد التثبيت عندما يطلب أندرويد ذلك.','upd.updated':'تم التحديث.',
 'upd.unfinished':'لم يكتمل التثبيت. {a}',
-'hist.title':'تغييرات الحد','hist.one':'تغيير واحد حتى الآن','hist.n':'{n} تغييرات حتى الآن','hist.inc':'▲ الزيادات','hist.dec':'▼ التخفيضات','hist.since':'منذ أول حد لك ({v})',
+'hist.title':'تغييرات الحد','hist.one':'تغيير واحد حتى الآن','hist.n':'{w} حتى الآن','hist.inc':'▲ الزيادات','hist.dec':'▼ التخفيضات','hist.since':'منذ أول حد لك ({v})',
 'hist.extra':'الوقت الإضافي والرسائل والمجموعات','ev.plus':'ضغطات «+5 دقائق»','ev.msg':'مرات استخدام «عرض الرسائل»','ev.set':'المجموعات التي بدأتها','ev.setchg':'تغييرات عدد المجموعات',
 'ev.row.plus':'+5 دقائق','ev.row.msg':'عرض الرسائل','ev.row.set':'بدأت المجموعة {n}','ev.row.sets':'المجموعات {a} → {b}','ev.inapp':'داخل Last Page',
 'ev.extra':'{x} إضافية في ذلك اليوم','ev.pass':'تصريح 3 دقائق','ev.none':'لا شيء بعد.','hist.every':'كل تغيير للحد','hist.nochange':'لم تغيّر حدّك بعد.'
@@ -144,6 +147,24 @@ Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body
 'q.none':'لم يتبق شيء لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'اكتب شيئًا أولًا.'});
 Object.assign(LANGS.en,{'sets.raiseonly':'Today you can only raise the number of sets (lowest allowed: {n}). You can lower it again tomorrow.','week.h':'Last 7 days','week.total':'Total time','week.avg':'Daily average','week.within':'Days within your limit','week.saved':'Time under your limit','week.top':'Most used app','week.quests':'Quests finished','week.vs':'Compared with the week before','week.less':'{p}% less','week.more':'{p}% more','week.same':'About the same','week.nodata':'Not enough data yet.','plus.wait':'Wait {s}s...','notif.hint':'Quest reminders need notifications. Allow them if Android asks.'});
 Object.assign(LANGS.ar,{'sets.raiseonly':'اليوم يمكنك زيادة عدد المجموعات فقط (أقل قيمة مسموحة: {n}). يمكنك تقليلها غدًا.','week.h':'آخر 7 أيام','week.total':'إجمالي الوقت','week.avg':'المتوسط اليومي','week.within':'أيام ضمن حدّك','week.saved':'الوقت الموفَّر تحت حدّك','week.top':'التطبيق الأكثر استخدامًا','week.quests':'المهام المنجزة','week.vs':'مقارنة بالأسبوع السابق','week.less':'أقل بنسبة {p}%','week.more':'أكثر بنسبة {p}%','week.same':'مشابه تقريبًا','week.nodata':'لا توجد بيانات كافية بعد.','plus.wait':'انتظر {s} ث...','notif.hint':'تذكيرات المهام تحتاج إلى الإشعارات. اسمح بها إذا سأل أندرويد.'});
+Object.assign(LANGS.en,{
+'bed.h':'Bedtime lock','bed.body':'Locks your apps between two times every night. You can only change it during the day.','bed.start':'From','bed.end':'Until','bed.on':'On','bed.off':'Off','bed.save':'Save bedtime','bed.locked':'The bedtime lock is active now, so it cannot be changed until it ends.',
+'brk.h':'Take a break','brk.body':'Locks all your apps for a set time. It cannot be cancelled.','brk.confirm':'Tap again to confirm','brk.active':'On a break until {t}.',
+'note.h':'Note to future you','note.body':'Shown on the block screen.','note.ph':'Why do you want less scrolling?','note.save':'Save note',
+'why.h':'Why are you opening it?','why.body':'The first time you open each app in a day, Last Page asks why. It only counts the answers.','why.on':'Ask','why.off':'Do not ask',
+'bk.h':'Backup','bk.body':'Copy your history before reinstalling. It can only be restored on a fresh install, before you choose a limit.','bk.export':'Show backup','bk.copy':'Copy','bk.share':'Share','bk.copied':'Copied.','bk.restore':'Restore a backup','bk.paste':'Paste your backup here','bk.do':'Restore','bk.invalid':'That does not look like a Last Page backup.','bk.notfresh':'A backup can only be restored on a fresh install.',
+'limit.pending':'Raising your limit to {v} starts tomorrow.','streak.line':'Streak: {w} under your limit. Best: {bw}','streak.none':'Stay under your limit today to start a streak.',
+'hrs.h':'When you scroll','hrs.peak':'Busiest hour: {a}:00 to {b}:00 (last 7 days)','whyc.h':'Why you opened apps','why.bored':'Bored','why.stressed':'Stressed','why.notification':'Notification','why.habit':'Habit',
+'today.bed':'Bedtime lock is on until {t}.','ev.row.bed':'Bedtime lock {a} to {b}','ev.row.bedoff':'Bedtime lock turned off','ev.row.break':'Break for {h}h','ev.bed':'Bedtime changes','ev.break':'Breaks'});
+Object.assign(LANGS.ar,{
+'bed.h':'قفل وقت النوم','bed.body':'يقفل تطبيقاتك بين وقتين كل ليلة. يمكنك تغييره خلال النهار فقط.','bed.start':'من','bed.end':'إلى','bed.on':'تشغيل','bed.off':'إيقاف','bed.save':'حفظ وقت النوم','bed.locked':'قفل وقت النوم نشط الآن، لذلك لا يمكن تغييره حتى ينتهي.',
+'brk.h':'خذ استراحة','brk.body':'يقفل كل تطبيقاتك لمدة محددة. لا يمكن إلغاؤه.','brk.confirm':'اضغط مرة أخرى للتأكيد','brk.active':'في استراحة حتى {t}.',
+'note.h':'ملاحظة لنفسك في المستقبل','note.body':'تظهر على شاشة الحجب.','note.ph':'لماذا تريد تقليل التصفح؟','note.save':'حفظ الملاحظة',
+'why.h':'لماذا تفتحه؟','why.body':'في أول مرة تفتح فيها كل تطبيق خلال اليوم، يسألك Last Page عن السبب. ويحصي الإجابات فقط.','why.on':'اسأل','why.off':'لا تسأل',
+'bk.h':'نسخة احتياطية','bk.body':'انسخ سجلّك قبل إعادة التثبيت. يمكن استعادته فقط على تثبيت جديد، قبل اختيار الحد.','bk.export':'عرض النسخة الاحتياطية','bk.copy':'نسخ','bk.share':'مشاركة','bk.copied':'تم النسخ.','bk.restore':'استعادة نسخة احتياطية','bk.paste':'الصق نسخة احتياطية هنا','bk.do':'استعادة','bk.invalid':'هذه لا تبدو نسخة احتياطية من Last Page.','bk.notfresh':'لا يمكن استعادة نسخة إلا على تثبيت جديد.',
+'limit.pending':'رفع حدك إلى {v} يبدأ غدًا.','streak.line':'السلسلة: {w} تحت حدك. الأفضل: {bw}','streak.none':'ابقَ تحت حدك اليوم لتبدأ سلسلة.',
+'hrs.h':'متى تتصفح','hrs.peak':'أكثر ساعة نشاطًا: {a}:00 إلى {b}:00 (آخر 7 أيام)','whyc.h':'لماذا فتحت التطبيقات','why.bored':'ملل','why.stressed':'توتر','why.notification':'إشعار','why.habit':'عادة',
+'today.bed':'قفل وقت النوم مفعّل حتى {t}.','ev.row.bed':'قفل النوم {a} إلى {b}','ev.row.bedoff':'تم إيقاف قفل النوم','ev.row.break':'استراحة لمدة {h} س','ev.bed':'تغييرات وقت النوم','ev.break':'الاستراحات'});
 let lang='en';
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
@@ -157,13 +178,19 @@ const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Ma
 const ver=n=>'v0.'+String(n).padStart(2,'0');
 const sum=d=>Object.values(d.t).reduce((a,b)=>a+b,0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const typing=()=>document.activeElement&&document.activeElement.tagName==='INPUT';
+const typing=()=>document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName);
+let bedSel=null,brkAsk=0;
+const FORMS={en:{sets:['set','sets'],days:['day','days'],times:['time','times'],changes:['change','changes']},
+ ar:{sets:['مجموعة واحدة','مجموعتان','مجموعات','مجموعة'],days:['يوم واحد','يومان','أيام','يومًا'],times:['مرة واحدة','مرتين','مرات','مرة'],changes:['تغيير واحد','تغييران','تغييرات','تغييرًا']}};
+const plural=(kind,n)=>{const f=FORMS[lang][kind];if(lang==='ar')return n===1?f[0]:n===2?f[1]:n+' '+(n<=10?f[2]:f[3]);return n+' '+(n===1?f[0]:f[1])};
+const clock=ms=>new Date(ms).toLocaleTimeString(lang==='ar'?'ar-EG-u-nu-latn':[],{hour:'2-digit',minute:'2-digit'});
+const pad2=n=>String(n).padStart(2,'0');
 const used=()=>sum(S.days[13]);
 const base=()=>{if(S.spent)return S.limit*60000;const n=S.unlocked>=S.sets?S.limit*60000:Math.floor(S.limit*60000*S.unlocked/S.sets);return S.cap&&S.cap<n?S.cap:n};
 const budget=()=>base()+S.bonus*60000;
 const isOver=()=>used()>=budget();
 const moreSets=()=>!S.spent&&(S.unlocked<S.sets||S.cap>0);
-const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.sets,S.unlocked,S.cap,S.spent,S.apps.length,S.locked.length,S.firstCap,S.langChosen,(S.quests||[]).map(x=>x.id+(x.done?'d':'o')).join(''),isOver()].join();
+const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.sets,S.unlocked,S.cap,S.spent,S.streak,S.bedNow,S.bedOn,S.breakNow,S.pendingLimit,S.askWhy,S.apps.length,S.locked.length,S.firstCap,S.langChosen,(S.quests||[]).map(x=>x.id+(x.done?'d':'o')).join(''),isOver()].join();
 const labelOf=id=>{const a=S.apps.find(x=>x.id===id);return a?a.label:''};
 function applyLang(){lang=S.lang==='ar'?'ar':'en';document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.lang=lang}
 const dateText=ms=>new Date(ms).toLocaleString(lang==='ar'?'ar-EG-u-nu-latn':undefined);
@@ -208,8 +235,11 @@ function langScreen(){
   q('#pickAr').onclick=()=>{Android.setLang('ar');refresh()};
 }
 function onboard(){
-  root.innerHTML=`<main>${langButton()}<h1>${t('onb.title')}</h1><p class="muted">${t('onb.body')}</p>${picker(0)}</main>`;
+  root.innerHTML=`<main>${langButton()}<h1>${t('onb.title')}</h1><p class="muted">${t('onb.body')}</p>${picker(0)}
+  <button class="wide" id="restore" style="margin-top:22px">${t('bk.restore')}</button><div id="rbox"></div></main>`;
   bindLang();bindPicker();
+  q('#restore').onclick=()=>{q('#rbox').innerHTML=`<textarea id="rtext" rows="4" placeholder="${esc(t('bk.paste'))}"></textarea><button class="primary" id="rdo" style="margin-top:10px">${t('bk.do')}</button><p id="rerr" class="up" role="alert"></p>`;
+    q('#rdo').onclick=()=>{const res=Android.importBackup(q('#rtext').value);if(res==='ok'){refresh();return}q('#rerr').textContent=t(res==='notfresh'?'bk.notfresh':'bk.invalid')}};
 }
 
 /* ---------- Quests ---------- */
@@ -248,10 +278,12 @@ function today(){
   <div class="${over?'over':''}"><h1>${head}</h1><div class="big" id="big">${dur(u)}</div>
   <p class="muted">${t('today.of',{total:hm(S.limit+S.bonus)})}${S.bonus?t('today.bonus',{limit:hm(S.limit),extra:hm(S.bonus)}):''}<span id="left">${leftText(u)}</span></p>
   <div class="segs">${segs(u)}</div>
-  ${S.sets>1?`<p class="muted small" style="margin-top:8px">${t('sets.short',{n:S.sets,size:dur(S.limit*60000/S.sets)})}</p>`:''}</div>
+  ${S.sets>1?`<p class="muted small" style="margin-top:8px">${t('sets.short',{w:plural('sets',S.sets),size:dur(S.limit*60000/S.sets)})}</p>`:''}</div>
   ${over&&moreSets()?`<button class="primary" id="startset" style="margin-top:14px">${t(S.cap>0?'today.contset':'today.startset',{n:S.cap>0?S.unlocked:S.unlocked+1,total:S.sets,size:dur(S.limit*60000/S.sets)})}</button>`:''}
   <button class="wide" id="plus" style="margin-top:14px">${t('today.plus')}</button>
-  ${S.extras?`<p class="muted small" style="margin-top:8px">${t('today.extended',{n:S.extras,extra:hm(S.bonus)})}</p>`:''}
+  ${S.extras?`<p class="muted small" style="margin-top:8px">${t('today.extended',{w:plural('times',S.extras),extra:hm(S.bonus)})}</p>`:''}
+  ${S.breakNow?`<p class="muted small">${t('brk.active',{t:clock(S.breakUntil)})}</p>`:''}${S.bedNow?`<p class="muted small">${t('today.bed',{t:S.bedEnd})}</p>`:''}
+  <p class="muted small" style="margin-top:8px">${S.streak>0?t('streak.line',{w:plural('days',S.streak),bw:plural('days',S.best)}):t('streak.none')}</p>
   <h2>${qOpenToday().length>1?t('q.currentn'):t('q.current')}</h2>${qOpenToday().length?`<div class="card" style="margin-top:0">${qOpenToday().slice(0,4).map((x,i)=>`<div class="${i?'muted':''}" style="padding:4px 0;${i?'':'font-size:19px;font-weight:700'}">${x.time?`<span style="color:var(--cyan)">${esc(x.time)}</span> `:''}${esc(x.text)}</div>`).join('')}</div>`:`<p class="muted">${t('q.none')}</p>`}
   ${S.firstCap>0?`<h2>${t('first.h')}</h2>${FIRST.map(id=>`<div class="row"><span>${esc(labelOf(id))}</span><b id="f-${id}">${firstText(id)}</b></div>`).join('')}`:''}
   <h2>${t('today.byapp')}</h2>${rows.length?rows.map((a,i)=>`<div class="row"><span>${esc(a.label)}</span><b id="t-${i}">${rowText(d,a.id)}</b></div>`).join(''):`<p class="muted">${t('today.noapps')}</p>`}`);
@@ -311,11 +343,21 @@ function weekly(){
   <div class="row"><span>${t('week.quests')}</span><b>${qd}</b></div>
   <div class="row"><span>${t('week.vs')}</span><b>${P>0?vs:'–'}</b></div></div>`;
 }
+function hoursCard(){
+  const h=S.hours||[],tot=h.reduce((a,b)=>a+b,0);if(!tot)return '';
+  const mx=Math.max(...h),peak=h.indexOf(mx);
+  return `<h2>${t('hrs.h')}</h2><div class="card" style="margin-top:0"><div class="hrs">${h.map((v,i)=>`<i title="${i}:00" style="height:${Math.max(2,Math.round(v/mx*100))}%"></i>`).join('')}</div>
+  <div class="hrsl"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div><p class="muted small" style="margin-top:8px">${t('hrs.peak',{a:pad2(peak),b:pad2((peak+1)%24)})}</p></div>`;
+}
+function whyCard(){
+  const w=S.why||{},keys=['bored','stressed','notification','habit'],tot=keys.reduce((a,k)=>a+(w[k]||0),0);if(!tot)return '';
+  return `<h2>${t('whyc.h')}</h2><div class="card" style="margin-top:0">${keys.map(k=>`<div class="row"><span>${t('why.'+k)}</span><b>${w[k]||0}</b></div>`).join('')}</div>`;
+}
 function stats(){
   const days=S.days;
   shell(`<h1>${t('stats.title')}</h1><p class="muted">${t('stats.sub')}</p>
   <div class="card">${chart(days,S.limit)}</div>
-  <p class="muted small" style="margin-top:8px">${t('stats.limitnote')}</p>${weekly()}`);
+  <p class="muted small" style="margin-top:8px">${t('stats.limitnote')}</p>${weekly()}${hoursCard()}${whyCard()}`);
 }
 
 /* ---------- Settings ---------- */
@@ -352,23 +394,33 @@ function renderPicks(){
 function settings(){
   const fixed=new Set(S.apps.filter(a=>a.fixed).map(a=>a.label));
   const names=[];S.locked.forEach(a=>{if(!names.includes(a.label))names.push(a.label)});
-  shell(`<h1>${t('set.title')}</h1><h2 style="margin-top:6px">${t('limit.h')}</h2><p class="muted">${t('limit.now',{limit:hm(S.limit)})}</p>${picker(S.limit)}
+  shell(`<h1>${t('set.title')}</h1><h2 style="margin-top:6px">${t('limit.h')}</h2><p class="muted">${t('limit.now',{limit:hm(S.limit)})}</p>${S.pendingLimit?`<p class="muted small up">${t('limit.pending',{v:hm(S.pendingLimit)})}</p>`:''}${picker(S.limit)}
   <h2>${t('sets.h')}</h2><p class="muted small">${t('sets.body')}</p>
   <div class="stepper"><button id="smin" aria-label="−">−</button><input id="sets" type="number" inputmode="numeric" min="${S.minSets}" max="12" value="${S.sets}" aria-label="${esc(t('sets.n'))}"><button id="splus" aria-label="+">+</button></div>
   <div class="chips three">${[1,3,5].map(v=>`<button data-sv="${v}" ${v<S.minSets?'disabled':''}>${v}</button>`).join('')}</div>
   ${S.minSets>1?`<p class="muted small">${t('sets.raiseonly',{n:S.minSets})}</p>`:''}
-  <p class="muted small">${t('sets.each',{n:S.sets,size:hm(Math.round(S.limit/S.sets))})}</p>
+  <p class="muted small">${t('sets.each',{w:plural('sets',S.sets),size:hm(Math.round(S.limit/S.sets))})}</p>
   <button class="wide" id="savesets">${t('sets.save')}</button><p id="serr" class="up" role="alert"></p>
   <h2>${t('first.h')}</h2><p class="muted small">${t('first.body',{limit:hm(S.limit)})}</p>
   ${S.firstMax<1?`<p class="muted small">${t('first.small')}</p>`:`<div class="pair"><label>${t('first.label')}<input id="fc" type="number" inputmode="numeric" min="0" max="${S.firstMax}" value="${S.firstCap}"></label></div>
   <p class="muted small">${t('first.max',{max:S.firstMax})} · ${S.firstCap?t('first.now',{m:hm(S.firstCap)}):t('first.off')}</p>
   <button class="wide" id="savefc">${t('first.save')}</button><p id="ferr" class="up" role="alert"></p>`}
+  <h2>${t('bed.h')}</h2><p class="muted small">${t('bed.body')}</p>
+  <div class="chips two"><button data-bed="1" ${S.bedNow?'disabled':''}>${t('bed.on')}</button><button data-bed="0" ${S.bedNow?'disabled':''}>${t('bed.off')}</button></div>
+  <div class="pair"><label>${t('bed.start')}<input id="bs" type="time" value="${S.bedStart}" ${S.bedNow?'disabled':''}></label><label>${t('bed.end')}<input id="be" type="time" value="${S.bedEnd}" ${S.bedNow?'disabled':''}></label></div>
+  ${S.bedNow?`<p class="muted small">${t('bed.locked')}</p>`:`<button class="wide" id="savebed">${t('bed.save')}</button>`}
+  <h2>${t('brk.h')}</h2><p class="muted small">${t('brk.body')}</p>${S.breakNow?`<p>${t('brk.active',{t:clock(S.breakUntil)})}</p>`:''}
+  <div class="chips three">${[1,3,8].map(h=>`<button data-brk="${h}">${brkAsk===h?t('brk.confirm'):h+t('u.h')}</button>`).join('')}</div>
+  <h2>${t('note.h')}</h2><p class="muted small">${t('note.body')}</p><textarea id="note" rows="3" maxlength="140" placeholder="${esc(t('note.ph'))}">${esc(S.note||'')}</textarea><button class="wide" id="savenote" style="margin-top:10px">${t('note.save')}</button>
+  <h2>${t('why.h')}</h2><p class="muted small">${t('why.body')}</p>
+  <div class="chips two"><button data-why="1" ${S.askWhy?'aria-current="true"':''}>${t('why.on')}</button><button data-why="0" ${S.askWhy?'':'aria-current="true"'}>${t('why.off')}</button></div>
   <h2>${t('apps.h')}</h2><p class="muted small">${t('apps.body')}</p>
   <p class="muted small">${t('apps.fixednote')}</p>
   ${names.map(n=>`<div class="row"><span>${esc(n)}</span>${fixed.has(n)?`<span class="muted small">${t('apps.fixed')}</span>`:`<button data-un="${esc(n)}">${t('apps.remove')}</button>`}</div>`).join('')}
   <button class="wide" id="addapp" style="margin-top:12px">${picking?t('apps.close'):t('apps.add')}</button>
   ${picking?`<input id="q" type="text" placeholder="${esc(t('apps.search'))}" aria-label="${esc(t('apps.search'))}"><div id="pl"></div>`:''}
   <h2>${t('lang.h')}</h2><div class="chips">${['en','ar'].map(l=>`<button data-lg="${l}" ${lang===l?'aria-current="true" class="primary"':''}>${t('lang.'+l)}</button>`).join('')}</div>
+  <h2>${t('bk.h')}</h2><p class="muted small">${t('bk.body')}</p><button class="wide" id="bkexp">${t('bk.export')}</button><div id="bkout"></div>
   <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:ver(S.versionCode)})}</p><div id="upd"></div>`);
   bindPicker();
   root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{q('#sets').value=b.dataset.sv});
@@ -376,6 +428,15 @@ function settings(){
   q('#smin').onclick=()=>step(-1);q('#splus').onclick=()=>step(1);
   q('#savesets').onclick=()=>{const n=Number(q('#sets').value);if(!Number.isInteger(n)||n<S.minSets||n>12){q('#serr').textContent=S.minSets>1?t('sets.raiseonly',{n:S.minSets}):t('sets.err');return}document.activeElement.blur();Android.setSets(n);refresh()};
   root.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{Android.setLang(b.dataset.lg);refresh()});
+  if(bedSel===null)bedSel=!!S.bedOn;
+  const paintBed=()=>root.querySelectorAll('[data-bed]').forEach(b=>b.toggleAttribute('aria-current',(b.dataset.bed==='1')===bedSel));paintBed();
+  root.querySelectorAll('[data-bed]').forEach(b=>b.onclick=()=>{bedSel=b.dataset.bed==='1';paintBed()});
+  if(q('#savebed'))q('#savebed').onclick=()=>{const a=q('#bs').value,c=q('#be').value;if(!a||!c||a===c)return;document.activeElement.blur();Android.setBedtime(bedSel,a,c);bedSel=null;refresh()};
+  root.querySelectorAll('[data-brk]').forEach(b=>b.onclick=()=>{const h=Number(b.dataset.brk);if(brkAsk!==h){brkAsk=h;settings();return}brkAsk=0;Android.startBreak(h);refresh()});
+  q('#savenote').onclick=()=>{document.activeElement.blur();Android.setNote(q('#note').value);refresh()};
+  root.querySelectorAll('[data-why]').forEach(b=>b.onclick=()=>{Android.setAskWhy(b.dataset.why==='1');refresh()});
+  q('#bkexp').onclick=()=>{const j=Android.exportBackup();q('#bkout').innerHTML=`<textarea id="bktext" rows="4" readonly></textarea><div class="chips two"><button id="bkcopy">${t('bk.copy')}</button><button id="bkshare">${t('bk.share')}</button></div><p id="bkmsg" class="muted small"></p>`;q('#bktext').value=j;
+    q('#bkcopy').onclick=()=>{Android.copy(j);q('#bkmsg').textContent=t('bk.copied')};q('#bkshare').onclick=()=>Android.share(j)};
   if(q('#savefc'))q('#savefc').onclick=()=>{const n=Number(q('#fc').value);if(!Number.isInteger(n)||n<0||n>S.firstMax){q('#ferr').textContent=t('first.err',{max:S.firstMax});return}document.activeElement.blur();Android.setFirstCap(n);refresh()};
   root.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{Android.unlock(b.dataset.un);refresh()});
   q('#addapp').onclick=()=>{picking=!picking;if(picking)installed=JSON.parse(Android.installedApps());refresh();if(picking){q('#q').oninput=renderPicks;renderPicks()}};
@@ -391,6 +452,8 @@ function evRow(x){
   else if(x.type==='set'){name=t('ev.row.set',{n:x.n})}
   else if(x.type==='sets'){name=t('ev.row.sets',{a:x.from,b:x.to})}
   else if(x.type==='firstcap'){name=t('ev.row.first',{a:x.from,b:x.to})}
+  else if(x.type==='bed'){name=x.on?t('ev.row.bed',{a:x.start,b:x.end}):t('ev.row.bedoff')}
+  else if(x.type==='break'){name=t('ev.row.break',{h:x.hours})}
   const where=(x.type==='extend'||x.type==='messages')?' · '+esc(labelOf(x.app)||t('ev.inapp')):'';
   return `<div class="row"><span>${name}${where}<br><span class="muted small">${dateText(x.at)}</span></span><span class="muted small">${right}</span></div>`;
 }
@@ -398,14 +461,15 @@ function history(){
   const ev=S.events||[],n=type=>ev.filter(x=>x.type===type).length;
   const c=S.changes,up=c.filter(x=>x.to>x.from),down=c.filter(x=>x.to<x.from);
   const total=a=>a.reduce((s,x)=>s+Math.abs(x.to-x.from),0),net=S.limit-S.firstLimit;
-  shell(`<h1>${t('hist.title')}</h1><div class="card"><div class="big">${c.length}</div><p>${c.length===1?t('hist.one'):t('hist.n',{n:c.length})}</p>
+  shell(`<h1>${t('hist.title')}</h1><div class="card"><div class="big">${c.length}</div><p>${c.length===1?t('hist.one'):t('hist.n',{w:plural('changes',c.length)})}</p>
   <div class="row"><span class="up">${t('hist.inc')}</span><span>${up.length}, +${hm(total(up))}</span></div>
   <div class="row"><span class="down">${t('hist.dec')}</span><span>${down.length}, −${hm(total(down))}</span></div>
   <div class="row"><span>${t('hist.since',{v:hm(S.firstLimit)})}</span><b class="${net>0?'up':net<0?'down':''}">${net>0?'+':net<0?'−':''}${hm(Math.abs(net))}</b></div></div>
   <h2>${t('hist.extra')}</h2><div class="card" style="margin-top:0">
   <div class="row"><span>${t('ev.plus')}</span><b>${n('extend')}</b></div><div class="row"><span>${t('ev.msg')}</span><b>${n('messages')}</b></div>
   <div class="row"><span>${t('ev.set')}</span><b>${n('set')}</b></div><div class="row"><span>${t('ev.setchg')}</span><b>${n('sets')}</b></div>
-  <div class="row"><span>${t('ev.firstchg')}</span><b>${n('firstcap')}</b></div></div>
+  <div class="row"><span>${t('ev.firstchg')}</span><b>${n('firstcap')}</b></div>
+  <div class="row"><span>${t('ev.bed')}</span><b>${n('bed')}</b></div><div class="row"><span>${t('ev.break')}</span><b>${n('break')}</b></div></div>
   ${ev.length?ev.slice(-50).reverse().map(evRow).join(''):`<p class="muted">${t('ev.none')}</p>`}
   <h2>${t('hist.every')}</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} → ${hm(x.to)}<br><span class="muted small">${dateText(x.at)}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):`<p class="muted">${t('hist.nochange')}</p>`}`);
 }
