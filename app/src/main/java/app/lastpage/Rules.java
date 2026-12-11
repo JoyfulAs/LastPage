@@ -78,6 +78,7 @@ public final class Rules {
         return (int) Math.max(bonusMinutes + 5, need);
     }
 
+    public static final int PLUS_WAIT_SECONDS = 30;
     public static final long DAY_MS = 24L * 60 * 60 * 1000;
 
     /** A finished quest goes a day after it was finished. An unfinished one goes 6 days after its day. */

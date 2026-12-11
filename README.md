@@ -38,3 +38,9 @@ A version of Last Page that needs no accessibility access. The full version is o
 ## v0.12
 
 - Changing the number of sets can no longer open more time today, even when the new sets are longer than the time already open. The rest of the set is held back until you press "Continue set" in Last Page.
+
+## v0.13
+
+- Quest reminders: a notification at the time you chose for a quest (needs the notifications permission and the guard service running).
+- "+5 more minutes" waits 30 seconds first, both on the block screen and in the app.
+- Weekly summary on the Stats tab: total, daily average, days within the limit, time under the limit, most used app, quests finished, and change against the week before.

@@ -59,6 +59,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void extend() { store.extend(null); }
         @JavascriptInterface public void setLang(String lang) { store.setLang(lang); }
         @JavascriptInterface public void setSets(int n) { store.setSets(n); }
+        @JavascriptInterface public void askNotifications() {
+            if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7));
+        }
         @JavascriptInterface public void setFirstCap(int n) { store.setFirstCap(n); }
         @JavascriptInterface public void addQuest(String text, int dayOffset, String time) { store.addQuest(text, dayOffset, time); }
         @JavascriptInterface public void doneQuest(String id, boolean done) { try { store.setQuestDone(Long.parseLong(id), done); } catch (NumberFormatException e) { /* ignore */ } }

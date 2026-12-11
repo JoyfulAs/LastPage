@@ -142,6 +142,8 @@ Object.assign(LANGS.en,{'nav.quests':'Quests','q.h':'Quests','q.body':'Write tom
 Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body':'اكتب مهام الغد الليلة واختر وقتًا. تختفي المهام المنجزة بعد يوم. وتختفي غير المنجزة بعد 6 أيام من يومها.',
 'q.ph':'ماذا عليك أن تفعل؟','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت','q.add':'إضافة مهمة','q.empty':'لا توجد مهام بعد.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
 'q.none':'لم يتبق شيء لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'اكتب شيئًا أولًا.'});
+Object.assign(LANGS.en,{'week.h':'Last 7 days','week.total':'Total time','week.avg':'Daily average','week.within':'Days within your limit','week.saved':'Time under your limit','week.top':'Most used app','week.quests':'Quests finished','week.vs':'Compared with the week before','week.less':'{p}% less','week.more':'{p}% more','week.same':'About the same','week.nodata':'Not enough data yet.','plus.wait':'Wait {s}s...','notif.hint':'Quest reminders need notifications. Allow them if Android asks.'});
+Object.assign(LANGS.ar,{'week.h':'آخر 7 أيام','week.total':'إجمالي الوقت','week.avg':'المتوسط اليومي','week.within':'أيام ضمن حدّك','week.saved':'الوقت الموفَّر تحت حدّك','week.top':'التطبيق الأكثر استخدامًا','week.quests':'المهام المنجزة','week.vs':'مقارنة بالأسبوع السابق','week.less':'أقل بنسبة {p}%','week.more':'أكثر بنسبة {p}%','week.same':'مشابه تقريبًا','week.nodata':'لا توجد بيانات كافية بعد.','plus.wait':'انتظر {s} ث...','notif.hint':'تذكيرات المهام تحتاج إلى الإشعارات. اسمح بها إذا سأل أندرويد.'});
 let lang='en';
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
@@ -225,7 +227,7 @@ function quests(){
   ${sec(x=>x.day<S.today&&!x.done,'q.sec.earlier')}${sec(x=>x.day===S.today,'q.sec.today')}${sec(x=>x.day>S.today,'q.sec.tomorrow')}
   ${all.length?'':`<p class="muted">${t('q.empty')}</p>`}`);
   root.querySelectorAll('[data-qday]').forEach(b=>b.onclick=()=>{qDay=Number(b.dataset.qday);root.querySelectorAll('[data-qday]').forEach(x=>x.toggleAttribute('aria-current',x===b))});
-  q('#qadd').onclick=()=>{const v=q('#qt').value.trim();if(!v){q('#qerr').textContent=t('q.len');return}document.activeElement.blur();Android.addQuest(v,qDay,q('#qtime').value||'');refresh()};
+  q('#qadd').onclick=()=>{const v=q('#qt').value.trim();if(!v){q('#qerr').textContent=t('q.len');return}document.activeElement.blur();const tm=q('#qtime').value||'';Android.addQuest(v,qDay,tm);if(tm&&Android.askNotifications)Android.askNotifications();refresh()};
   q('#qt').onkeydown=e=>{if(e.key==='Enter')q('#qadd').click()};
   root.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{Android.doneQuest(b.dataset.qd,b.dataset.v==='1');refresh()});
   root.querySelectorAll('[data-qx]').forEach(b=>b.onclick=()=>{Android.removeQuest(b.dataset.qx);refresh()});
@@ -255,7 +257,7 @@ function today(){
   <h2>${t('today.byapp')}</h2>${rows.length?rows.map((a,i)=>`<div class="row"><span>${esc(a.label)}</span><b id="t-${i}">${rowText(d,a.id)}</b></div>`).join(''):`<p class="muted">${t('today.noapps')}</p>`}`);
   if(!ready){q('#use').onclick=()=>Android.openUsage();q('#over').onclick=()=>Android.openOverlay();q('#info').onclick=()=>Android.openAppInfo()}
   if(q('#startset'))q('#startset').onclick=()=>{Android.startSet();refresh()};
-  q('#plus').onclick=()=>{Android.extend();refresh()};
+  q('#plus').onclick=()=>{const b=q('#plus');if(b.disabled)return;b.disabled=true;let s=30;const go=()=>{if(!q('#plus')){return}if(s<=0){Android.extend();refresh();return}q('#plus').textContent=t('plus.wait',{s});s--;setTimeout(go,1000)};go()};
 }
 /* Update only the numbers each second, so buttons are never replaced under a finger. */
 function tick(){
@@ -292,11 +294,28 @@ function chart(days,limit){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('stats.aria'))}" direction="ltr">${g}</svg>
   <div class="legend">${S.apps.map((a,k)=>`<span><i style="background:${PAL[k%PAL.length]}"></i>${esc(a.label)}</span>`).join('')}<span>${t('stats.legendlimit')}</span></div>`;
 }
+function weekly(){
+  const w=S.days.slice(7),p=S.days.slice(0,7),tot=a=>a.reduce((x,d)=>x+sum(d),0),T=tot(w),P=tot(p);
+  if(!T&&!P)return `<h2>${t('week.h')}</h2><p class="muted">${t('week.nodata')}</p>`;
+  const lim=S.limit*60000,within=w.filter(d=>sum(d)<=lim).length,saved=w.reduce((x,d)=>x+Math.max(0,lim-sum(d)),0);
+  const per={};w.forEach(d=>Object.keys(d.t).forEach(k=>per[k]=(per[k]||0)+d.t[k]));
+  const top=Object.keys(per).sort((a,b)=>per[b]-per[a])[0];
+  const qd=(S.questsDone||[]).slice(7).reduce((x,y)=>x+y,0);
+  let vs=t('week.same');if(P>0){const c=Math.round((T-P)/P*100);if(c<=-3)vs=t('week.less',{p:-c});else if(c>=3)vs=t('week.more',{p:c})}
+  return `<h2>${t('week.h')}</h2><div class="card" style="margin-top:0">
+  <div class="row"><span>${t('week.total')}</span><b>${dur(T)}</b></div>
+  <div class="row"><span>${t('week.avg')}</span><b>${dur(T/7)}</b></div>
+  <div class="row"><span>${t('week.within')}</span><b>${within} / 7</b></div>
+  <div class="row"><span>${t('week.saved')}</span><b>${dur(saved)}</b></div>
+  ${top&&per[top]>0?`<div class="row"><span>${t('week.top')}</span><b>${esc(labelOf(top)||top)}</b></div>`:''}
+  <div class="row"><span>${t('week.quests')}</span><b>${qd}</b></div>
+  <div class="row"><span>${t('week.vs')}</span><b>${P>0?vs:'–'}</b></div></div>`;
+}
 function stats(){
   const days=S.days;
   shell(`<h1>${t('stats.title')}</h1><p class="muted">${t('stats.sub')}</p>
   <div class="card">${chart(days,S.limit)}</div>
-  <p class="muted small" style="margin-top:8px">${t('stats.limitnote')}</p>`);
+  <p class="muted small" style="margin-top:8px">${t('stats.limitnote')}</p>${weekly()}`);
 }
 
 /* ---------- Settings ---------- */

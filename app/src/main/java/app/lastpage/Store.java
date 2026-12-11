@@ -259,7 +259,12 @@ final class Store {
         try {
             for (int i = 0; i < all.length(); i++) {
                 JSONObject q = all.getJSONObject(i);
-                if (q.getLong("id") == id) q.put("done", done).put("doneAt", done ? System.currentTimeMillis() : 0);
+                if (q.getLong("id") != id) continue;
+                if (q.optBoolean("done") != done) { // keep a count for the weekly summary
+                    String k = "qd." + today();
+                    p.edit().putInt(k, Math.max(0, p.getInt(k, 0) + (done ? 1 : -1))).apply();
+                }
+                q.put("done", done).put("doneAt", done ? System.currentTimeMillis() : 0);
             }
         } catch (JSONException e) { throw new IllegalStateException(e); }
         p.edit().putString("quests", all.toString()).apply();
@@ -270,6 +275,22 @@ final class Store {
         for (int i = 0; i < all.length(); i++) if (all.optJSONObject(i).optLong("id") != id) keep.put(all.optJSONObject(i));
         p.edit().putString("quests", keep.toString()).apply();
     }
+
+    /** Quests for today whose time has come and that have not been reminded yet. */
+    java.util.List<JSONObject> dueReminders() {
+        java.util.List<JSONObject> out = new java.util.ArrayList<>();
+        String d = today(), nowHm = new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
+        JSONArray all = purge();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject q = all.optJSONObject(i);
+            if (q == null || q.optBoolean("done") || !d.equals(q.optString("day"))) continue;
+            String t = q.optString("time");
+            if (!t.isEmpty() && t.compareTo(nowHm) <= 0 && !p.getBoolean("notified." + q.optLong("id"), false)) out.add(q);
+        }
+        return out;
+    }
+
+    void markReminded(long id) { p.edit().putBoolean("notified." + id, true).apply(); }
 
     /** Unfinished quests for today, earliest time first. Quests without a time come last. */
     java.util.List<JSONObject> openToday() {
@@ -285,6 +306,13 @@ final class Store {
             return (x.isEmpty() ? "99:99" : x).compareTo(y.isEmpty() ? "99:99" : y);
         });
         return out;
+    }
+
+    /** Quests finished per day for the last 14 days, oldest first. */
+    JSONArray questsDoneSince(int daysBack) {
+        JSONArray a = new JSONArray();
+        for (int i = daysBack; i >= 0; i--) a.put(p.getInt("qd." + dayOffset(-i), 0));
+        return a;
     }
 
     /* ---------- everything the screens need ---------- */
@@ -323,7 +351,7 @@ final class Store {
             for (String id : new String[]{"TIKTOK", "INSTAGRAM", "YOUTUBE"})
                 first.put(id, new JSONObject().put("used", firstUsed(id)).put("done", firstDone(id)));
             return new JSONObject().put("limit", limit()).put("firstCap", firstCap())
-                    .put("quests", purge()).put("today", today()).put("tomorrow", dayOffset(1))
+                    .put("quests", purge()).put("questsDone", questsDoneSince(13)).put("today", today()).put("tomorrow", dayOffset(1))
                     .put("firstMax", Rules.maxFirstCapMinutes(limit())).put("first", first)
                     .put("langChosen", langChosen()).put("firstLimit", p.getInt("firstLimit", 0))
                     .put("bonus", bonus()).put("extras", extras())

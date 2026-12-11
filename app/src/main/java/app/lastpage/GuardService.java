@@ -47,6 +47,8 @@ public class GuardService extends Service {
     private long queriedUntil, lastTick, passUntil;
     private String countingApp, coverKey, passApp;
     private View cover;
+    private android.os.CountDownTimer waitTimer;
+    private long lastReminderCheck;
     private AudioFocusRequest focus;
 
     static boolean hasUsageAccess(Context c) {
@@ -70,6 +72,7 @@ public class GuardService extends Service {
         store = new Store(this);
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("guard", "Counting", NotificationManager.IMPORTANCE_MIN));
+        nm.createNotificationChannel(new NotificationChannel("quests", "Quest reminders", NotificationManager.IMPORTANCE_HIGH));
         Notification n = new Notification.Builder(this, "guard")
                 .setSmallIcon(R.drawable.icon)
                 .setContentTitle(Texts.get(store, "notif.title"))
@@ -110,6 +113,7 @@ public class GuardService extends Service {
         lastTick = now;
 
         if (!hasUsageAccess(this) || !Settings.canDrawOverlays(this)) { stopSelf(); return; }
+        if (now - lastReminderCheck > 10_000) { lastReminderCheck = now; remind(); }
         boolean screenOn = getSystemService(PowerManager.class).isInteractive()
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         String pkg = screenOn ? frontPackage() : null;
@@ -129,6 +133,24 @@ public class GuardService extends Service {
         uncover();
         if (app.equals(countingApp)) store.add(app, elapsed);
         countingApp = app;
+    }
+
+    /** A notification at the time chosen for each of today's unfinished quests. Needs the notification permission. */
+    private void remind() {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        for (org.json.JSONObject q : store.dueReminders()) {
+            long id = q.optLong("id");
+            store.markReminded(id);
+            if (!nm.areNotificationsEnabled()) continue;
+            nm.notify((int) (id % 100000) + 100, new Notification.Builder(this, "quests")
+                    .setSmallIcon(R.drawable.icon)
+                    .setContentTitle(Texts.get(store, "notif.quest"))
+                    .setContentText(q.optString("text"))
+                    .setAutoCancel(true)
+                    .setContentIntent(PendingIntent.getActivity(this, 1,
+                            new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
+                    .build());
+        }
     }
 
     private void endSession() {
@@ -253,7 +275,15 @@ public class GuardService extends Service {
         if (!app.equals("YOUTUBE")) {
             box.addView(button(Texts.get(store, "btn.messages"), surface, Color.WHITE, line, v -> seeMessages(app)));
         }
-        if (!first) box.addView(button(Texts.get(store, "btn.plus"), surface, Color.WHITE, line, v -> { store.extend(app); uncover(); }));
+        if (!first) {
+            Button plus = button(Texts.get(store, "btn.plus.wait", Rules.PLUS_WAIT_SECONDS), surface, muted, line, v -> { store.extend(app); uncover(); });
+            plus.setEnabled(false);
+            waitTimer = new android.os.CountDownTimer(Rules.PLUS_WAIT_SECONDS * 1000L, 1000) {
+                @Override public void onTick(long left) { plus.setText(Texts.get(store, "btn.plus.wait", (int) Math.ceil(left / 1000.0))); }
+                @Override public void onFinish() { plus.setText(Texts.get(store, "btn.plus")); plus.setTextColor(Color.WHITE); plus.setEnabled(true); }
+            }.start();
+            box.addView(plus);
+        }
         box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? cyan : muted, 0, v -> startActivity(
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
 
@@ -299,6 +329,7 @@ public class GuardService extends Service {
     }
 
     private void uncover() {
+        if (waitTimer != null) { waitTimer.cancel(); waitTimer = null; }
         if (cover == null) return;
         getSystemService(WindowManager.class).removeView(cover);
         cover = null;
