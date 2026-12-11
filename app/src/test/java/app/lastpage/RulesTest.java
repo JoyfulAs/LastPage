@@ -90,4 +90,14 @@ public class RulesTest {
         assertFalse(firstCapReached(4 * MIN, 5));
         assertTrue(firstCapReached(5 * MIN, 5));
     }
+
+    @Test public void questsExpire() {
+        long day = 1_000 * DAY_MS, now = day + 3 * DAY_MS;
+        assertFalse("unfinished, 3 days old", questExpired(false, 0, day, now));
+        assertFalse("unfinished, just under 6 days", questExpired(false, 0, day, day + 6 * DAY_MS - 1));
+        assertTrue("unfinished, 6 days old", questExpired(false, 0, day, day + 6 * DAY_MS));
+        assertFalse("finished a moment ago", questExpired(true, now - 1000, day, now));
+        assertFalse("finished 23h ago", questExpired(true, now - 23 * 3600_000L, day, now));
+        assertTrue("finished a day ago", questExpired(true, now - DAY_MS, day, now));
+    }
 }

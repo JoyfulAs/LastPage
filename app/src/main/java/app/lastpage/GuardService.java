@@ -138,61 +138,132 @@ public class GuardService extends Service {
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
-    private Button button(String label, int bg, int fg, View.OnClickListener click) {
+    private android.graphics.drawable.GradientDrawable shape(int fill, int radiusDp, int strokeColor) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(dp(radiusDp));
+        if (strokeColor != 0) g.setStroke(dp(1), strokeColor);
+        return g;
+    }
+
+    private Button button(String label, int bg, int fg, int stroke, View.OnClickListener click) {
         Button b = new Button(this);
         b.setText(label);
+        b.setAllCaps(false);
+        b.setTextSize(16);
+        b.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         b.setTextColor(fg);
-        b.setBackgroundColor(bg);
+        b.setBackground(shape(bg, 14, stroke));
+        b.setStateListAnimator(null);
         b.setOnClickListener(click);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(54));
         lp.bottomMargin = dp(10);
         b.setLayoutParams(lp);
         return b;
     }
 
-    private TextView text(String s, int size, int color) {
+    private TextView label(String s, float size, int color, boolean bold, int bottomDp) {
         TextView t = new TextView(this);
         t.setText(s);
         t.setTextSize(size);
         t.setTextColor(color);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(0, 0, 0, dp(16));
+        t.setGravity(Gravity.START);
+        t.setTypeface(android.graphics.Typeface.create(bold ? "sans-serif-medium" : "sans-serif", android.graphics.Typeface.NORMAL));
+        t.setLineSpacing(0, 1.15f);
+        t.setPadding(0, 0, 0, dp(bottomDp));
         return t;
     }
 
     private void cover(String app, boolean first) {
         int sets = store.sets(), unlocked = store.unlocked();
         boolean moreSets = !first && unlocked < sets;
-        String key = app + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first;
+        java.util.List<org.json.JSONObject> quests = store.openToday();
+        StringBuilder qkey = new StringBuilder();
+        for (org.json.JSONObject q : quests) qkey.append(q.optLong("id")).append(',');
+        String key = app + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + qkey;
         if (cover != null && key.equals(coverKey)) return;
         uncover();
 
+        boolean ar = "ar".equals(store.lang());
+        int muted = 0xFFA9A9AD, cyan = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
+
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER);
-        box.setBackgroundColor(Color.BLACK);
-        box.setPadding(dp(28), dp(28), dp(28), dp(28));
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(dp(24), dp(40), dp(24), dp(32));
+        box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+
+        TextView brand = label("LAST PAGE", 12, cyan, true, 14);
+        brand.setLetterSpacing(0.25f);
+        box.addView(brand);
+
         String title = first ? Texts.get(store, "cover.first.title", store.label(app))
                 : moreSets ? Texts.get(store, "cover.set.title", unlocked, sets) : Texts.get(store, "cover.done.title");
         String body = first ? Texts.get(store, "cover.first.body")
                 : moreSets ? Texts.get(store, "cover.set.body", unlocked + 1) : Texts.get(store, "cover.done.body");
-        box.addView(text(title, 28, Color.WHITE));
-        box.addView(text(body, 16, 0xFFA9A9AD));
+        box.addView(label(title, 30, Color.WHITE, true, 10));
+        box.addView(label(body, 16, muted, false, 18));
 
-        box.addView(button(Texts.get(store, "btn.close"), 0xFFFE2C55, Color.WHITE, v -> startActivity(new Intent(Intent.ACTION_MAIN)
+        // One calm line of numbers.
+        String stat = first ? Texts.get(store, "cover.first.stat", Texts.dur(store, store.firstCap() * 60_000L))
+                : Texts.get(store, "cover.stat", Texts.dur(store, store.usedToday()),
+                        Texts.dur(store, Rules.budgetMillis(store.limit(), sets, unlocked, store.bonus())));
+        TextView pill = label(stat, 14, Color.WHITE, true, 0);
+        pill.setPadding(dp(14), dp(8), dp(14), dp(8));
+        pill.setBackground(shape(surface, 20, line));
+        LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(-2, -2);
+        pillLp.bottomMargin = dp(20);
+        pill.setLayoutParams(pillLp);
+        box.addView(pill);
+
+        // Current quest: the unfinished quests for today.
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(18), dp(16), dp(18), dp(8));
+        card.setBackground(shape(surface, 16, line));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
+        cardLp.bottomMargin = dp(24);
+        card.setLayoutParams(cardLp);
+        TextView qh = label(Texts.get(store, "cover.quest.h"), 11, cyan, true, 8);
+        qh.setLetterSpacing(ar ? 0f : 0.18f);
+        card.addView(qh);
+        if (quests.isEmpty()) {
+            card.addView(label(Texts.get(store, "cover.quest.none"), 15, muted, false, 8));
+        } else {
+            org.json.JSONObject cur = quests.get(0);
+            String time = cur.optString("time");
+            card.addView(label(cur.optString("text"), 20, Color.WHITE, true, time.isEmpty() ? 12 : 2));
+            if (!time.isEmpty()) card.addView(label(time, 14, cyan, false, 12));
+            if (quests.size() > 1) {
+                card.addView(label(Texts.get(store, "cover.quest.also"), 12, muted, true, 4));
+                for (int i = 1; i < Math.min(4, quests.size()); i++) {
+                    String t = quests.get(i).optString("time");
+                    card.addView(label((t.isEmpty() ? "" : t + "  ") + quests.get(i).optString("text"), 15, Color.WHITE, false, 4));
+                }
+                if (quests.size() > 4) card.addView(label(Texts.get(store, "cover.quest.more", quests.size() - 4), 13, muted, false, 4));
+            }
+        }
+        box.addView(card);
+
+        box.addView(button(Texts.get(store, "btn.close"), 0xFFFE2C55, Color.WHITE, 0, v -> startActivity(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
         if (!app.equals("YOUTUBE")) {
-            box.addView(button(Texts.get(store, "btn.messages"), 0xFF1C1C1E, 0xFF25F4EE, v -> seeMessages(app)));
+            box.addView(button(Texts.get(store, "btn.messages"), surface, Color.WHITE, line, v -> seeMessages(app)));
         }
-        if (!first) box.addView(button(Texts.get(store, "btn.plus"), 0xFF1C1C1E, 0xFF25F4EE, v -> { store.extend(app); uncover(); }));
-        box.addView(button(Texts.get(store, "btn.open"), Color.BLACK, moreSets ? 0xFF25F4EE : 0xFFA9A9AD, v -> startActivity(
+        if (!first) box.addView(button(Texts.get(store, "btn.plus"), surface, Color.WHITE, line, v -> { store.extend(app); uncover(); }));
+        box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? cyan : muted, 0, v -> startActivity(
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
+
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Color.BLACK);
+        scroll.addView(box, new android.widget.FrameLayout.LayoutParams(-1, -1));
 
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(-1, -1,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE);
-        getSystemService(WindowManager.class).addView(box, params);
-        cover = box;
+        getSystemService(WindowManager.class).addView(scroll, params);
+        cover = scroll;
         coverKey = key;
 
         // Taking audio focus makes the video underneath pause.

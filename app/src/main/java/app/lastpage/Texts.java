@@ -11,6 +11,13 @@ final class Texts {
         {"cover.set.body", "Open Last Page to start set %d.", "افتح Last Page لتبدأ المجموعة %d."},
         {"cover.first.title", "Your first %s session today is over.", "انتهت أول جلسة لك اليوم في %s."},
         {"cover.first.body", "Close it now. Your normal daily limit still applies after this.", "أغلقه الآن. يبقى حدك اليومي المعتاد ساريًا بعد ذلك."},
+        {"cover.stat", "Today  %s of %s", "اليوم  %s من %s"},
+        {"cover.first.stat", "First session limit  %s", "حد الجلسة الأولى  %s"},
+        {"cover.quest.h", "CURRENT QUEST", "المهمة الحالية"},
+        {"cover.quest.also", "Also today", "أيضًا اليوم"},
+        {"cover.quest.more", "+%d more", "+%d أخرى"},
+        {"cover.quest.none", "No quests for today. Plan tomorrow tonight in Quests.", "لا مهام لليوم. خطّط ليوم غد في المهام."},
+        {"u.h", "h", "س"}, {"u.m", "m", "د"}, {"u.s", "s", "ث"},
         {"btn.close", "Close", "إغلاق"},
         {"btn.messages", "See messages (3 min)", "عرض الرسائل (3 دقائق)"},
         {"btn.plus", "+5 more minutes", "+5 دقائق إضافية"},
@@ -18,6 +25,16 @@ final class Texts {
         {"toast.tiktok", "Tap Inbox. Messages are open for 3 minutes.", "اضغط على صندوق الوارد. الرسائل متاحة لمدة 3 دقائق."},
         {"notif.title", "Last Page is counting", "Last Page يحسب وقتك"},
     };
+
+    /** 2h 30m, without zero parts. */
+    static String dur(Store store, long ms) {
+        long s = Math.max(0, ms / 1000), h = s / 3600, m = s % 3600 / 60, x = s % 60;
+        StringBuilder b = new StringBuilder();
+        if (h > 0) b.append(h).append(get(store, "u.h")).append(' ');
+        if (m > 0) b.append(m).append(get(store, "u.m")).append(' ');
+        if (x > 0 || b.length() == 0) b.append(x).append(get(store, "u.s"));
+        return b.toString().trim();
+    }
 
     static String get(Store store, String key, Object... args) {
         boolean ar = "ar".equals(store.lang());

@@ -23,3 +23,9 @@ A version of Last Page that needs no accessibility access. The full version is o
 - First-opening limit: the first session of each day in each of those apps ends after a number of minutes you choose, always under 15% of your daily limit.
 - The language is chosen on first launch and can be changed in Settings.
 - Durations no longer show zero units (for example `2h 30m`, not `2h 30m 0s`).
+
+## v0.09
+
+- Quests: a to-do list. Write tomorrow's tasks tonight and pick a time. Finished quests are deleted a day after they are finished; unfinished ones 6 days after their day.
+- The block screen shows the current quest and the other unfinished quests for today.
+- Redesigned block screen (rounded cards and buttons, one line of numbers, Arabic right-to-left layout).

@@ -60,6 +60,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void setLang(String lang) { store.setLang(lang); }
         @JavascriptInterface public void setSets(int n) { store.setSets(n); }
         @JavascriptInterface public void setFirstCap(int n) { store.setFirstCap(n); }
+        @JavascriptInterface public void addQuest(String text, int dayOffset, String time) { store.addQuest(text, dayOffset, time); }
+        @JavascriptInterface public void doneQuest(String id, boolean done) { try { store.setQuestDone(Long.parseLong(id), done); } catch (NumberFormatException e) { /* ignore */ } }
+        @JavascriptInterface public void removeQuest(String id) { try { store.removeQuest(Long.parseLong(id)); } catch (NumberFormatException e) { /* ignore */ } }
         @JavascriptInterface public void startSet() { store.startNextSet(); }
         @JavascriptInterface public void lock(String pkg, String label) { store.lock(pkg, label); }
         @JavascriptInterface public void unlock(String label) { store.unlockLabel(label); }

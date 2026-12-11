@@ -194,6 +194,84 @@ final class Store {
         p.edit().putString("events", keep.toString()).apply();
     }
 
+    /* ---------- quests (the to-do list) ---------- */
+
+    JSONArray quests() {
+        try { return new JSONArray(p.getString("quests", "[]")); }
+        catch (JSONException e) { return new JSONArray(); }
+    }
+
+    private static long dayStart(String d) {
+        try { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(d).getTime(); }
+        catch (Exception e) { return System.currentTimeMillis(); }
+    }
+
+    static String dayOffset(int offset) {
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_MONTH, offset);
+        return day(c.getTimeInMillis());
+    }
+
+    /** Removes finished quests a day after they were finished and unfinished ones 6 days after their day. */
+    private JSONArray purge() {
+        JSONArray all = quests(), keep = new JSONArray();
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject q = all.optJSONObject(i);
+            if (q != null && !Rules.questExpired(q.optBoolean("done"), q.optLong("doneAt"), dayStart(q.optString("day")), now)) keep.put(q);
+        }
+        if (keep.length() != all.length()) p.edit().putString("quests", keep.toString()).apply();
+        return keep;
+    }
+
+    /** offset 0 is today, 1 is tomorrow. time is "HH:mm" or empty. */
+    void addQuest(String text, int offset, String time) {
+        text = text == null ? "" : text.trim();
+        if (text.isEmpty() || offset < 0 || offset > 1) return;
+        if (text.length() > 120) text = text.substring(0, 120);
+        if (time == null || !time.matches("([01]\\d|2[0-3]):[0-5]\\d")) time = "";
+        JSONArray all = purge();
+        if (all.length() >= 100) return;
+        try {
+            all.put(new JSONObject().put("id", System.currentTimeMillis() * 1000 + all.length()).put("text", text)
+                    .put("day", dayOffset(offset)).put("time", time).put("done", false).put("doneAt", 0));
+        } catch (JSONException e) { throw new IllegalStateException(e); }
+        p.edit().putString("quests", all.toString()).apply();
+    }
+
+    void setQuestDone(long id, boolean done) {
+        JSONArray all = purge();
+        try {
+            for (int i = 0; i < all.length(); i++) {
+                JSONObject q = all.getJSONObject(i);
+                if (q.getLong("id") == id) q.put("done", done).put("doneAt", done ? System.currentTimeMillis() : 0);
+            }
+        } catch (JSONException e) { throw new IllegalStateException(e); }
+        p.edit().putString("quests", all.toString()).apply();
+    }
+
+    void removeQuest(long id) {
+        JSONArray all = purge(), keep = new JSONArray();
+        for (int i = 0; i < all.length(); i++) if (all.optJSONObject(i).optLong("id") != id) keep.put(all.optJSONObject(i));
+        p.edit().putString("quests", keep.toString()).apply();
+    }
+
+    /** Unfinished quests for today, earliest time first. Quests without a time come last. */
+    java.util.List<JSONObject> openToday() {
+        java.util.List<JSONObject> out = new java.util.ArrayList<>();
+        String d = today();
+        JSONArray all = purge();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject q = all.optJSONObject(i);
+            if (q != null && !q.optBoolean("done") && q.optString("day").compareTo(d) <= 0) out.add(q);
+        }
+        java.util.Collections.sort(out, (a, b) -> {
+            String x = a.optString("time"), y = b.optString("time");
+            return (x.isEmpty() ? "99:99" : x).compareTo(y.isEmpty() ? "99:99" : y);
+        });
+        return out;
+    }
+
     /* ---------- everything the screens need ---------- */
 
     String stateJson(boolean usage, boolean overlay) {
@@ -230,6 +308,7 @@ final class Store {
             for (String id : new String[]{"TIKTOK", "INSTAGRAM", "YOUTUBE"})
                 first.put(id, new JSONObject().put("used", firstUsed(id)).put("done", firstDone(id)));
             return new JSONObject().put("limit", limit()).put("firstCap", firstCap())
+                    .put("quests", purge()).put("today", today()).put("tomorrow", dayOffset(1))
                     .put("firstMax", Rules.maxFirstCapMinutes(limit())).put("first", first)
                     .put("langChosen", langChosen()).put("firstLimit", p.getInt("firstLimit", 0))
                     .put("bonus", bonus()).put("extras", extras())
