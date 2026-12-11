@@ -110,7 +110,7 @@ public class RulesTest {
                     long after = baseMillis(60, n, unlockedAfterResize(60, oldSets, u, n));
                     assertTrue(oldSets + "/" + u + " -> " + n, after <= before || before >= 60 * MIN);
                 }
-        assertEquals("5 sets, 3 open (36 min) to 3 sets stays under 60", 1, unlockedAfterResize(60, 5, 3, 3) - 1);
+        assertEquals("5 sets, 3 open (36 min) to 3 sets: one 20 min set, not 36 or 60", 1, unlockedAfterResize(60, 5, 3, 3));
         assertEquals("everything already open stays open", 4, unlockedAfterResize(60, 2, 2, 4));
     }
 }
