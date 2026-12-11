@@ -47,6 +47,17 @@ public final class Rules {
         return u >= n ? total : total * u / n;
     }
 
+    /**
+     * Changing the number of sets must never open more time than is open now.
+     * Returns how many sets of the new split are open, so the open time stays the same or shrinks.
+     */
+    public static int unlockedAfterResize(int limitMinutes, int oldSets, int oldUnlocked, int newSets) {
+        long total = limitMinutes * 60_000L, open = baseMillis(limitMinutes, oldSets, oldUnlocked);
+        if (open >= total) return newSets;
+        long u = open * newSets / total;
+        return (int) Math.max(1, Math.min(u, newSets - 1 > 0 ? newSets - 1 : 1));
+    }
+
     public static long budgetMillis(int limitMinutes, int sets, int unlocked, int bonusMinutes) {
         return baseMillis(limitMinutes, sets, unlocked) + bonusMinutes * 60_000L;
     }

@@ -29,3 +29,8 @@ A version of Last Page that needs no accessibility access. The full version is o
 - Quests: a to-do list. Write tomorrow's tasks tonight and pick a time. Finished quests are deleted a day after they are finished; unfinished ones 6 days after their day.
 - The block screen shows the current quest and the other unfinished quests for today.
 - Redesigned block screen (rounded cards and buttons, one line of numbers, Arabic right-to-left layout).
+
+## v0.10
+
+- Changing the number of sets during the day can no longer open more time than is already open. The daily total is split evenly across the sets.
+- Sets stepper with a minus on the left and a plus on the right; quick buttons 1, 3 and 5.

@@ -148,7 +148,8 @@ final class Store {
     void setSets(int n) {
         int old = sets();
         if (n < 1 || n > 12 || n == old) return;
-        p.edit().putInt("sets", n).apply();
+        int open = Rules.unlockedAfterResize(limit(), old, unlocked(), n);
+        p.edit().putInt("sets", n).putInt("unlocked." + today(), open).apply();
         try { log(new JSONObject().put("type", "sets").put("from", old).put("to", n)); }
         catch (JSONException e) { throw new IllegalStateException(e); }
     }

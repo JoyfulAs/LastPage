@@ -37,6 +37,8 @@ button.wide{width:100%}
 #q{width:100%;margin-top:10px}
 svg{display:block;width:100%;height:auto}
 nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px;border-top:1px solid var(--line)}
+.stepper{display:flex;direction:ltr;gap:10px;margin:12px 0}.stepper input{flex:1;width:100%;font-size:30px;text-align:center;-moz-appearance:textfield}.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.stepper button{width:64px;font-size:30px;padding:0}
+.chips.three{grid-template-columns:repeat(3,1fr);direction:ltr}
 .chips.two{grid-template-columns:repeat(2,1fr);margin:12px 0}
 .q{justify-content:flex-start}.q .qt{flex:1;min-width:0;overflow-wrap:anywhere}.qd .qt{text-decoration:line-through;color:var(--muted)}
 .qc{width:36px;min-height:36px;padding:0;border-radius:50%;border:2px solid var(--muted);flex:none;color:#000}.qd .qc{background:var(--cyan);border-color:var(--cyan)}
@@ -333,8 +335,8 @@ function settings(){
   const names=[];S.locked.forEach(a=>{if(!names.includes(a.label))names.push(a.label)});
   shell(`<h1>${t('set.title')}</h1><h2 style="margin-top:6px">${t('limit.h')}</h2><p class="muted">${t('limit.now',{limit:hm(S.limit)})}</p>${picker(S.limit)}
   <h2>${t('sets.h')}</h2><p class="muted small">${t('sets.body')}</p>
-  <div class="pair"><label>${t('sets.n')}<input id="sets" type="number" inputmode="numeric" min="1" max="12" value="${S.sets}"></label></div>
-  <div class="chips">${[1,2,3,4].map(v=>`<button data-sv="${v}">${v}</button>`).join('')}</div>
+  <div class="stepper"><button id="smin" aria-label="−">−</button><input id="sets" type="number" inputmode="numeric" min="1" max="12" value="${S.sets}" aria-label="${esc(t('sets.n'))}"><button id="splus" aria-label="+">+</button></div>
+  <div class="chips three">${[1,3,5].map(v=>`<button data-sv="${v}">${v}</button>`).join('')}</div>
   <p class="muted small">${t('sets.each',{n:S.sets,size:hm(Math.round(S.limit/S.sets))})}</p>
   <button class="wide" id="savesets">${t('sets.save')}</button><p id="serr" class="up" role="alert"></p>
   <h2>${t('first.h')}</h2><p class="muted small">${t('first.body',{limit:hm(S.limit)})}</p>
@@ -350,6 +352,8 @@ function settings(){
   <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:ver(S.versionCode)})}</p><div id="upd"></div>`);
   bindPicker();
   root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{q('#sets').value=b.dataset.sv});
+  const step=d=>{q('#sets').value=Math.max(1,Math.min(12,(Number(q('#sets').value)||1)+d))};
+  q('#smin').onclick=()=>step(-1);q('#splus').onclick=()=>step(1);
   q('#savesets').onclick=()=>{const n=Number(q('#sets').value);if(!Number.isInteger(n)||n<1||n>12){q('#serr').textContent=t('sets.err');return}document.activeElement.blur();Android.setSets(n);refresh()};
   root.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{Android.setLang(b.dataset.lg);refresh()});
   if(q('#savefc'))q('#savefc').onclick=()=>{const n=Number(q('#fc').value);if(!Number.isInteger(n)||n<0||n>S.firstMax){q('#ferr').textContent=t('first.err',{max:S.firstMax});return}document.activeElement.blur();Android.setFirstCap(n);refresh()};
