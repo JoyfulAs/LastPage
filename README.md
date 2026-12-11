@@ -44,3 +44,7 @@ A version of Last Page that needs no accessibility access. The full version is o
 - Quest reminders: a notification at the time you chose for a quest (needs the notifications permission and the guard service running).
 - "+5 more minutes" waits 30 seconds first, both on the block screen and in the app.
 - Weekly summary on the Stats tab: total, daily average, days within the limit, time under the limit, most used app, quests finished, and change against the week before.
+
+## v0.14
+
+- Once any time is used today, the number of sets can only be raised, not lowered, until the next day.

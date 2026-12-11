@@ -114,4 +114,10 @@ public class RulesTest {
         assertEquals("5 sets, 3 open (36 min) to 3 sets: one 20 min set, not 36 or 60", 1, unlockedAfterResize(60, 5, 3, 3));
         assertEquals("everything already open stays open", 4, unlockedAfterResize(60, 2, 2, 4));
     }
+
+    @Test public void setsOnlyGoUpDuringTheDay() {
+        assertEquals("fresh day: any number", 1, minSetsToday(0, 5));
+        assertEquals("time used: no lower than now", 5, minSetsToday(1, 5));
+        assertEquals(3, minSetsToday(60_000, 3));
+    }
 }

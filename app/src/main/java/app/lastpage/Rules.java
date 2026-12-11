@@ -78,6 +78,11 @@ public final class Rules {
         return (int) Math.max(bonusMinutes + 5, need);
     }
 
+    /** Once any time is used today the number of sets can only go up, never down. */
+    public static int minSetsToday(long usedMillis, int currentSets) {
+        return usedMillis > 0 ? currentSets : 1;
+    }
+
     public static final int PLUS_WAIT_SECONDS = 30;
     public static final long DAY_MS = 24L * 60 * 60 * 1000;
 

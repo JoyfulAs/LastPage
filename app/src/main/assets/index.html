@@ -142,8 +142,8 @@ Object.assign(LANGS.en,{'nav.quests':'Quests','q.h':'Quests','q.body':'Write tom
 Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body':'اكتب مهام الغد الليلة واختر وقتًا. تختفي المهام المنجزة بعد يوم. وتختفي غير المنجزة بعد 6 أيام من يومها.',
 'q.ph':'ماذا عليك أن تفعل؟','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت','q.add':'إضافة مهمة','q.empty':'لا توجد مهام بعد.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
 'q.none':'لم يتبق شيء لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'اكتب شيئًا أولًا.'});
-Object.assign(LANGS.en,{'week.h':'Last 7 days','week.total':'Total time','week.avg':'Daily average','week.within':'Days within your limit','week.saved':'Time under your limit','week.top':'Most used app','week.quests':'Quests finished','week.vs':'Compared with the week before','week.less':'{p}% less','week.more':'{p}% more','week.same':'About the same','week.nodata':'Not enough data yet.','plus.wait':'Wait {s}s...','notif.hint':'Quest reminders need notifications. Allow them if Android asks.'});
-Object.assign(LANGS.ar,{'week.h':'آخر 7 أيام','week.total':'إجمالي الوقت','week.avg':'المتوسط اليومي','week.within':'أيام ضمن حدّك','week.saved':'الوقت الموفَّر تحت حدّك','week.top':'التطبيق الأكثر استخدامًا','week.quests':'المهام المنجزة','week.vs':'مقارنة بالأسبوع السابق','week.less':'أقل بنسبة {p}%','week.more':'أكثر بنسبة {p}%','week.same':'مشابه تقريبًا','week.nodata':'لا توجد بيانات كافية بعد.','plus.wait':'انتظر {s} ث...','notif.hint':'تذكيرات المهام تحتاج إلى الإشعارات. اسمح بها إذا سأل أندرويد.'});
+Object.assign(LANGS.en,{'sets.raiseonly':'Today you can only raise the number of sets (lowest allowed: {n}). You can lower it again tomorrow.','week.h':'Last 7 days','week.total':'Total time','week.avg':'Daily average','week.within':'Days within your limit','week.saved':'Time under your limit','week.top':'Most used app','week.quests':'Quests finished','week.vs':'Compared with the week before','week.less':'{p}% less','week.more':'{p}% more','week.same':'About the same','week.nodata':'Not enough data yet.','plus.wait':'Wait {s}s...','notif.hint':'Quest reminders need notifications. Allow them if Android asks.'});
+Object.assign(LANGS.ar,{'sets.raiseonly':'اليوم يمكنك زيادة عدد المجموعات فقط (أقل قيمة مسموحة: {n}). يمكنك تقليلها غدًا.','week.h':'آخر 7 أيام','week.total':'إجمالي الوقت','week.avg':'المتوسط اليومي','week.within':'أيام ضمن حدّك','week.saved':'الوقت الموفَّر تحت حدّك','week.top':'التطبيق الأكثر استخدامًا','week.quests':'المهام المنجزة','week.vs':'مقارنة بالأسبوع السابق','week.less':'أقل بنسبة {p}%','week.more':'أكثر بنسبة {p}%','week.same':'مشابه تقريبًا','week.nodata':'لا توجد بيانات كافية بعد.','plus.wait':'انتظر {s} ث...','notif.hint':'تذكيرات المهام تحتاج إلى الإشعارات. اسمح بها إذا سأل أندرويد.'});
 let lang='en';
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
@@ -354,8 +354,9 @@ function settings(){
   const names=[];S.locked.forEach(a=>{if(!names.includes(a.label))names.push(a.label)});
   shell(`<h1>${t('set.title')}</h1><h2 style="margin-top:6px">${t('limit.h')}</h2><p class="muted">${t('limit.now',{limit:hm(S.limit)})}</p>${picker(S.limit)}
   <h2>${t('sets.h')}</h2><p class="muted small">${t('sets.body')}</p>
-  <div class="stepper"><button id="smin" aria-label="−">−</button><input id="sets" type="number" inputmode="numeric" min="1" max="12" value="${S.sets}" aria-label="${esc(t('sets.n'))}"><button id="splus" aria-label="+">+</button></div>
-  <div class="chips three">${[1,3,5].map(v=>`<button data-sv="${v}">${v}</button>`).join('')}</div>
+  <div class="stepper"><button id="smin" aria-label="−">−</button><input id="sets" type="number" inputmode="numeric" min="${S.minSets}" max="12" value="${S.sets}" aria-label="${esc(t('sets.n'))}"><button id="splus" aria-label="+">+</button></div>
+  <div class="chips three">${[1,3,5].map(v=>`<button data-sv="${v}" ${v<S.minSets?'disabled':''}>${v}</button>`).join('')}</div>
+  ${S.minSets>1?`<p class="muted small">${t('sets.raiseonly',{n:S.minSets})}</p>`:''}
   <p class="muted small">${t('sets.each',{n:S.sets,size:hm(Math.round(S.limit/S.sets))})}</p>
   <button class="wide" id="savesets">${t('sets.save')}</button><p id="serr" class="up" role="alert"></p>
   <h2>${t('first.h')}</h2><p class="muted small">${t('first.body',{limit:hm(S.limit)})}</p>
@@ -371,9 +372,9 @@ function settings(){
   <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:ver(S.versionCode)})}</p><div id="upd"></div>`);
   bindPicker();
   root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{q('#sets').value=b.dataset.sv});
-  const step=d=>{q('#sets').value=Math.max(1,Math.min(12,(Number(q('#sets').value)||1)+d))};
+  const step=d=>{q('#sets').value=Math.max(S.minSets,Math.min(12,(Number(q('#sets').value)||1)+d))};
   q('#smin').onclick=()=>step(-1);q('#splus').onclick=()=>step(1);
-  q('#savesets').onclick=()=>{const n=Number(q('#sets').value);if(!Number.isInteger(n)||n<1||n>12){q('#serr').textContent=t('sets.err');return}document.activeElement.blur();Android.setSets(n);refresh()};
+  q('#savesets').onclick=()=>{const n=Number(q('#sets').value);if(!Number.isInteger(n)||n<S.minSets||n>12){q('#serr').textContent=S.minSets>1?t('sets.raiseonly',{n:S.minSets}):t('sets.err');return}document.activeElement.blur();Android.setSets(n);refresh()};
   root.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{Android.setLang(b.dataset.lg);refresh()});
   if(q('#savefc'))q('#savefc').onclick=()=>{const n=Number(q('#fc').value);if(!Number.isInteger(n)||n<0||n>S.firstMax){q('#ferr').textContent=t('first.err',{max:S.firstMax});return}document.activeElement.blur();Android.setFirstCap(n);refresh()};
   root.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{Android.unlock(b.dataset.un);refresh()});

@@ -151,7 +151,7 @@ final class Store {
 
     void setSets(int n) {
         int old = sets();
-        if (n < 1 || n > 12 || n == old) return;
+        if (n < 1 || n > 12 || n == old || n < Rules.minSetsToday(usedToday(), old)) return;
         long total = limit() * 60_000L, openNow = baseMillis();
         int open = Rules.unlockedAfterResize(limit(), old, unlocked(), n);
         SharedPreferences.Editor ed = p.edit().putInt("sets", n).putInt("unlocked." + today(), open);
@@ -355,7 +355,7 @@ final class Store {
                     .put("firstMax", Rules.maxFirstCapMinutes(limit())).put("first", first)
                     .put("langChosen", langChosen()).put("firstLimit", p.getInt("firstLimit", 0))
                     .put("bonus", bonus()).put("extras", extras())
-                    .put("sets", sets()).put("unlocked", unlocked()).put("cap", capped() ? cap() : 0).put("lang", lang())
+                    .put("sets", sets()).put("minSets", Rules.minSetsToday(usedToday(), sets())).put("unlocked", unlocked()).put("cap", capped() ? cap() : 0).put("lang", lang())
                     .put("usage", usage).put("overlay", overlay)
                     .put("apps", apps).put("locked", lockedList)
                     .put("days", days).put("changes", changes()).put("events", events()).toString();
