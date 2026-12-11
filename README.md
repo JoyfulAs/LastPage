@@ -34,3 +34,7 @@ A version of Last Page that needs no accessibility access. The full version is o
 
 - Changing the number of sets during the day can no longer open more time than is already open. The daily total is split evenly across the sets.
 - Sets stepper with a minus on the left and a plus on the right; quick buttons 1, 3 and 5.
+
+## v0.12
+
+- Changing the number of sets can no longer open more time today, even when the new sets are longer than the time already open. The rest of the set is held back until you press "Continue set" in Last Page.

@@ -142,21 +142,35 @@ final class Store {
 
     int sets() { return p.getInt("sets", 1); }
     int unlocked() { return Math.min(Math.max(1, p.getInt("unlocked." + today(), 1)), sets()); }
-    long baseMillis() { return Rules.baseMillis(limit(), sets(), unlocked()); }
-    boolean limitReached() { return Rules.limitReached(usedToday(), limit(), sets(), unlocked(), bonus()); }
+    long naturalMillis() { return Rules.baseMillis(limit(), sets(), unlocked()); }
+    long cap() { return p.getLong("cap." + today(), 0); }
+    /** True when a change of sets is holding back part of the current set. */
+    boolean capped() { return cap() > 0 && cap() < naturalMillis(); }
+    long baseMillis() { return Rules.effectiveBase(naturalMillis(), cap()); }
+    boolean limitReached() { return limit() > 0 && usedToday() >= baseMillis() + bonus() * 60_000L; }
 
     void setSets(int n) {
         int old = sets();
         if (n < 1 || n > 12 || n == old) return;
+        long total = limit() * 60_000L, openNow = baseMillis();
         int open = Rules.unlockedAfterResize(limit(), old, unlocked(), n);
-        p.edit().putInt("sets", n).putInt("unlocked." + today(), open).apply();
+        SharedPreferences.Editor ed = p.edit().putInt("sets", n).putInt("unlocked." + today(), open);
+        if (openNow < total) ed.putLong("cap." + today(), openNow); else ed.remove("cap." + today());
+        ed.apply();
         try { log(new JSONObject().put("type", "sets").put("from", old).put("to", n)); }
         catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
     /** Only works once the current set is used up. Starting a set is saved. */
     boolean startNextSet() {
-        if (!limitReached() || unlocked() >= sets()) return false;
+        if (!limitReached()) return false;
+        if (capped()) { // the rest of the current set, held back after a change of sets
+            p.edit().remove("cap." + today()).apply();
+            try { log(new JSONObject().put("type", "set").put("n", unlocked())); }
+            catch (JSONException e) { throw new IllegalStateException(e); }
+            return true;
+        }
+        if (unlocked() >= sets()) return false;
         p.edit().putInt("unlocked." + today(), unlocked() + 1).apply();
         try { log(new JSONObject().put("type", "set").put("n", unlocked())); }
         catch (JSONException e) { throw new IllegalStateException(e); }
@@ -313,7 +327,7 @@ final class Store {
                     .put("firstMax", Rules.maxFirstCapMinutes(limit())).put("first", first)
                     .put("langChosen", langChosen()).put("firstLimit", p.getInt("firstLimit", 0))
                     .put("bonus", bonus()).put("extras", extras())
-                    .put("sets", sets()).put("unlocked", unlocked()).put("lang", lang())
+                    .put("sets", sets()).put("unlocked", unlocked()).put("cap", capped() ? cap() : 0).put("lang", lang())
                     .put("usage", usage).put("overlay", overlay)
                     .put("apps", apps).put("locked", lockedList)
                     .put("days", days).put("changes", changes()).put("events", events()).toString();

@@ -106,9 +106,10 @@ public class RulesTest {
             for (int u = 1; u <= oldSets; u++)
                 for (int n = 2; n <= 12; n++) {
                     long before = baseMillis(60, oldSets, u);
-                    if (before * n / (60 * MIN) < 1 && before < 60 * MIN) continue; // new sets are bigger than the time open: set 1 opens
-                    long after = baseMillis(60, n, unlockedAfterResize(60, oldSets, u, n));
+                    long cap = before < 60 * MIN ? before : 0;
+                    long after = effectiveBase(baseMillis(60, n, unlockedAfterResize(60, oldSets, u, n)), cap);
                     assertTrue(oldSets + "/" + u + " -> " + n, after <= before || before >= 60 * MIN);
+                    if (before < 60 * MIN) assertEquals(oldSets + "/" + u + " -> " + n + " keeps the same open time or less", true, after <= before);
                 }
         assertEquals("5 sets, 3 open (36 min) to 3 sets: one 20 min set, not 36 or 60", 1, unlockedAfterResize(60, 5, 3, 3));
         assertEquals("everything already open stays open", 4, unlockedAfterResize(60, 2, 2, 4));

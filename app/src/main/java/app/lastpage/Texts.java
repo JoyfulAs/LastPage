@@ -18,6 +18,8 @@ final class Texts {
         {"cover.quest.more", "+%d more", "+%d أخرى"},
         {"cover.quest.none", "No quests for today. Plan tomorrow tonight in Quests.", "لا مهام لليوم. خطّط ليوم غد في المهام."},
         {"u.h", "h", "س"}, {"u.m", "m", "د"}, {"u.s", "s", "ث"},
+        {"cover.cap.title", "Your time so far is used up.", "انتهى الوقت المتاح حتى الآن."},
+        {"cover.cap.body", "Open Last Page to continue set %d.", "افتح Last Page لمتابعة المجموعة %d."},
         {"btn.close", "Close", "إغلاق"},
         {"btn.messages", "See messages (3 min)", "عرض الرسائل (3 دقائق)"},
         {"btn.plus", "+5 more minutes", "+5 دقائق إضافية"},

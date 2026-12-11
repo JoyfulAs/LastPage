@@ -176,11 +176,12 @@ public class GuardService extends Service {
 
     private void cover(String app, boolean first) {
         int sets = store.sets(), unlocked = store.unlocked();
-        boolean moreSets = !first && unlocked < sets;
+        boolean moreSets = !first && (unlocked < sets || store.capped());
         java.util.List<org.json.JSONObject> quests = store.openToday();
         StringBuilder qkey = new StringBuilder();
         for (org.json.JSONObject q : quests) qkey.append(q.optLong("id")).append(',');
-        String key = app + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + qkey;
+        boolean capped = !first && store.capped();
+        String key = app + "|" + capped + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + qkey;
         if (cover != null && key.equals(coverKey)) return;
         uncover();
 
@@ -198,8 +199,10 @@ public class GuardService extends Service {
         box.addView(brand);
 
         String title = first ? Texts.get(store, "cover.first.title", store.label(app))
+                : capped ? Texts.get(store, "cover.cap.title")
                 : moreSets ? Texts.get(store, "cover.set.title", unlocked, sets) : Texts.get(store, "cover.done.title");
         String body = first ? Texts.get(store, "cover.first.body")
+                : capped ? Texts.get(store, "cover.cap.body", unlocked)
                 : moreSets ? Texts.get(store, "cover.set.body", unlocked + 1) : Texts.get(store, "cover.done.body");
         box.addView(label(title, 30, Color.WHITE, true, 10));
         box.addView(label(body, 16, muted, false, 18));

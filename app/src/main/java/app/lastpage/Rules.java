@@ -58,6 +58,11 @@ public final class Rules {
         return (int) Math.max(1, Math.min(u, newSets - 1 > 0 ? newSets - 1 : 1));
     }
 
+    /** A cap (0 = none) keeps today's open time from growing after the number of sets changed. */
+    public static long effectiveBase(long naturalMillis, long capMillis) {
+        return capMillis > 0 && capMillis < naturalMillis ? capMillis : naturalMillis;
+    }
+
     public static long budgetMillis(int limitMinutes, int sets, int unlocked, int bonusMinutes) {
         return baseMillis(limitMinutes, sets, unlocked) + bonusMinutes * 60_000L;
     }

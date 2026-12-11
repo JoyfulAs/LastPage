@@ -60,7 +60,7 @@ en:{
 'setup.hint':'Greyed out? Open App info, tap ⋮, choose “Allow restricted settings”.','appinfo':'Open App info',
 'today.timeup':'Time is up.','today.setdone':'Set {n} is used up.',
 'today.of':'of {total}','today.bonus':' (your {limit} plus {extra} extra)','today.reset':'Resets at midnight.','today.left':'{t} left',
-'today.startset':'Start set {n} of {total} ({size})','today.plus':'+5 minutes for today',
+'today.startset':'Start set {n} of {total} ({size})','today.contset':'Continue set {n} of {total} ({size})','today.plus':'+5 minutes for today',
 'today.extended':'Extended {n}× today, {extra} extra in total.','today.byapp':'By app',
 'today.noapps':'No apps are locked. Add some in Settings.',
 'stats.title':'Your days','stats.sub':'Time in your locked apps over the last 14 days.','stats.limitnote':'The dashed line is your current limit, drawn on every day.',
@@ -97,7 +97,7 @@ ar:{
 'setup.hint':'الخيار باهت؟ افتح معلومات التطبيق، اضغط ⋮، ثم اختر «السماح بالإعدادات المقيّدة».','appinfo':'فتح معلومات التطبيق',
 'today.timeup':'انتهى الوقت.','today.setdone':'انتهت المجموعة {n}.',
 'today.of':'من {total}','today.bonus':' (حدّك {limit} مع {extra} إضافية)','today.reset':'يبدأ من جديد عند منتصف الليل.','today.left':'متبقي {t}',
-'today.startset':'ابدأ المجموعة {n} من {total} ({size})','today.plus':'+5 دقائق لهذا اليوم',
+'today.startset':'ابدأ المجموعة {n} من {total} ({size})','today.contset':'تابع المجموعة {n} من {total} ({size})','today.plus':'+5 دقائق لهذا اليوم',
 'today.extended':'تم التمديد {n} مرة اليوم، بإجمالي {extra} إضافية.','today.byapp':'حسب التطبيق',
 'today.noapps':'لا توجد تطبيقات مقفلة. أضف بعضها من الإعدادات.',
 'stats.title':'أيامك','stats.sub':'الوقت في تطبيقاتك المقفلة خلال آخر 14 يومًا.','stats.limitnote':'الخط المتقطع هو حدّك الحالي، مرسوم على كل يوم.',
@@ -157,11 +157,11 @@ const sum=d=>Object.values(d.t).reduce((a,b)=>a+b,0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const typing=()=>document.activeElement&&document.activeElement.tagName==='INPUT';
 const used=()=>sum(S.days[13]);
-const base=()=>S.unlocked>=S.sets?S.limit*60000:Math.floor(S.limit*60000*S.unlocked/S.sets);
+const base=()=>{const n=S.unlocked>=S.sets?S.limit*60000:Math.floor(S.limit*60000*S.unlocked/S.sets);return S.cap&&S.cap<n?S.cap:n};
 const budget=()=>base()+S.bonus*60000;
 const isOver=()=>used()>=budget();
-const moreSets=()=>S.unlocked<S.sets;
-const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.sets,S.unlocked,S.apps.length,S.locked.length,S.firstCap,S.langChosen,(S.quests||[]).map(x=>x.id+(x.done?'d':'o')).join(''),isOver()].join();
+const moreSets=()=>S.unlocked<S.sets||S.cap>0;
+const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.sets,S.unlocked,S.cap,S.apps.length,S.locked.length,S.firstCap,S.langChosen,(S.quests||[]).map(x=>x.id+(x.done?'d':'o')).join(''),isOver()].join();
 const labelOf=id=>{const a=S.apps.find(x=>x.id===id);return a?a.label:''};
 function applyLang(){lang=S.lang==='ar'?'ar':'en';document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.lang=lang}
 const dateText=ms=>new Date(ms).toLocaleString(lang==='ar'?'ar-EG-u-nu-latn':undefined);
@@ -247,7 +247,7 @@ function today(){
   <p class="muted">${t('today.of',{total:hm(S.limit+S.bonus)})}${S.bonus?t('today.bonus',{limit:hm(S.limit),extra:hm(S.bonus)}):''}<span id="left">${leftText(u)}</span></p>
   <div class="segs">${segs(u)}</div>
   ${S.sets>1?`<p class="muted small" style="margin-top:8px">${t('sets.short',{n:S.sets,size:dur(S.limit*60000/S.sets)})}</p>`:''}</div>
-  ${over&&moreSets()?`<button class="primary" id="startset" style="margin-top:14px">${t('today.startset',{n:S.unlocked+1,total:S.sets,size:dur(S.limit*60000/S.sets)})}</button>`:''}
+  ${over&&moreSets()?`<button class="primary" id="startset" style="margin-top:14px">${t(S.cap>0?'today.contset':'today.startset',{n:S.cap>0?S.unlocked:S.unlocked+1,total:S.sets,size:dur(S.limit*60000/S.sets)})}</button>`:''}
   <button class="wide" id="plus" style="margin-top:14px">${t('today.plus')}</button>
   ${S.extras?`<p class="muted small" style="margin-top:8px">${t('today.extended',{n:S.extras,extra:hm(S.bonus)})}</p>`:''}
   <h2>${qOpenToday().length>1?t('q.currentn'):t('q.current')}</h2>${qOpenToday().length?`<div class="card" style="margin-top:0">${qOpenToday().slice(0,4).map((x,i)=>`<div class="${i?'muted':''}" style="padding:4px 0;${i?'':'font-size:19px;font-weight:700'}">${x.time?`<span style="color:var(--cyan)">${esc(x.time)}</span> `:''}${esc(x.text)}</div>`).join('')}</div>`:`<p class="muted">${t('q.none')}</p>`}
