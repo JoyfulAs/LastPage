@@ -120,4 +120,10 @@ public class RulesTest {
         assertEquals("time used: no lower than now", 5, minSetsToday(1, 5));
         assertEquals(3, minSetsToday(60_000, 3));
     }
+
+    @Test public void spentTotalMeansNoMoreSets() {
+        assertFalse(totalSpent(59 * MIN, 60));
+        assertTrue(totalSpent(60 * MIN, 60));
+        assertFalse("no limit chosen", totalSpent(10 * MIN, 0));
+    }
 }

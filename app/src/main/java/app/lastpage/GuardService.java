@@ -198,7 +198,7 @@ public class GuardService extends Service {
 
     private void cover(String app, boolean first) {
         int sets = store.sets(), unlocked = store.unlocked();
-        boolean moreSets = !first && (unlocked < sets || store.capped());
+        boolean moreSets = !first && !store.totalSpent() && (unlocked < sets || store.capped());
         java.util.List<org.json.JSONObject> quests = store.openToday();
         StringBuilder qkey = new StringBuilder();
         for (org.json.JSONObject q : quests) qkey.append(q.optLong("id")).append(',');

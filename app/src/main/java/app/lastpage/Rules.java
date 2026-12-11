@@ -83,6 +83,11 @@ public final class Rules {
         return usedMillis > 0 ? currentSets : 1;
     }
 
+    /** Once the whole daily total is used, the sets have nothing left to hand out. */
+    public static boolean totalSpent(long usedMillis, int limitMinutes) {
+        return limitMinutes > 0 && usedMillis >= limitMinutes * 60_000L;
+    }
+
     public static final int PLUS_WAIT_SECONDS = 30;
     public static final long DAY_MS = 24L * 60 * 60 * 1000;
 

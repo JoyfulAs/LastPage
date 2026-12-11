@@ -48,3 +48,7 @@ A version of Last Page that needs no accessibility access. The full version is o
 ## v0.14
 
 - Once any time is used today, the number of sets can only be raised, not lowered, until the next day.
+
+## v0.15
+
+- Once the whole daily total is used, no more sets are offered; only the extra minutes you added with "+5 minutes" remain.

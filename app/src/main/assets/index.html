@@ -159,11 +159,11 @@ const sum=d=>Object.values(d.t).reduce((a,b)=>a+b,0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const typing=()=>document.activeElement&&document.activeElement.tagName==='INPUT';
 const used=()=>sum(S.days[13]);
-const base=()=>{const n=S.unlocked>=S.sets?S.limit*60000:Math.floor(S.limit*60000*S.unlocked/S.sets);return S.cap&&S.cap<n?S.cap:n};
+const base=()=>{if(S.spent)return S.limit*60000;const n=S.unlocked>=S.sets?S.limit*60000:Math.floor(S.limit*60000*S.unlocked/S.sets);return S.cap&&S.cap<n?S.cap:n};
 const budget=()=>base()+S.bonus*60000;
 const isOver=()=>used()>=budget();
-const moreSets=()=>S.unlocked<S.sets||S.cap>0;
-const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.sets,S.unlocked,S.cap,S.apps.length,S.locked.length,S.firstCap,S.langChosen,(S.quests||[]).map(x=>x.id+(x.done?'d':'o')).join(''),isOver()].join();
+const moreSets=()=>!S.spent&&(S.unlocked<S.sets||S.cap>0);
+const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.sets,S.unlocked,S.cap,S.spent,S.apps.length,S.locked.length,S.firstCap,S.langChosen,(S.quests||[]).map(x=>x.id+(x.done?'d':'o')).join(''),isOver()].join();
 const labelOf=id=>{const a=S.apps.find(x=>x.id===id);return a?a.label:''};
 function applyLang(){lang=S.lang==='ar'?'ar':'en';document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.lang=lang}
 const dateText=ms=>new Date(ms).toLocaleString(lang==='ar'?'ar-EG-u-nu-latn':undefined);

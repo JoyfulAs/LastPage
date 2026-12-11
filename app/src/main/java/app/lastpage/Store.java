@@ -145,8 +145,9 @@ final class Store {
     long naturalMillis() { return Rules.baseMillis(limit(), sets(), unlocked()); }
     long cap() { return p.getLong("cap." + today(), 0); }
     /** True when a change of sets is holding back part of the current set. */
-    boolean capped() { return cap() > 0 && cap() < naturalMillis(); }
-    long baseMillis() { return Rules.effectiveBase(naturalMillis(), cap()); }
+    boolean totalSpent() { return Rules.totalSpent(usedToday(), limit()); }
+    boolean capped() { return !totalSpent() && cap() > 0 && cap() < naturalMillis(); }
+    long baseMillis() { return totalSpent() ? limit() * 60_000L : Rules.effectiveBase(naturalMillis(), cap()); }
     boolean limitReached() { return limit() > 0 && usedToday() >= baseMillis() + bonus() * 60_000L; }
 
     void setSets(int n) {
@@ -163,7 +164,7 @@ final class Store {
 
     /** Only works once the current set is used up. Starting a set is saved. */
     boolean startNextSet() {
-        if (!limitReached()) return false;
+        if (!limitReached() || totalSpent()) return false;
         if (capped()) { // the rest of the current set, held back after a change of sets
             p.edit().remove("cap." + today()).apply();
             try { log(new JSONObject().put("type", "set").put("n", unlocked())); }
@@ -355,7 +356,7 @@ final class Store {
                     .put("firstMax", Rules.maxFirstCapMinutes(limit())).put("first", first)
                     .put("langChosen", langChosen()).put("firstLimit", p.getInt("firstLimit", 0))
                     .put("bonus", bonus()).put("extras", extras())
-                    .put("sets", sets()).put("minSets", Rules.minSetsToday(usedToday(), sets())).put("unlocked", unlocked()).put("cap", capped() ? cap() : 0).put("lang", lang())
+                    .put("sets", sets()).put("minSets", Rules.minSetsToday(usedToday(), sets())).put("unlocked", unlocked()).put("cap", capped() ? cap() : 0).put("spent", totalSpent()).put("lang", lang())
                     .put("usage", usage).put("overlay", overlay)
                     .put("apps", apps).put("locked", lockedList)
                     .put("days", days).put("changes", changes()).put("events", events()).toString();
