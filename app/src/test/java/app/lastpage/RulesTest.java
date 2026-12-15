@@ -140,4 +140,18 @@ public class RulesTest {
         assertTrue("same day window", inBedtime(parseHm("13:00"), parseHm("15:00"), parseHm("14:00")));
         assertFalse("empty window", inBedtime(60, 60, 60));
     }
+
+    @Test public void plusWaitGrowsFivePercentEachTime() {
+        assertEquals(30, plusWaitSeconds(0));
+        assertEquals(32, plusWaitSeconds(1));
+        int prev = plusWaitSeconds(0);
+        for (int n = 1; n < 60; n++) {
+            int w = plusWaitSeconds(n);
+            assertTrue("never shorter than the one before", w >= prev);
+            prev = w;
+        }
+        assertTrue("20 presses wait over a minute", plusWaitSeconds(20) > 60);
+        assertEquals("capped at an hour", 3600, plusWaitSeconds(500));
+        assertEquals(2, MESSAGE_PASSES_PER_DAY);
+    }
 }

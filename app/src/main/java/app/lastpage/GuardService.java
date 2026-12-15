@@ -50,6 +50,7 @@ public class GuardService extends Service {
     private android.os.CountDownTimer waitTimer;
     private long lastReminderCheck, lastWidget;
     private AudioFocusRequest focus;
+    private boolean mutedByUs;
 
     static boolean hasUsageAccess(Context c) {
         AppOpsManager ops = (AppOpsManager) c.getSystemService(APP_OPS_SERVICE);
@@ -70,6 +71,7 @@ public class GuardService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         store = new Store(this);
+        if (store.mutedByUs()) { mutedByUs = true; unmuteMedia(); } // the service was killed while it had the sound off
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("guard", "Counting", NotificationManager.IMPORTANCE_MIN));
         nm.createNotificationChannel(new NotificationChannel("quests", "Quest reminders", NotificationManager.IMPORTANCE_HIGH));
@@ -187,6 +189,7 @@ public class GuardService extends Service {
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE));
         cover = scroll;
         coverKey = key;
+        muteMedia();
     }
 
     private void endSession() {
@@ -239,7 +242,7 @@ public class GuardService extends Service {
         StringBuilder qkey = new StringBuilder();
         for (org.json.JSONObject q : quests) qkey.append(q.optLong("id")).append(',');
         boolean capped = special == null && !first && store.capped();
-        String key = app + "|" + capped + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + special + "|" + store.note() + "|" + qkey;
+        String key = app + "|" + capped + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + special + "|" + store.note() + "|" + store.messagesLeft() + "|" + qkey;
         if (cover != null && key.equals(coverKey)) return;
         uncover();
 
@@ -336,19 +339,22 @@ public class GuardService extends Service {
         box.addView(button(Texts.get(store, "btn.close"), 0xFFFE2C55, Color.WHITE, 0, v -> startActivity(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
         if (special == null && !app.equals("YOUTUBE")) {
-            box.addView(button(Texts.get(store, "btn.messages"), surface, Color.WHITE, line, v -> seeMessages(app)));
+            if (store.messagesLeft() > 0)
+                box.addView(button(Texts.get(store, "btn.messages.left", store.messagesLeft()), surface, Color.WHITE, line, v -> seeMessages(app)));
+            else box.addView(label(Texts.get(store, "msg.none"), 14, muted, false, 12));
         }
         if (!first && special == null) {
             TextView breath = label(Texts.get(store, "breath.in"), 15, cyan, false, 6);
             breath.setGravity(Gravity.CENTER);
             box.addView(breath);
-            Button plus = button(Texts.get(store, "btn.plus.wait", Rules.PLUS_WAIT_SECONDS), surface, muted, line, v -> { store.extend(app); uncover(); });
+            final int wait = Rules.plusWaitSeconds(store.extras());
+            Button plus = button(Texts.get(store, "btn.plus.wait", wait), surface, muted, line, v -> { store.extend(app); uncover(); });
             plus.setEnabled(false);
-            waitTimer = new android.os.CountDownTimer(Rules.PLUS_WAIT_SECONDS * 1000L, 1000) {
+            waitTimer = new android.os.CountDownTimer(wait * 1000L, 1000) {
                 @Override public void onTick(long left) {
                     int s = (int) Math.ceil(left / 1000.0);
                     plus.setText(Texts.get(store, "btn.plus.wait", s));
-                    breath.setText(Texts.get(store, ((Rules.PLUS_WAIT_SECONDS - s) / 4) % 2 == 0 ? "breath.in" : "breath.out"));
+                    breath.setText(Texts.get(store, ((wait - s) / 4) % 2 == 0 ? "breath.in" : "breath.out"));
                 }
                 @Override public void onFinish() {
                     plus.setText(Texts.get(store, "btn.plus")); plus.setTextColor(Color.WHITE); plus.setEnabled(true);
@@ -378,10 +384,12 @@ public class GuardService extends Service {
                 .setOnAudioFocusChangeListener(change -> { })
                 .build();
         getSystemService(AudioManager.class).requestAudioFocus(focus);
+        muteMedia();
     }
 
     /** Opens the app for 3 minutes. Instagram goes straight to the inbox, other apps open where you left them. */
     private void seeMessages(String app) {
+        if (store.messagesLeft() <= 0) return;
         store.logMessages(app);
         passApp = app;
         passUntil = SystemClock.elapsedRealtime() + MESSAGE_PASS;
@@ -401,9 +409,32 @@ public class GuardService extends Service {
         if (app.equals("TIKTOK")) Toast.makeText(this, Texts.get(store, "toast.tiktok"), Toast.LENGTH_LONG).show();
     }
 
+    /**
+     * Turns the music stream down while a block screen is up. TikTok ignores audio focus and keeps playing,
+     * so this is what actually silences it. It needs no permission, and is only undone if this app did it.
+     */
+    private void muteMedia() {
+        try {
+            AudioManager am = getSystemService(AudioManager.class);
+            if (mutedByUs || am.isStreamMute(AudioManager.STREAM_MUSIC)) return;
+            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+            mutedByUs = true;
+            store.setMutedByUs(true);
+        } catch (RuntimeException e) { /* the block screen still covers the video */ }
+    }
+
+    private void unmuteMedia() {
+        if (!mutedByUs) return;
+        try { getSystemService(AudioManager.class).adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0); }
+        catch (RuntimeException e) { /* nothing more to do */ }
+        mutedByUs = false;
+        store.setMutedByUs(false);
+    }
+
     private void uncover() {
         if (waitTimer != null) { waitTimer.cancel(); waitTimer = null; }
         if (cover == null) return;
+        unmuteMedia();
         getSystemService(WindowManager.class).removeView(cover);
         cover = null;
         coverKey = null;

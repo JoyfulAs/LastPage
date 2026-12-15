@@ -289,7 +289,7 @@ function today(){
   <h2>${t('today.byapp')}</h2>${rows.length?rows.map((a,i)=>`<div class="row"><span>${esc(a.label)}</span><b id="t-${i}">${rowText(d,a.id)}</b></div>`).join(''):`<p class="muted">${t('today.noapps')}</p>`}`);
   if(!ready){q('#use').onclick=()=>Android.openUsage();q('#over').onclick=()=>Android.openOverlay();q('#info').onclick=()=>Android.openAppInfo()}
   if(q('#startset'))q('#startset').onclick=()=>{Android.startSet();refresh()};
-  q('#plus').onclick=()=>{const b=q('#plus');if(b.disabled)return;b.disabled=true;let s=30;const go=()=>{if(!q('#plus')){return}if(s<=0){Android.extend();refresh();return}q('#plus').textContent=t('plus.wait',{s});s--;setTimeout(go,1000)};go()};
+  q('#plus').onclick=()=>{const b=q('#plus');if(b.disabled)return;b.disabled=true;let s=S.plusWait||30;const go=()=>{if(!q('#plus')){return}if(s<=0){Android.extend();refresh();return}q('#plus').textContent=t('plus.wait',{s});s--;setTimeout(go,1000)};go()};
 }
 /* Update only the numbers each second, so buttons are never replaced under a finger. */
 function tick(){

@@ -101,6 +101,13 @@ public final class Rules {
     }
 
     public static final int PLUS_WAIT_SECONDS = 30;
+    /** "See messages" can be used this many times a day. Fixed, not a setting. */
+    public static final int MESSAGE_PASSES_PER_DAY = 2;
+
+    /** Each "+5 minutes" today makes the next wait 5% longer than the one before it. */
+    public static int plusWaitSeconds(int extrasToday) {
+        return (int) Math.min(3600, Math.round(PLUS_WAIT_SECONDS * Math.pow(1.05, Math.max(0, extrasToday))));
+    }
     public static final long DAY_MS = 24L * 60 * 60 * 1000;
 
     /** A finished quest goes a day after it was finished. An unfinished one goes 6 days after its day. */

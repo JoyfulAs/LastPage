@@ -40,6 +40,8 @@ final class Texts {
         {"widget.setup", "Open Last Page to set a limit", "افتح Last Page لضبط الحد"},
         {"widget.lock", "Locked", "مقفل"},
         {"widget.noquest", "No quests for today", "لا مهام لليوم"},
+        {"btn.messages.left", "See messages (3 min, %d left today)", "عرض الرسائل (3 دقائق، متبقي %d اليوم)"},
+        {"msg.none", "No message passes left today.", "لا توجد تصاريح رسائل متبقية اليوم."},
         {"btn.close", "Close", "إغلاق"},
         {"btn.messages", "See messages (3 min)", "عرض الرسائل (3 دقائق)"},
         {"btn.plus", "+5 more minutes", "+5 دقائق إضافية"},

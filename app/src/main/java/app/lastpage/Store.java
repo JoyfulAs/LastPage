@@ -209,7 +209,13 @@ final class Store {
         catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
+    int messagesUsed() { return p.getInt("msg." + today(), 0); }
+    int messagesLeft() { return Math.max(0, Rules.MESSAGE_PASSES_PER_DAY - messagesUsed()); }
+    boolean mutedByUs() { return p.getBoolean("mutedByUs", false); }
+    void setMutedByUs(boolean on) { p.edit().putBoolean("mutedByUs", on).apply(); }
+
     void logMessages(String app) {
+        p.edit().putInt("msg." + today(), messagesUsed() + 1).apply();
         try { log(new JSONObject().put("type", "messages").put("app", app == null ? "" : app)); }
         catch (JSONException e) { throw new IllegalStateException(e); }
     }
@@ -423,7 +429,7 @@ final class Store {
         }
         JSONArray hs = new JSONArray();
         for (long h : hours) hs.put(h);
-        return new JSONObject().put("pendingLimit", pendingLimit()).put("streak", streak()).put("best", bestStreak())
+        return new JSONObject().put("msgLeft", messagesLeft()).put("plusWait", Rules.plusWaitSeconds(extras())).put("pendingLimit", pendingLimit()).put("streak", streak()).put("best", bestStreak())
                 .put("note", note()).put("bedOn", bedOn()).put("bedStart", bedStart()).put("bedEnd", bedEnd())
                 .put("bedNow", bedtimeNow()).put("breakUntil", breakUntil()).put("breakNow", breakNow())
                 .put("askWhy", askWhy()).put("why", why).put("hours", hs);
@@ -442,7 +448,7 @@ final class Store {
     }
 
     private static boolean importable(String k) {
-        for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "qd.", "notified.", "label."})
+        for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "msg.", "qd.", "notified.", "label."})
             if (k.startsWith(x)) return true;
         return Arrays.asList("limit", "firstLimit", "sets", "firstCap", "lang", "locked", "changes", "events", "quests", "note",
                 "bedOn", "bedStart", "bedEnd", "firstDay", "best", "askWhy").contains(k);

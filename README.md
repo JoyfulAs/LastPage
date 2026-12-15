@@ -67,3 +67,9 @@ A version of Last Page that needs no accessibility access. The full version is o
 - A question on the first opening of each app each day (can be turned off).
 - Home screen widget: time left and the current quest.
 - Arabic wording and number agreement corrected.
+
+## v0.17
+
+- "See messages" can be used 2 times a day. This is fixed and not a setting.
+- Each "+5 more minutes" today waits 5% longer than the one before (30 s, 32 s, ... about 80 s by the 20th).
+- The block screen turns the music volume down while it is showing (TikTok ignores audio focus), and puts it back when it goes away. Needs no extra permission.
