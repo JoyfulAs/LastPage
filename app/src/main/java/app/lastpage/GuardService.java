@@ -171,7 +171,7 @@ public class GuardService extends Service {
         if (cover != null && key.equals(coverKey)) return;
         uncover();
         boolean ar = "ar".equals(store.lang());
-        int muted = 0xFFA9A9AD, cyan = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
+        int muted = 0xFFA9A9AD, cyan = 0xFF3478D4, surface = 0xFF161616, line = 0xFF2F2F33;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_VERTICAL);
@@ -251,7 +251,7 @@ public class GuardService extends Service {
         uncover();
 
         boolean ar = "ar".equals(store.lang());
-        int muted = 0xFFA9A9AD, cyan = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
+        int muted = 0xFFA9A9AD, cyan = 0xFF3478D4, surface = 0xFF161616, line = 0xFF2F2F33;
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -340,7 +340,7 @@ public class GuardService extends Service {
         }
         box.addView(card);
 
-        box.addView(button(Texts.get(store, "btn.close"), 0xFFFE2C55, Color.WHITE, 0, v -> startActivity(new Intent(Intent.ACTION_MAIN)
+        box.addView(button(Texts.get(store, "btn.close"), 0xFFD94B4B, Color.WHITE, 0, v -> startActivity(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
         if (special == null && !app.equals("YOUTUBE")) {
             if (store.messagesLeft() > 0)
