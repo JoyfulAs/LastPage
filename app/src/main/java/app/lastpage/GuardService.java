@@ -171,13 +171,13 @@ public class GuardService extends Service {
         if (cover != null && key.equals(coverKey)) return;
         uncover();
         boolean ar = "ar".equals(store.lang());
-        int muted = 0xFFA9A9AD, cyan = 0xFF3478D4, surface = 0xFF161616, line = 0xFF2F2F33;
+        int muted = 0xFFA9A9AD, blue = 0xFF3478D4, surface = 0xFF161616, line = 0xFF2F2F33;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.setPadding(dp(24), dp(40), dp(24), dp(32));
         box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-        TextView brand = label("LAST PAGE", 12, cyan, true, 14);
+        TextView brand = label("LAST PAGE", 12, blue, true, 14);
         brand.setLetterSpacing(0.25f);
         box.addView(brand);
         box.addView(label(Texts.get(store, "why.title", store.label(app)), 28, Color.WHITE, true, 22));
@@ -251,7 +251,7 @@ public class GuardService extends Service {
         uncover();
 
         boolean ar = "ar".equals(store.lang());
-        int muted = 0xFFA9A9AD, cyan = 0xFF3478D4, surface = 0xFF161616, line = 0xFF2F2F33;
+        int muted = 0xFFA9A9AD, blue = 0xFF3478D4, surface = 0xFF161616, line = 0xFF2F2F33;
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -259,7 +259,7 @@ public class GuardService extends Service {
         box.setPadding(dp(24), dp(40), dp(24), dp(32));
         box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
-        TextView brand = label("LAST PAGE", 12, cyan, true, 14);
+        TextView brand = label("LAST PAGE", 12, blue, true, 14);
         brand.setLetterSpacing(0.25f);
         box.addView(brand);
 
@@ -299,7 +299,7 @@ public class GuardService extends Service {
             LinearLayout.LayoutParams ncLp = new LinearLayout.LayoutParams(-1, -2);
             ncLp.bottomMargin = dp(14);
             nc.setLayoutParams(ncLp);
-            TextView nh = label(Texts.get(store, "cover.note.h"), 11, cyan, true, 8);
+            TextView nh = label(Texts.get(store, "cover.note.h"), 11, blue, true, 8);
             nh.setLetterSpacing(ar ? 0f : 0.18f);
             nc.addView(nh);
             TextView nt = label("\u201C" + store.note() + "\u201D", 17, Color.WHITE, false, 8);
@@ -316,7 +316,7 @@ public class GuardService extends Service {
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
         cardLp.bottomMargin = dp(24);
         card.setLayoutParams(cardLp);
-        TextView qh = label(Texts.get(store, "cover.quest.h"), 11, cyan, true, 8);
+        TextView qh = label(Texts.get(store, "cover.quest.h"), 11, blue, true, 8);
         qh.setLetterSpacing(ar ? 0f : 0.18f);
         card.addView(qh);
         if (quests.isEmpty()) {
@@ -325,8 +325,8 @@ public class GuardService extends Service {
             org.json.JSONObject cur = quests.get(0);
             String time = cur.optString("time");
             card.addView(label(cur.optString("text"), 20, Color.WHITE, true, time.isEmpty() ? 12 : 2));
-            if (!time.isEmpty()) card.addView(label(time, 14, cyan, false, 8));
-            TextView done = label(Texts.get(store, "btn.quest.done"), 14, cyan, true, 12);
+            if (!time.isEmpty()) card.addView(label(time, 14, blue, false, 8));
+            TextView done = label(Texts.get(store, "btn.quest.done"), 14, blue, true, 12);
             done.setOnClickListener(v -> { store.setQuestDone(cur.optLong("id"), true); LastPageWidget.refresh(this); uncover(); });
             card.addView(done);
             if (quests.size() > 1) {
@@ -348,7 +348,7 @@ public class GuardService extends Service {
             else box.addView(label(Texts.get(store, "msg.none"), 14, muted, false, 12));
         }
         if (!first && special == null) {
-            TextView breath = label(Texts.get(store, "breath.in"), 15, cyan, false, 6);
+            TextView breath = label(Texts.get(store, "breath.in"), 15, blue, false, 6);
             breath.setGravity(Gravity.CENTER);
             box.addView(breath);
             final int wait = Rules.plusWaitSeconds(store.extras());
@@ -367,7 +367,7 @@ public class GuardService extends Service {
             }.start();
             box.addView(plus);
         }
-        box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? cyan : muted, 0, v -> startActivity(
+        box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? blue : muted, 0, v -> startActivity(
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
 
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
