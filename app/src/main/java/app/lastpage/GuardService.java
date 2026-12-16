@@ -44,7 +44,7 @@ public class GuardService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
     private String front;
-    private long queriedUntil, lastTick, passUntil;
+    private long queriedUntil, frontEventTime, lastTick, passUntil;
     private String countingApp, coverKey, passApp;
     private View cover;
     private android.os.CountDownTimer waitTimer;
@@ -98,12 +98,23 @@ public class GuardService extends Service {
     /** The package of the most recently resumed screen. */
     private String frontPackage() {
         long now = System.currentTimeMillis();
-        long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : queriedUntil - 3000;
+        // Re-read a generous overlap: Android/OEMs can deliver usage events late.
+        // The first query looks further back so protection also works when the service
+        // starts while a protected app is already open.
+        long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : now - 60_000L;
         UsageEvents events = getSystemService(UsageStatsManager.class).queryEvents(from, now);
         UsageEvents.Event e = new UsageEvents.Event();
         while (events != null && events.hasNextEvent()) {
             events.getNextEvent(e);
-            if (e.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND) front = e.getPackageName();
+            int type = e.getEventType();
+            boolean resumed = type == UsageEvents.Event.MOVE_TO_FOREGROUND;
+            // Android 10+ also reports ACTIVITY_RESUMED. Some devices primarily emit this.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    && type == UsageEvents.Event.ACTIVITY_RESUMED) resumed = true;
+            if (resumed && e.getTimeStamp() >= frontEventTime) {
+                front = e.getPackageName();
+                frontEventTime = e.getTimeStamp();
+            }
         }
         queriedUntil = now;
         return front;
