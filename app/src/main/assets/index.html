@@ -149,6 +149,9 @@ Object.assign(LANGS.en,{'nav.quests':'Quests','q.h':'Quests','q.body':'Plan tomo
 Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body':'خطّط لغدك الليلة وحدّد وقتًا لكل مهمة. تُحذف المهام المنجزة بعد يوم، وغير المنجزة بعد ستة أيام من تاريخها.',
 'q.ph':'المهمة','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت (اختياري)','q.add':'إضافة','q.empty':'لا توجد مهام.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
 'q.none':'لا توجد مهام مفتوحة لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'أدخل المهمة.'});
+Object.assign(LANGS.en,{'guard.h':'Protection health','guard.ok':'Protection is responding.','guard.stale':'Protection has not checked in recently.','guard.need':'Grant both permissions to enable protection.','guard.repair':'Restart protection','appcap.h':'Per-app limits','appcap.body':'Optional daily caps for each app. Set 0 to use only the shared daily limit.','appcap.save':'Save','appcap.used':'Used today'});
+Object.assign(LANGS.ar,{'guard.h':'حالة الحماية','guard.ok':'الحماية تعمل وتستجيب.','guard.stale':'لم ترسل الحماية إشارة حديثة.','guard.need':'امنح الإذنين لتفعيل الحماية.','guard.repair':'إعادة تشغيل الحماية','appcap.h':'حدود كل تطبيق','appcap.body':'حدود يومية اختيارية لكل تطبيق. اجعلها 0 لاستخدام الحد اليومي المشترك فقط.','appcap.save':'حفظ','appcap.used':'المستخدم اليوم'});
+
 Object.assign(LANGS.en,{'week.insight.less':'Your total time is down {p}% from the previous week. Keep the routines that helped.','week.insight.more':'Your total time is up {p}% from the previous week. Consider choosing one app-free period each day.','week.insight.same':'Your total time is close to the previous week. Small consistent changes are enough.','week.insight.peak':'Your busiest hour is {a}:00–{b}:00.'});
 Object.assign(LANGS.ar,{'week.insight.less':'انخفض وقتك الإجمالي {p}% مقارنة بالأسبوع السابق. حافظ على العادات التي ساعدتك.','week.insight.more':'زاد وقتك الإجمالي {p}% مقارنة بالأسبوع السابق. جرّب تخصيص فترة يومية بلا تطبيقات.','week.insight.same':'وقتك الإجمالي قريب من الأسبوع السابق. التغييرات الصغيرة المنتظمة كافية.','week.insight.peak':'أكثر ساعاتك استخدامًا من {a}:00 إلى {b}:00.'});
 Object.assign(LANGS.en,{'to':'to','sets.raiseonly':'The number of sets can only be raised today (minimum {n}). It can be lowered again tomorrow.','week.h':'Last 7 days','week.total':'Total time','week.avg':'Daily average','week.within':'Days within your limit','week.saved':'Time below limit','week.top':'Most used app','week.quests':'Quests completed','week.vs':'Change from previous week','week.less':'{p}% lower','week.more':'{p}% higher','week.same':'No significant change','week.nodata':'Not enough data yet.','plus.wait':'Wait {s}s...','notif.hint':'Quest reminders need notifications. Allow them if Android asks.'});
@@ -404,7 +407,8 @@ function renderPicks(){
 function settings(){
   const fixed=new Set(S.apps.filter(a=>a.fixed).map(a=>a.label));
   const names=[];S.locked.forEach(a=>{if(!names.includes(a.label))names.push(a.label)});
-  shell(`<h1>${t('set.title')}</h1><h2 style="margin-top:6px">${t('limit.h')}</h2><p class="muted">${t('limit.now',{limit:hm(S.limit)})}</p>${S.pendingLimit?`<p class="muted small up">${t('limit.pending',{v:hm(S.pendingLimit)})}</p>`:''}${picker(S.limit)}
+  const appRows=[];S.locked.forEach(a=>{if(!appRows.some(x=>x.id===a.id))appRows.push(a)});
+  shell(`<h1>${t('set.title')}</h1><div class="card"><b>${t('guard.h')}</b><p class="muted small">${!S.usage||!S.overlay?t('guard.need'):(S.guardAgeMs<30000?t('guard.ok'):t('guard.stale'))}</p><button class="wide" id="guardrepair">${t('guard.repair')}</button></div><h2 style="margin-top:6px">${t('limit.h')}</h2><p class="muted">${t('limit.now',{limit:hm(S.limit)})}</p>${S.pendingLimit?`<p class="muted small up">${t('limit.pending',{v:hm(S.pendingLimit)})}</p>`:''}${picker(S.limit)}
   <h2>${t('sets.h')}</h2><p class="muted small">${t('sets.body')}</p>
   <div class="stepper"><button id="smin" aria-label="−">−</button><input id="sets" type="number" inputmode="numeric" min="${S.minSets}" max="12" value="${S.sets}" aria-label="${esc(t('sets.n'))}"><button id="splus" aria-label="+">+</button></div>
   <div class="chips three">${[1,3,5].map(v=>`<button data-sv="${v}" ${v<S.minSets?'disabled':''}>${v}</button>`).join('')}</div>
@@ -424,7 +428,7 @@ function settings(){
   <h2>${t('note.h')}</h2><p class="muted small">${t('note.body')}</p><textarea id="note" rows="3" maxlength="140" placeholder="${esc(t('note.ph'))}">${esc(S.note||'')}</textarea><button class="wide" id="savenote" style="margin-top:10px">${t('note.save')}</button>
   <h2>${t('why.h')}</h2><p class="muted small">${t('why.body')}</p>
   <div class="chips two"><button data-why="1" ${S.askWhy?'aria-current="true"':''}>${t('why.on')}</button><button data-why="0" ${S.askWhy?'':'aria-current="true"'}>${t('why.off')}</button></div>
-  <h2>${t('apps.h')}</h2><p class="muted small">${t('apps.body')}</p>
+  <h2>${t('appcap.h')}</h2><p class="muted small">${t('appcap.body')}</p>${appRows.map(a=>`<div class="row"><span>${esc(a.label)}<br><small class="muted">${t('appcap.used')}: ${hm(Math.floor((a.used||0)/60000))}</small></span><input type="number" min="0" max="1440" value="${a.appLimit||0}" data-applimit-value="${esc(a.id)}" style="width:76px;text-align:center"><button data-applimit-save="${esc(a.id)}">${t('appcap.save')}</button></div>`).join('')}<h2>${t('apps.h')}</h2><p class="muted small">${t('apps.body')}</p>
   <p class="muted small">${t('apps.fixednote')}</p>
   ${names.map(n=>`<div class="row"><span>${esc(n)}</span>${fixed.has(n)?`<span class="muted small">${t('apps.fixed')}</span>`:`<button data-un="${esc(n)}">${t('apps.remove')}</button>`}</div>`).join('')}
   <button class="wide" id="addapp" style="margin-top:12px">${picking?t('apps.close'):t('apps.add')}</button>
@@ -433,6 +437,8 @@ function settings(){
   <h2>${t('bk.h')}</h2><p class="muted small">${t('bk.body')}</p><button class="wide" id="bkexp">${t('bk.export')}</button><div id="bkout"></div>
   <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:ver(S.versionCode)})}</p><div id="upd"></div>`);
   bindPicker();
+  q('#guardrepair').onclick=()=>{Android.restartGuard();setTimeout(()=>refresh(),800)};
+  root.querySelectorAll('[data-applimit-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.applimitSave;const input=[...root.querySelectorAll('[data-applimit-value]')].find(x=>x.dataset.applimitValue===id);const n=Number(input.value);if(!Number.isInteger(n)||n<0||n>1440){input.focus();return}Android.setAppLimit(id,n);refresh()});
   root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{q('#sets').value=b.dataset.sv});
   const step=d=>{q('#sets').value=Math.max(S.minSets,Math.min(12,(Number(q('#sets').value)||1)+d))};
   q('#smin').onclick=()=>step(-1);q('#splus').onclick=()=>step(1);
