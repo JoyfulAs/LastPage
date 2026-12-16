@@ -458,25 +458,60 @@ final class Store {
     String importJson(String json) {
         if (limit() > 0) return "notfresh";
         try {
-            JSONObject root = new JSONObject(json == null ? "" : json.trim());
-            if (!"lastpage".equals(root.optString("app"))) return "invalid";
+            if (json == null || json.length() > 2_000_000) return "invalid";
+            JSONObject root = new JSONObject(json.trim());
+            if (!"lastpage".equals(root.optString("app")) || root.optInt("v", -1) != 1) return "invalid";
             JSONObject data = root.getJSONObject("data");
-            SharedPreferences.Editor e = p.edit();
+            if (data.length() > 20_000) return "invalid";
+            Map<String, Object> staged = new HashMap<>();
             for (Iterator<String> it = data.keys(); it.hasNext(); ) {
                 String k = it.next();
                 if (!importable(k)) continue;
                 JSONArray a = data.getJSONArray(k);
+                if (a.length() != 2) return "invalid";
+                Object value;
                 switch (a.getString(0)) {
-                    case "i": e.putInt(k, a.getInt(1)); break;
-                    case "l": e.putLong(k, a.getLong(1)); break;
-                    case "b": e.putBoolean(k, a.getBoolean(1)); break;
-                    case "s": e.putString(k, a.getString(1)); break;
-                    default: break;
+                    case "i": value = a.getInt(1); break;
+                    case "l": value = a.getLong(1); break;
+                    case "b": value = a.getBoolean(1); break;
+                    case "s": value = a.getString(1); break;
+                    default: return "invalid";
                 }
+                if (!validImportedValue(k, value)) return "invalid";
+                staged.put(k, value);
+            }
+            SharedPreferences.Editor e = p.edit();
+            for (Map.Entry<String, Object> entry : staged.entrySet()) {
+                Object v = entry.getValue(); String k = entry.getKey();
+                if (v instanceof Integer) e.putInt(k, (Integer) v);
+                else if (v instanceof Long) e.putLong(k, (Long) v);
+                else if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
+                else if (v instanceof String) e.putString(k, (String) v);
             }
             e.apply();
             return "ok";
-        } catch (JSONException e) { return "invalid"; }
+        } catch (Exception e) { return "invalid"; }
+    }
+
+    private static boolean validImportedValue(String key, Object value) {
+        if (value instanceof Integer) {
+            int n = (Integer) value;
+            if (key.equals("limit") || key.equals("firstLimit")) return n >= 0 && n <= 1440;
+            if (key.equals("sets")) return n >= 1 && n <= 12;
+            if (key.equals("firstCap")) return n >= 0 && n <= 216;
+            if (key.equals("best")) return n >= 0 && n <= 400;
+            if (key.startsWith("qd.") || key.startsWith("why.") || key.startsWith("msg.") || key.startsWith("extra.") || key.startsWith("bonus.")) return n >= 0 && n <= 100_000;
+        }
+        if (value instanceof Long) return (Long) value >= 0;
+        if (value instanceof String) {
+            String v = (String) value;
+            if (v.length() > 100_000) return false;
+            if (key.equals("lang")) return "en".equals(v) || "ar".equals(v);
+            if (key.equals("bedStart") || key.equals("bedEnd")) return Rules.parseHm(v) >= 0;
+            if (key.equals("note")) return v.length() <= 140;
+            if (key.equals("locked")) return v.length() <= 20_000;
+        }
+        return true;
     }
 
     /** Quests finished per day for the last 14 days, oldest first. */
