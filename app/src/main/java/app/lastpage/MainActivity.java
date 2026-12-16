@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void setLimit(int minutes) { store.setLimit(minutes); }
         @JavascriptInterface public void setAppLimit(String id, int minutes) { store.setAppLimit(id, minutes); }
+        @JavascriptInterface public void restartGuard() { GuardService.startIfAllowed(MainActivity.this); }
         @JavascriptInterface public void extend() { store.extend(null); }
         @JavascriptInterface public void setLang(String lang) { store.setLang(lang); }
         @JavascriptInterface public void setSets(int n) { store.setSets(n); }
