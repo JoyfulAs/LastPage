@@ -1,7 +1,5 @@
 name: Build APK
 on:
-  push:
-    branches: [less-access]
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,9 +26,9 @@ jobs:
           if [ -f ~/lastpage-signing/lastpage.jks ]; then
             echo "Using the saved signing key."
           else
-            echo "NO SAVED KEY FOUND. Creating a new one. This build will not install over older builds."
-            keytool -genkeypair -keystore ~/lastpage-signing/lastpage.jks -alias lastpage -keyalg RSA -keysize 2048 \
-              -validity 10000 -storepass lastpage-key -keypass lastpage-key -dname "CN=Last Page"
+            echo "::error::The saved APK signing key is missing. Refusing to create a replacement because it would break updates over already-installed APKs."
+            echo "Restore the original lastpage.jks signing key to the Actions cache before building releases."
+            exit 1
           fi
           keytool -list -keystore ~/lastpage-signing/lastpage.jks -storepass lastpage-key | grep -i "fingerprint" | head -1
           echo "KEYSTORE_PATH=$HOME/lastpage-signing/lastpage.jks" >> "$GITHUB_ENV"
@@ -41,5 +39,4 @@ jobs:
         with: { name: LastPageLite-apk, path: LastPageLite.apk }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          V=$(printf "v0.%02d" "$GITHUB_RUN_NUMBER")
-          gh release create "lite-$GITHUB_RUN_NUMBER" LastPageLite.apk --title "Last Page Lite $V" --notes "Debug APK for testing." --target "$GITHUB_SHA"
+          gh release create "lite-31" LastPageLite.apk --title "Last Page Lite v0.31" --notes "APK release. Version increments only for app updates." --target "$GITHUB_SHA"

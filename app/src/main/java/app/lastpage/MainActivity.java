@@ -50,12 +50,15 @@ public class MainActivity extends Activity {
             try {
                 JSONObject o = new JSONObject(store.stateJson(GuardService.hasUsageAccess(MainActivity.this),
                         Settings.canDrawOverlays(MainActivity.this)));
+                o.put("guardAgeMs", GuardService.heartbeatAgeMs(MainActivity.this));
                 o.put("versionName", getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
                 o.put("versionCode", Updater.currentCode(MainActivity.this));
                 return o.toString();
             } catch (Exception e) { throw new IllegalStateException(e); }
         }
         @JavascriptInterface public void setLimit(int minutes) { store.setLimit(minutes); }
+        @JavascriptInterface public void setAppLimit(String id, int minutes) { store.setAppLimit(id, minutes); }
+        @JavascriptInterface public void restartGuard() { GuardService.startIfAllowed(MainActivity.this); }
         @JavascriptInterface public void extend() { store.extend(null); }
         @JavascriptInterface public void setLang(String lang) { store.setLang(lang); }
         @JavascriptInterface public void setSets(int n) { store.setSets(n); }

@@ -40,11 +40,11 @@ import android.widget.Toast;
  * used up (Display over other apps). It never sees what is on screen.
  */
 public class GuardService extends Service {
-    private static final long TICK = 500, MESSAGE_PASS = 3 * 60_000L;
+    private static final long TICK = 500, MESSAGE_PASS = 3 * 60_000L, USAGE_EVENT_OVERLAP = 60_000L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
     private String front;
-    private long queriedUntil, lastTick, passUntil;
+    private long queriedUntil, frontEventTime, lastTick, passUntil;
     private String countingApp, coverKey, passApp;
     private View cover;
     private android.os.CountDownTimer waitTimer;
@@ -56,6 +56,11 @@ public class GuardService extends Service {
         AppOpsManager ops = (AppOpsManager) c.getSystemService(APP_OPS_SERVICE);
         return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), c.getPackageName())
                 == AppOpsManager.MODE_ALLOWED;
+    }
+
+    static long heartbeatAgeMs(Context c) {
+        long last = c.getSharedPreferences("guard_health", MODE_PRIVATE).getLong("heartbeat", 0);
+        return last == 0 ? Long.MAX_VALUE : Math.max(0, System.currentTimeMillis() - last);
     }
 
     static void startIfAllowed(Context c) {
@@ -98,18 +103,30 @@ public class GuardService extends Service {
     /** The package of the most recently resumed screen. */
     private String frontPackage() {
         long now = System.currentTimeMillis();
-        long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : queriedUntil - 3000;
+        // Re-read a generous overlap: Android/OEMs can deliver usage events late.
+        // The first query looks further back so protection also works when the service
+        // starts while a protected app is already open.
+        long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : now - USAGE_EVENT_OVERLAP;
         UsageEvents events = getSystemService(UsageStatsManager.class).queryEvents(from, now);
         UsageEvents.Event e = new UsageEvents.Event();
         while (events != null && events.hasNextEvent()) {
             events.getNextEvent(e);
-            if (e.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND) front = e.getPackageName();
+            int type = e.getEventType();
+            boolean resumed = type == UsageEvents.Event.MOVE_TO_FOREGROUND;
+            // Android 10+ also reports ACTIVITY_RESUMED. Some devices primarily emit this.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    && type == UsageEvents.Event.ACTIVITY_RESUMED) resumed = true;
+            if (resumed && e.getTimeStamp() >= frontEventTime) {
+                front = e.getPackageName();
+                frontEventTime = e.getTimeStamp();
+            }
         }
         queriedUntil = now;
         return front;
     }
 
     private void check() {
+        getSharedPreferences("guard_health", MODE_PRIVATE).edit().putLong("heartbeat", System.currentTimeMillis()).apply();
         long now = SystemClock.elapsedRealtime();
         long elapsed = Math.min(now - lastTick, 2 * TICK);
         lastTick = now;
@@ -131,6 +148,7 @@ public class GuardService extends Service {
         // "See messages" opens the app for a few minutes without counting.
         if (app.equals(passApp) && now < passUntil) { endSession(); uncover(); return; }
 
+        if (store.appLimitReached(app)) { endSession(); cover(app, false, "appLimit"); return; }
         if (store.limitReached()) {
             endSession();
             cover(app, false, null);
@@ -148,9 +166,9 @@ public class GuardService extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         for (org.json.JSONObject q : store.dueReminders()) {
             long id = q.optLong("id");
-            store.markReminded(id);
             if (!nm.areNotificationsEnabled()) continue;
-            nm.notify((int) (id % 100000) + 100, new Notification.Builder(this, "quests")
+            try {
+                nm.notify((int) (id % 100000) + 100, new Notification.Builder(this, "quests")
                     .setSmallIcon(R.drawable.icon)
                     .setContentTitle(Texts.get(store, "notif.quest"))
                     .setContentText(q.optString("text"))
@@ -158,6 +176,10 @@ public class GuardService extends Service {
                     .setContentIntent(PendingIntent.getActivity(this, 1,
                             new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
                     .build());
+                store.markReminded(id);
+            } catch (SecurityException ignored) {
+                // Keep the reminder pending; it can be retried if notification access returns.
+            }
         }
     }
 
@@ -167,13 +189,13 @@ public class GuardService extends Service {
         if (cover != null && key.equals(coverKey)) return;
         uncover();
         boolean ar = "ar".equals(store.lang());
-        int muted = 0xFFA9A9AD, cyan = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
+        int muted = 0xFFA9A9AD, blue = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.setPadding(dp(24), dp(40), dp(24), dp(32));
         box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-        TextView brand = label("LAST PAGE", 12, cyan, true, 14);
+        TextView brand = label("LAST PAGE", 12, blue, true, 14);
         brand.setLetterSpacing(0.25f);
         box.addView(brand);
         box.addView(label(Texts.get(store, "why.title", store.label(app)), 28, Color.WHITE, true, 22));
@@ -247,7 +269,7 @@ public class GuardService extends Service {
         uncover();
 
         boolean ar = "ar".equals(store.lang());
-        int muted = 0xFFA9A9AD, cyan = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
+        int muted = 0xFFA9A9AD, blue = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -255,16 +277,18 @@ public class GuardService extends Service {
         box.setPadding(dp(24), dp(40), dp(24), dp(32));
         box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
-        TextView brand = label("LAST PAGE", 12, cyan, true, 14);
+        TextView brand = label("LAST PAGE", 12, blue, true, 14);
         brand.setLetterSpacing(0.25f);
         box.addView(brand);
 
-        String title = "bed".equals(special) ? Texts.get(store, "cover.bed.title")
+        String title = "appLimit".equals(special) ? Texts.get(store, "cover.app.title", store.label(app))
+                : "bed".equals(special) ? Texts.get(store, "cover.bed.title")
                 : "break".equals(special) ? Texts.get(store, "cover.break.title")
                 : first ? Texts.get(store, "cover.first.title", store.label(app))
                 : capped ? Texts.get(store, "cover.cap.title")
                 : moreSets ? Texts.get(store, "cover.set.title", unlocked, sets) : Texts.get(store, "cover.done.title");
-        String body = "bed".equals(special) ? Texts.get(store, "cover.bed.body", store.bedEnd())
+        String body = "appLimit".equals(special) ? Texts.get(store, "cover.app.body")
+                : "bed".equals(special) ? Texts.get(store, "cover.bed.body", store.bedEnd())
                 : "break".equals(special) ? Texts.get(store, "cover.break.body", Store.hm(store.breakUntil()))
                 : first ? Texts.get(store, "cover.first.body")
                 : capped ? Texts.get(store, "cover.cap.body", unlocked)
@@ -295,7 +319,7 @@ public class GuardService extends Service {
             LinearLayout.LayoutParams ncLp = new LinearLayout.LayoutParams(-1, -2);
             ncLp.bottomMargin = dp(14);
             nc.setLayoutParams(ncLp);
-            TextView nh = label(Texts.get(store, "cover.note.h"), 11, cyan, true, 8);
+            TextView nh = label(Texts.get(store, "cover.note.h"), 11, blue, true, 8);
             nh.setLetterSpacing(ar ? 0f : 0.18f);
             nc.addView(nh);
             TextView nt = label("\u201C" + store.note() + "\u201D", 17, Color.WHITE, false, 8);
@@ -312,7 +336,7 @@ public class GuardService extends Service {
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
         cardLp.bottomMargin = dp(24);
         card.setLayoutParams(cardLp);
-        TextView qh = label(Texts.get(store, "cover.quest.h"), 11, cyan, true, 8);
+        TextView qh = label(Texts.get(store, "cover.quest.h"), 11, blue, true, 8);
         qh.setLetterSpacing(ar ? 0f : 0.18f);
         card.addView(qh);
         if (quests.isEmpty()) {
@@ -321,8 +345,8 @@ public class GuardService extends Service {
             org.json.JSONObject cur = quests.get(0);
             String time = cur.optString("time");
             card.addView(label(cur.optString("text"), 20, Color.WHITE, true, time.isEmpty() ? 12 : 2));
-            if (!time.isEmpty()) card.addView(label(time, 14, cyan, false, 8));
-            TextView done = label(Texts.get(store, "btn.quest.done"), 14, cyan, true, 12);
+            if (!time.isEmpty()) card.addView(label(time, 14, blue, false, 8));
+            TextView done = label(Texts.get(store, "btn.quest.done"), 14, blue, true, 12);
             done.setOnClickListener(v -> { store.setQuestDone(cur.optLong("id"), true); LastPageWidget.refresh(this); uncover(); });
             card.addView(done);
             if (quests.size() > 1) {
@@ -344,7 +368,7 @@ public class GuardService extends Service {
             else box.addView(label(Texts.get(store, "msg.none"), 14, muted, false, 12));
         }
         if (!first && special == null) {
-            TextView breath = label(Texts.get(store, "breath.in"), 15, cyan, false, 6);
+            TextView breath = label(Texts.get(store, "breath.in"), 15, blue, false, 6);
             breath.setGravity(Gravity.CENTER);
             box.addView(breath);
             final int wait = Rules.plusWaitSeconds(store.extras());
@@ -363,7 +387,7 @@ public class GuardService extends Service {
             }.start();
             box.addView(plus);
         }
-        box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? cyan : muted, 0, v -> startActivity(
+        box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? blue : muted, 0, v -> startActivity(
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
 
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);

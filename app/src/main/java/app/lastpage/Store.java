@@ -111,16 +111,33 @@ final class Store {
 
     /** All time today, including apps that were locked earlier and have since been removed. */
     long usedToday() {
-        String prefix = "t." + today() + ".";
+        String d = today(), totalKey = "total." + d;
+        if (p.contains(totalKey)) return Math.max(0, p.getLong(totalKey, 0));
+        // One-time migration for existing installs; the 500 ms guard loop then reads one key.
+        String prefix = "t." + d + ".";
         long sum = 0;
-        for (Map.Entry<String, ?> e : p.getAll().entrySet())
-            if (e.getKey().startsWith(prefix) && e.getValue() instanceof Long) sum += (Long) e.getValue();
+        for (Map.Entry<String, ?> entry : p.getAll().entrySet())
+            if (entry.getKey().startsWith(prefix) && entry.getValue() instanceof Long)
+                sum += Math.max(0, (Long) entry.getValue());
+        p.edit().putLong(totalKey, sum).apply();
         return sum;
+    }
+
+    int appLimit(String id) { return p.getInt("appLimit." + id, 0); }
+    void setAppLimit(String id, int minutes) {
+        if (id == null || id.isEmpty() || minutes < 0 || minutes > 1440) return;
+        p.edit().putInt("appLimit." + id, minutes).apply();
+    }
+    boolean appLimitReached(String id) {
+        int minutes = appLimit(id);
+        return minutes > 0 && used(today(), id) >= minutes * 60_000L;
     }
 
     void add(String id, long millis) {
         String d = today();
-        SharedPreferences.Editor e = p.edit().putLong("t." + d + "." + id, used(d, id) + millis);
+        SharedPreferences.Editor e = p.edit()
+                .putLong("t." + d + "." + id, used(d, id) + millis)
+                .putLong("total." + d, usedToday() + millis);
         if (Rules.isMain(id) && !p.getBoolean("firstDone." + d + "." + id, false))
             e.putLong("first." + d + "." + id, firstUsed(id) + millis);
         String hk = "h." + d + "." + String.format(Locale.US, "%02d", Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
@@ -448,7 +465,7 @@ final class Store {
     }
 
     private static boolean importable(String k) {
-        for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "msg.", "qd.", "notified.", "label."})
+        for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "msg.", "qd.", "notified.", "label.", "appLimit."})
             if (k.startsWith(x)) return true;
         return Arrays.asList("limit", "firstLimit", "sets", "firstCap", "lang", "locked", "changes", "events", "quests", "note",
                 "bedOn", "bedStart", "bedEnd", "firstDay", "best", "askWhy").contains(k);
@@ -458,25 +475,60 @@ final class Store {
     String importJson(String json) {
         if (limit() > 0) return "notfresh";
         try {
-            JSONObject root = new JSONObject(json == null ? "" : json.trim());
-            if (!"lastpage".equals(root.optString("app"))) return "invalid";
+            if (json == null || json.length() > 2_000_000) return "invalid";
+            JSONObject root = new JSONObject(json.trim());
+            if (!"lastpage".equals(root.optString("app")) || root.optInt("v", -1) != 1) return "invalid";
             JSONObject data = root.getJSONObject("data");
-            SharedPreferences.Editor e = p.edit();
+            if (data.length() > 20_000) return "invalid";
+            Map<String, Object> staged = new HashMap<>();
             for (Iterator<String> it = data.keys(); it.hasNext(); ) {
                 String k = it.next();
                 if (!importable(k)) continue;
                 JSONArray a = data.getJSONArray(k);
+                if (a.length() != 2) return "invalid";
+                Object value;
                 switch (a.getString(0)) {
-                    case "i": e.putInt(k, a.getInt(1)); break;
-                    case "l": e.putLong(k, a.getLong(1)); break;
-                    case "b": e.putBoolean(k, a.getBoolean(1)); break;
-                    case "s": e.putString(k, a.getString(1)); break;
-                    default: break;
+                    case "i": value = a.getInt(1); break;
+                    case "l": value = a.getLong(1); break;
+                    case "b": value = a.getBoolean(1); break;
+                    case "s": value = a.getString(1); break;
+                    default: return "invalid";
                 }
+                if (!validImportedValue(k, value)) return "invalid";
+                staged.put(k, value);
+            }
+            SharedPreferences.Editor e = p.edit();
+            for (Map.Entry<String, Object> entry : staged.entrySet()) {
+                Object v = entry.getValue(); String k = entry.getKey();
+                if (v instanceof Integer) e.putInt(k, (Integer) v);
+                else if (v instanceof Long) e.putLong(k, (Long) v);
+                else if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
+                else if (v instanceof String) e.putString(k, (String) v);
             }
             e.apply();
             return "ok";
-        } catch (JSONException e) { return "invalid"; }
+        } catch (Exception e) { return "invalid"; }
+    }
+
+    private static boolean validImportedValue(String key, Object value) {
+        if (value instanceof Integer) {
+            int n = (Integer) value;
+            if (key.equals("limit") || key.equals("firstLimit")) return n >= 0 && n <= 1440;
+            if (key.equals("sets")) return n >= 1 && n <= 12;
+            if (key.equals("firstCap")) return n >= 0 && n <= 216;
+            if (key.equals("best")) return n >= 0 && n <= 400;
+            if (key.startsWith("qd.") || key.startsWith("why.") || key.startsWith("msg.") || key.startsWith("extra.") || key.startsWith("bonus.")) return n >= 0 && n <= 100_000;
+        }
+        if (value instanceof Long) return (Long) value >= 0;
+        if (value instanceof String) {
+            String v = (String) value;
+            if (v.length() > 100_000) return false;
+            if (key.equals("lang")) return "en".equals(v) || "ar".equals(v);
+            if (key.equals("bedStart") || key.equals("bedEnd")) return Rules.parseHm(v) >= 0;
+            if (key.equals("note")) return v.length() <= 140;
+            if (key.equals("locked")) return v.length() <= 20_000;
+        }
+        return true;
     }
 
     /** Quests finished per day for the last 14 days, oldest first. */
@@ -516,7 +568,11 @@ final class Store {
             JSONArray days = new JSONArray(), apps = new JSONArray(), lockedList = new JSONArray();
             for (String d : dayKeys) days.put(new JSONObject().put("day", d).put("t", times.get(d)));
             for (String id : ids) apps.put(new JSONObject().put("id", id).put("label", label(id)).put("locked", lockedIds.contains(id)).put("fixed", Rules.isMain(id)));
-            for (String pkg : locked()) lockedList.put(new JSONObject().put("pkg", pkg).put("label", label(Rules.idFor(pkg))));
+            for (String pkg : locked()) {
+                String id = Rules.idFor(pkg);
+                lockedList.put(new JSONObject().put("pkg", pkg).put("id", id).put("label", label(id))
+                        .put("appLimit", appLimit(id)).put("used", used(today(), id)));
+            }
 
             JSONObject first = new JSONObject();
             for (String id : new String[]{"TIKTOK", "INSTAGRAM", "YOUTUBE"})
