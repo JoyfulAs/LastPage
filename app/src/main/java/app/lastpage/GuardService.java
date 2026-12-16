@@ -173,7 +173,7 @@ public class GuardService extends Service {
         }
     }
 
-    /** A small question on the first opening of each app each day. Answers are only counted. */
+    /** Ask for a reason and a planned duration before each foreground visit. */
     private void coverReason(String app) {
         String key = "reason|" + app + "|" + store.lang();
         if (cover != null && key.equals(coverKey)) return;
