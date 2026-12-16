@@ -226,11 +226,6 @@ public class GuardService extends Service {
                 uncover();
             }));
         }
-        box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, 0, v -> {
-            store.startIntentSession(app, "skip", 5);
-            countingApp = app;
-            uncover();
-        }));
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(Color.BLACK);
