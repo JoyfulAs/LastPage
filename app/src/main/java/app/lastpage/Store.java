@@ -111,16 +111,23 @@ final class Store {
 
     /** All time today, including apps that were locked earlier and have since been removed. */
     long usedToday() {
-        String prefix = "t." + today() + ".";
+        String d = today(), totalKey = "total." + d;
+        if (p.contains(totalKey)) return Math.max(0, p.getLong(totalKey, 0));
+        // One-time migration for existing installs; the 500 ms guard loop then reads one key.
+        String prefix = "t." + d + ".";
         long sum = 0;
-        for (Map.Entry<String, ?> e : p.getAll().entrySet())
-            if (e.getKey().startsWith(prefix) && e.getValue() instanceof Long) sum += (Long) e.getValue();
+        for (Map.Entry<String, ?> entry : p.getAll().entrySet())
+            if (entry.getKey().startsWith(prefix) && entry.getValue() instanceof Long)
+                sum += Math.max(0, (Long) entry.getValue());
+        p.edit().putLong(totalKey, sum).apply();
         return sum;
     }
 
     void add(String id, long millis) {
         String d = today();
-        SharedPreferences.Editor e = p.edit().putLong("t." + d + "." + id, used(d, id) + millis);
+        SharedPreferences.Editor e = p.edit()
+                .putLong("t." + d + "." + id, used(d, id) + millis)
+                .putLong("total." + d, usedToday() + millis);
         if (Rules.isMain(id) && !p.getBoolean("firstDone." + d + "." + id, false))
             e.putLong("first." + d + "." + id, firstUsed(id) + millis);
         String hk = "h." + d + "." + String.format(Locale.US, "%02d", Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
