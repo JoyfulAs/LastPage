@@ -18,9 +18,8 @@ android {
         applicationId 'app.lastpage.lite'
         minSdk 26
         targetSdk 35
-        def run = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
-        versionCode run
-        versionName String.format('0.%02d', run)
+        versionCode 31
+        versionName '0.31'
     }
     buildTypes {
         debug { if (keystore) signingConfig signingConfigs.shared }
