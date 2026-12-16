@@ -5,30 +5,34 @@
 <style>
 :root{color-scheme:dark;--bg:#000;--surface:#161616;--ink:#fff;--muted:#a9a9ad;--line:#2f2f33;--red:#fe2c55;--cyan:#25f4ee}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic',sans-serif;-webkit-font-smoothing:antialiased}
 #app{display:flex;flex-direction:column;height:100%}
 main{flex:1;min-height:0;overflow-y:auto;padding:14px 18px 22px}
-h1{font-size:30px;line-height:1.1;margin:0 0 8px}
-h2{font-size:18px;margin:26px 0 10px}
+h1{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px}
+h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:30px 0 10px}
+html[dir=rtl] h2{font-size:13px;letter-spacing:0;text-transform:none}
 p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
-button,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px;min-width:0}
+button,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;min-width:0}
+button{font-weight:500}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 button:disabled{opacity:.5}
-button.primary{background:var(--red);border-color:var(--red);font-weight:700;font-size:19px;width:100%}
+button.primary{background:var(--red);border-color:var(--red);font-weight:600;font-size:16px;width:100%}
 button.wide{width:100%}
 .top{display:flex;justify-content:flex-end;margin-bottom:8px}
 .top button{min-height:36px;padding:6px 14px;font-size:13px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
 .warn{border-color:var(--red)}
-.big{font-size:40px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1.1}
+.big{font-size:34px;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1.1}
 .over .big{color:var(--red)}
-.segs{display:flex;gap:4px;margin-top:10px}
-.seg{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.segs{display:flex;gap:4px;margin-top:12px}
+.seg{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
 .seg b{display:block;height:100%;background:var(--cyan)}.over .seg b{background:var(--red)}
 .seg.off{opacity:.45}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row:last-child{border-bottom:0}
 .row>b{text-align:end;font-weight:600}
 .row>button{min-height:38px;padding:6px 14px;font-size:13px;flex:none}
-.pair{display:flex;gap:10px;margin:12px 0}.pair label{flex:1;min-width:0}.pair input{width:100%;font-size:26px;text-align:center}
+.pair{display:flex;gap:10px;margin:12px 0}.pair label{flex:1;min-width:0}.pair input{width:100%;font-size:22px;text-align:center}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
 .up{color:var(--red);font-weight:700}.down{color:var(--cyan);font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--muted)}
@@ -36,18 +40,18 @@ button.wide{width:100%}
 .pick{margin-top:6px;text-align:start;width:100%}
 #q{width:100%;margin-top:10px}
 svg{display:block;width:100%;height:auto}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px;border-top:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:0;border-top:1px solid var(--line)}
 .hrs{display:flex;align-items:flex-end;gap:2px;height:90px;direction:ltr}.hrs i{flex:1;background:var(--cyan);border-radius:2px 2px 0 0;min-height:2px}
 .hrsl{display:flex;justify-content:space-between;direction:ltr;color:var(--muted);font-size:11px;margin-top:4px}
-textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
-.stepper{display:flex;direction:ltr;gap:10px;margin:12px 0}.stepper input{flex:1;width:100%;font-size:30px;text-align:center;-moz-appearance:textfield}.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.stepper button{width:64px;font-size:30px;padding:0}
+textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+.stepper{display:flex;direction:ltr;gap:10px;margin:12px 0}.stepper input{flex:1;width:100%;font-size:30px;text-align:center;-moz-appearance:textfield}.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.stepper button{width:64px;font-size:24px;padding:0}
 .chips.three{grid-template-columns:repeat(3,1fr);direction:ltr}
 .chips.two{grid-template-columns:repeat(2,1fr);margin:12px 0}
 .q{justify-content:flex-start}.q .qt{flex:1;min-width:0;overflow-wrap:anywhere}.qd .qt{text-decoration:line-through;color:var(--muted)}
 .qc{width:36px;min-height:36px;padding:0;border-radius:50%;border:2px solid var(--muted);flex:none;color:#000}.qd .qc{background:var(--cyan);border-color:var(--cyan)}
 .qx{border:0;background:none;color:var(--muted);font-size:24px;padding:0 8px;min-height:36px}
-.chips button[aria-current]{background:var(--red);border-color:var(--red);font-weight:700}
-nav button{border:0;background:none;color:var(--muted);padding:8px 2px;font-size:13px}nav button[aria-current]{background:var(--surface);color:var(--ink);font-weight:700}
+.chips button[aria-current]{background:transparent;border-color:var(--cyan);color:var(--cyan);font-weight:600}
+nav button{border:0;border-radius:0;background:none;color:var(--muted);padding:14px 2px;font-size:12px;font-weight:500}nav button[aria-current]{box-shadow:inset 0 2px 0 var(--cyan);color:var(--ink);font-weight:600}
 </style>
 <div id="app"></div>
 <script>
@@ -55,116 +59,116 @@ nav button{border:0;background:none;color:var(--muted);padding:8px 2px;font-size
 const LANGS={
 en:{
 'u.h':'h','u.m':'m','u.s':'s','lang':'العربية',
-'nav.today':'Today','nav.stats':'Stats','nav.settings':'Settings','nav.changes':'Changes',
-'onb.title':'How much scrolling a day?','onb.body':'This covers all your time in your locked apps together, messages included. When it runs out, they are covered until midnight.',
-'hours':'Hours','minutes':'Minutes','save':'Save my limit','err.range':'Choose between 1 minute and 24 hours.',
-'setup.title':'Two switches to turn on','setup.body':'Nothing is counted or blocked until both are on. Find <b>Last Page Lite</b> in each list.',
-'setup.usage':'1. Allow usage access','usage.done':'✓ Usage access','setup.overlay':'2. Allow display over apps','overlay.done':'✓ Display over apps',
-'setup.hint':'Greyed out? Open App info, tap ⋮, choose “Allow restricted settings”.','appinfo':'Open App info',
-'today.timeup':'Time is up.','today.setdone':'Set {n} is used up.',
-'today.of':'of {total}','today.bonus':' (your {limit} plus {extra} extra)','today.reset':'Resets at midnight.','today.left':'{t} left',
-'today.startset':'Start set {n} of {total} ({size})','today.contset':'Continue set {n} of {total} ({size})','today.plus':'+5 minutes for today',
-'today.extended':'Extended {w} today, {extra} extra in total.','today.byapp':'By app',
-'today.noapps':'No apps are locked. Add some in Settings.',
-'stats.title':'Your days','stats.sub':'Time in your locked apps over the last 14 days.','stats.limitnote':'The dashed line is your current limit, drawn on every day.',
+'nav.today':'Today','nav.stats':'Stats','nav.settings':'Settings','nav.changes':'History',
+'onb.title':'Set your daily limit','onb.body':'One limit covers all locked apps together, including messages. When it is used up, the apps are blocked until midnight.',
+'hours':'Hours','minutes':'Minutes','save':'Save limit','err.range':'Choose between 1 minute and 24 hours.',
+'setup.title':'Permissions required','setup.body':'Counting and blocking stay off until both permissions are granted. Select <b>Last Page Lite</b> in each list.',
+'setup.usage':'Grant usage access','usage.done':'Usage access: granted','setup.overlay':'Grant display over other apps','overlay.done':'Display over other apps: granted',
+'setup.hint':'Option unavailable? Open App info, open the three-dot menu and choose “Allow restricted settings”.','appinfo':'Open App info',
+'today.timeup':'Daily limit reached','today.setdone':'Set {n} complete',
+'today.of':'of {total}','today.bonus':' (limit {limit} plus {extra} added)','today.reset':'Resets at midnight.','today.left':'{t} left',
+'today.startset':'Start set {n} of {total} ({size})','today.contset':'Continue set {n} of {total} ({size})','today.plus':'Add 5 minutes',
+'today.extended':'Extended {w} today. {extra} added in total.','today.byapp':'By app',
+'today.noapps':'No locked apps. Add apps in Settings.',
+'stats.title':'Usage','stats.sub':'Time in locked apps, last 14 days.','stats.limitnote':'The dashed line shows your current daily limit.',
 
-'stats.legendlimit':'- - your limit','stats.aria':'Daily time in your locked apps over the last 14 days',
-'set.title':'Settings','limit.h':'Daily limit','limit.now':'Now {limit}. Every change is recorded. Lowering applies at once; raising starts tomorrow.',
-'sets.h':'Sets','sets.body':'Split your daily limit into sets. When a set runs out you have to open Last Page and start the next one. All sets count toward the same total.',
-'sets.n':'Number of sets','sets.short':'{w} of {size} each','sets.each':'{w} of {size} each (1 set means no split)','sets.save':'Save sets','sets.err':'Choose between 1 and 12 sets.',
-'apps.h':'Locked apps','apps.body':'Time in these apps counts toward your limit, and they are covered when it is used up.','apps.remove':'Remove','apps.add':'Add an app',
-'apps.search':'Search your apps','apps.close':'Close list','apps.none':'No apps found.',
+'stats.legendlimit':'Limit','stats.aria':'Daily time in locked apps, last 14 days',
+'set.title':'Settings','limit.h':'Daily limit','limit.now':'Current limit: {limit}. Every change is logged. A lower limit applies immediately; a higher limit applies from tomorrow.',
+'sets.h':'Sets','sets.body':'Split the daily limit into equal sets. When a set is used up, open Last Page to start the next. All sets count toward the same total.',
+'sets.n':'Number of sets','sets.short':'{w}, {size} each','sets.each':'{w}, {size} each (1 set means no split)','sets.save':'Save sets','sets.err':'Enter a number from 1 to 12.',
+'apps.h':'Locked apps','apps.body':'Time in these apps counts toward the limit. They are blocked once it is used up.','apps.remove':'Remove','apps.add':'Add app',
+'apps.search':'Search apps','apps.close':'Close','apps.none':'No apps found.',
 
 
 
-'upd.h':'Updates','upd.installed':'Installed: {v}. Looks at this app\'s releases on GitHub.','upd.check':'Check for updates','upd.available':'{v} is available.',
+'upd.h':'Updates','upd.installed':'Installed version: {v}. Updates are read from this app\'s GitHub releases.','upd.check':'Check for updates','upd.available':'Version {v} is available.',
 'upd.install':'Download and install','upd.gh':'View on GitHub',
-'upd.checking':'Checking GitHub...','upd.none':'You have the latest version ({a}).',
-'upd.private':'The GitHub repository cannot be reached. It has to be public for update checks.','upd.http':'GitHub answered {a}. Try again later.',
-'upd.nonet':'Could not reach GitHub. Check your internet and try again.','upd.checksum':'The download did not match GitHub\'s checksum, so it was not installed.',
-'upd.installfail':'The update could not be installed: {a}','upd.allow':'Turn on “Allow from this source” for Last Page Lite, then come back. The update starts by itself.',
-'upd.downloading':'Downloading the update...','upd.confirm':'Confirm the install when Android asks.','upd.updated':'Updated.',
-'upd.unfinished':'The install did not finish. {a}',
-'hist.title':'Limit changes','hist.one':'1 change so far','hist.n':'{w} so far','hist.inc':'▲ Increases','hist.dec':'▼ Decreases','hist.since':'Since your first limit ({v})',
-'hist.extra':'Extra time, messages and sets','ev.plus':'“+5 minutes” pressed','ev.msg':'“See messages” used','ev.set':'Sets started','ev.setchg':'Sets changed',
-'ev.row.plus':'+5 minutes','ev.row.msg':'See messages','ev.row.set':'Started set {n}','ev.row.sets':'Sets {a} → {b}','ev.inapp':'In Last Page',
-'ev.extra':'{x} extra that day','ev.pass':'3 min pass','ev.none':'Nothing yet.','hist.every':'Every limit change','hist.nochange':'You have not changed your limit yet.'
+'upd.checking':'Checking GitHub...','upd.none':'Up to date ({a}).',
+'upd.private':'The GitHub repository cannot be reached. It has to be public for update checks.','upd.http':'GitHub returned status {a}. Try again later.',
+'upd.nonet':'GitHub could not be reached. Check your connection and try again.','upd.checksum':'The download did not match the checksum published on GitHub, so it was not installed.',
+'upd.installfail':'Installation failed: {a}','upd.allow':'Allow installs from this source for Last Page Lite, then return to the app. The update continues automatically.',
+'upd.downloading':'Downloading update...','upd.confirm':'Confirm the install when Android asks.','upd.updated':'Updated.',
+'upd.unfinished':'Installation did not finish. {a}',
+'hist.title':'Limit history','hist.one':'1 change','hist.n':'{w}','hist.inc':'Increases','hist.dec':'Decreases','hist.since':'Since your first limit ({v})',
+'hist.extra':'Extra time, messages and sets','ev.plus':'Add 5 minutes used','ev.msg':'See messages used','ev.set':'Sets started','ev.setchg':'Set count changes',
+'ev.row.plus':'Added 5 minutes','ev.row.msg':'See messages','ev.row.set':'Started set {n}','ev.row.sets':'Sets {a} to {b}','ev.inapp':'In Last Page',
+'ev.extra':'{x} added that day','ev.pass':'3-minute pass','ev.none':'No entries.','hist.every':'All limit changes','hist.nochange':'No limit changes yet.'
 },
 ar:{
 'u.h':'س','u.m':'د','u.s':'ث','lang':'English',
 'nav.today':'اليوم','nav.stats':'الإحصاءات','nav.settings':'الإعدادات','nav.changes':'السجل',
-'onb.title':'كم من الوقت تريد أن تقضيه في التصفح يوميًا؟','onb.body':'هذا يشمل كل وقتك في التطبيقات المقفلة معًا، بما في ذلك الرسائل. وعندما ينتهي، تُغطّى حتى منتصف الليل.',
-'hours':'ساعات','minutes':'دقائق','save':'احفظ حدّي','err.range':'اختر بين دقيقة واحدة و24 ساعة.',
-'setup.title':'يجب تفعيل خيارين','setup.body':'لن يُحتسب شيء ولن يُحجب حتى يُفعَّل الخياران. ابحث عن <b>Last Page Lite</b> في كل قائمة.',
-'setup.usage':'1. السماح بالوصول إلى الاستخدام','usage.done':'✓ الوصول إلى الاستخدام','setup.overlay':'2. السماح بالعرض فوق التطبيقات','overlay.done':'✓ العرض فوق التطبيقات',
-'setup.hint':'الخيار باهت؟ افتح معلومات التطبيق، اضغط ⋮، ثم اختر «السماح بالإعدادات المقيّدة».','appinfo':'فتح معلومات التطبيق',
-'today.timeup':'انتهى الوقت.','today.setdone':'انتهت المجموعة {n}.',
-'today.of':'من {total}','today.bonus':' (حدّك {limit} مع {extra} إضافية)','today.reset':'يبدأ من جديد عند منتصف الليل.','today.left':'متبقي {t}',
-'today.startset':'ابدأ المجموعة {n} من {total} ({size})','today.contset':'تابع المجموعة {n} من {total} ({size})','today.plus':'+5 دقائق لهذا اليوم',
-'today.extended':'تم التمديد {w} اليوم، بإجمالي {extra} إضافية.','today.byapp':'حسب التطبيق',
-'today.noapps':'لا توجد تطبيقات مقفلة. أضف بعضها من الإعدادات.',
-'stats.title':'أيامك','stats.sub':'الوقت في تطبيقاتك المقفلة خلال آخر 14 يومًا.','stats.limitnote':'الخط المتقطع هو حدّك الحالي، مرسوم على كل يوم.',
+'onb.title':'حدّد حدك اليومي','onb.body':'يشمل حد واحد كل التطبيقات المقفلة معًا، بما فيها الرسائل. عند استهلاكه تُحجب التطبيقات حتى منتصف الليل.',
+'hours':'ساعات','minutes':'دقائق','save':'حفظ الحد','err.range':'اختر بين دقيقة واحدة و24 ساعة.',
+'setup.title':'أذونات مطلوبة','setup.body':'لن يبدأ العدّ أو الحجب قبل منح الإذنين. اختر <b>Last Page Lite</b> في كل قائمة.',
+'setup.usage':'منح إذن الوصول إلى بيانات الاستخدام','usage.done':'الوصول إلى بيانات الاستخدام: ممنوح','setup.overlay':'منح إذن العرض فوق التطبيقات الأخرى','overlay.done':'العرض فوق التطبيقات الأخرى: ممنوح',
+'setup.hint':'الخيار غير متاح؟ افتح معلومات التطبيق، ثم القائمة (ثلاث نقاط) واختر «السماح بالإعدادات المقيّدة».','appinfo':'فتح معلومات التطبيق',
+'today.timeup':'تم بلوغ الحد اليومي','today.setdone':'اكتملت المجموعة {n}',
+'today.of':'من {total}','today.bonus':' (الحد {limit} مضافًا إليه {extra})','today.reset':'يُعاد ضبطه عند منتصف الليل.','today.left':'متبقي {t}',
+'today.startset':'بدء المجموعة {n} من {total} ({size})','today.contset':'متابعة المجموعة {n} من {total} ({size})','today.plus':'إضافة 5 دقائق',
+'today.extended':'تم التمديد {w} اليوم. إجمالي الوقت المضاف {extra}.','today.byapp':'حسب التطبيق',
+'today.noapps':'لا توجد تطبيقات مقفلة. أضف تطبيقات من الإعدادات.',
+'stats.title':'الاستخدام','stats.sub':'الوقت في التطبيقات المقفلة خلال آخر 14 يومًا.','stats.limitnote':'يمثل الخط المتقطع حدّك اليومي الحالي.',
 
-'stats.legendlimit':'- - حدّك','stats.aria':'الوقت اليومي في تطبيقاتك المقفلة خلال آخر 14 يومًا',
-'set.title':'الإعدادات','limit.h':'الحد اليومي','limit.now':'الحد الحالي {limit}. يُسجَّل كل تغيير. التخفيض يسري فورًا والرفع يبدأ غدًا.',
-'sets.h':'المجموعات','sets.body':'قسّم حدّك اليومي إلى مجموعات. عندما تنتهي مجموعة عليك فتح Last Page وبدء التالية. كل المجموعات تُحتسب ضمن الإجمالي نفسه.',
-'sets.n':'عدد المجموعات','sets.short':'{w}، {size} لكل مجموعة','sets.each':'{w}، {size} لكل مجموعة (مجموعة واحدة تعني بلا تقسيم)','sets.save':'احفظ المجموعات','sets.err':'اختر بين 1 و12 مجموعة.',
-'apps.h':'التطبيقات المقفلة','apps.body':'يُحتسب الوقت في هذه التطبيقات ضمن حدّك، وتُغطّى عندما ينتهي.','apps.remove':'إزالة','apps.add':'إضافة تطبيق',
-'apps.search':'ابحث في تطبيقاتك','apps.close':'إغلاق القائمة','apps.none':'لم يتم العثور على تطبيقات.',
+'stats.legendlimit':'الحد','stats.aria':'الوقت اليومي في التطبيقات المقفلة خلال آخر 14 يومًا',
+'set.title':'الإعدادات','limit.h':'الحد اليومي','limit.now':'الحد الحالي: {limit}. يُسجَّل كل تغيير. التخفيض يسري فورًا، والزيادة تسري من الغد.',
+'sets.h':'المجموعات','sets.body':'يقسّم الحد اليومي إلى مجموعات متساوية. عند استهلاك مجموعة، افتح Last Page لبدء التالية. تُحتسب كل المجموعات ضمن الإجمالي نفسه.',
+'sets.n':'عدد المجموعات','sets.short':'{w}، {size} لكل مجموعة','sets.each':'{w}، {size} لكل مجموعة (مجموعة واحدة تعني بلا تقسيم)','sets.save':'حفظ المجموعات','sets.err':'أدخل رقمًا من 1 إلى 12.',
+'apps.h':'التطبيقات المقفلة','apps.body':'يُحتسب الوقت في هذه التطبيقات ضمن الحد، وتُحجب عند استهلاكه.','apps.remove':'إزالة','apps.add':'إضافة تطبيق',
+'apps.search':'البحث في التطبيقات','apps.close':'إغلاق','apps.none':'لم يتم العثور على تطبيقات.',
 
 
 
-'upd.h':'التحديثات','upd.installed':'المثبّت: {v}. يفحص إصدارات هذا التطبيق على GitHub.','upd.check':'التحقق من التحديثات','upd.available':'{v} متاح.',
+'upd.h':'التحديثات','upd.installed':'الإصدار المثبّت: {v}. يتم فحص إصدارات التطبيق على GitHub.','upd.check':'التحقق من التحديثات','upd.available':'الإصدار {v} متاح.',
 'upd.install':'تنزيل وتثبيت','upd.gh':'عرض على GitHub',
-'upd.checking':'جارٍ التحقق من GitHub...','upd.none':'لديك أحدث إصدار ({a}).',
-'upd.private':'تعذّر الوصول إلى مستودع GitHub. يجب أن يكون عامًا حتى يعمل فحص التحديثات.','upd.http':'ردّ GitHub بالرمز {a}. حاول لاحقًا.',
-'upd.nonet':'تعذّر الوصول إلى GitHub. تحقق من الإنترنت وحاول مجددًا.','upd.checksum':'التنزيل لا يطابق المجموع الاختباري من GitHub، لذلك لم يتم تثبيته.',
-'upd.installfail':'تعذّر تثبيت التحديث: {a}','upd.allow':'فعّل «السماح من هذا المصدر» لـ Last Page Lite ثم ارجع. سيبدأ التحديث تلقائيًا.',
+'upd.checking':'جارٍ الاتصال بـ GitHub...','upd.none':'التطبيق محدّث ({a}).',
+'upd.private':'تعذّر الوصول إلى مستودع GitHub. يجب أن يكون عامًا حتى يعمل فحص التحديثات.','upd.http':'أعاد GitHub الحالة {a}. حاول مرة أخرى لاحقًا.',
+'upd.nonet':'تعذّر الاتصال بـ GitHub. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.','upd.checksum':'لا يطابق التنزيل المجموع الاختباري المنشور على GitHub، لذلك لم يتم تثبيته.',
+'upd.installfail':'فشل التثبيت: {a}','upd.allow':'فعّل «السماح من هذا المصدر» لـ Last Page Lite ثم عد إلى التطبيق. يستكمل التحديث تلقائيًا.',
 'upd.downloading':'جارٍ تنزيل التحديث...','upd.confirm':'أكّد التثبيت عندما يطلب أندرويد ذلك.','upd.updated':'تم التحديث.',
 'upd.unfinished':'لم يكتمل التثبيت. {a}',
-'hist.title':'تغييرات الحد','hist.one':'تغيير واحد حتى الآن','hist.n':'{w} حتى الآن','hist.inc':'▲ الزيادات','hist.dec':'▼ التخفيضات','hist.since':'منذ أول حد لك ({v})',
-'hist.extra':'الوقت الإضافي والرسائل والمجموعات','ev.plus':'ضغطات «+5 دقائق»','ev.msg':'مرات استخدام «عرض الرسائل»','ev.set':'المجموعات التي بدأتها','ev.setchg':'تغييرات عدد المجموعات',
-'ev.row.plus':'+5 دقائق','ev.row.msg':'عرض الرسائل','ev.row.set':'بدأت المجموعة {n}','ev.row.sets':'المجموعات {a} → {b}','ev.inapp':'داخل Last Page',
-'ev.extra':'{x} إضافية في ذلك اليوم','ev.pass':'تصريح 3 دقائق','ev.none':'لا شيء بعد.','hist.every':'كل تغيير للحد','hist.nochange':'لم تغيّر حدّك بعد.'
+'hist.title':'سجل الحد','hist.one':'تغيير واحد','hist.n':'{w}','hist.inc':'الزيادات','hist.dec':'التخفيضات','hist.since':'منذ أول حد ({v})',
+'hist.extra':'الوقت الإضافي والرسائل والمجموعات','ev.plus':'مرات إضافة 5 دقائق','ev.msg':'مرات استخدام «عرض الرسائل»','ev.set':'المجموعات التي بدأتها','ev.setchg':'تغييرات عدد المجموعات',
+'ev.row.plus':'إضافة 5 دقائق','ev.row.msg':'عرض الرسائل','ev.row.set':'بدء المجموعة {n}','ev.row.sets':'المجموعات من {a} إلى {b}','ev.inapp':'داخل Last Page',
+'ev.extra':'أُضيف {x} في ذلك اليوم','ev.pass':'تصريح 3 دقائق','ev.none':'لا توجد سجلات.','hist.every':'كل تغييرات الحد','hist.nochange':'لم يتم تغيير الحد بعد.'
 }};
 Object.assign(LANGS.en,{'lang.pick':'Choose your language','lang.h':'Language','lang.en':'English','lang.ar':'العربية',
-'apps.fixed':'Always on','apps.fixednote':'TikTok, Instagram and YouTube are always locked and cannot be removed.',
-'first.h':'First opening of the day','first.body':'The first time you open TikTok, Instagram or YouTube each day, that session ends after the minutes you choose. It must stay under 15% of your {limit} daily limit.',
-'first.label':'Minutes (0 = off)','first.max':'Highest allowed: {max} min','first.save':'Save first-opening limit','first.small':'Your daily limit is too small for a first-opening limit. Raise the daily limit to use this.',
-'first.err':'Enter a whole number from 0 to {max}.','first.ready':'Ready · {m}','first.left':'{t} left','first.used':'Used','first.now':'Now: {m}','first.off':'Now: off',
-'ev.firstchg':'First-opening limit changes','ev.row.first':'First-opening limit {a} → {b} min'});
+'apps.fixed':'Required','apps.fixednote':'TikTok, Instagram and YouTube are always locked and cannot be removed.',
+'first.h':'First session of the day','first.body':'The first session in each of TikTok, Instagram and YouTube each day ends after the time you set. It must be below 15% of your daily limit ({limit}).',
+'first.label':'Minutes (0 = off)','first.max':'Maximum: {max} min','first.save':'Save','first.small':'The daily limit is too low for a first-session limit.',
+'first.err':'Enter a whole number from 0 to {max}.','first.ready':'Ready ({m})','first.left':'{t} left','first.used':'Used','first.now':'Current: {m}','first.off':'Current: off',
+'ev.firstchg':'First-session limit changes','ev.row.first':'First-session limit {a} to {b} min'});
 Object.assign(LANGS.ar,{'lang.pick':'اختر لغتك','lang.h':'اللغة','lang.en':'English','lang.ar':'العربية',
-'apps.fixed':'مفعّل دائمًا','apps.fixednote':'تيك توك وإنستغرام ويوتيوب مقفلة دائمًا ولا يمكن إزالتها.',
-'first.h':'أول فتح في اليوم','first.body':'في أول مرة تفتح فيها تيك توك أو إنستغرام أو يوتيوب كل يوم، تنتهي تلك الجلسة بعد عدد الدقائق الذي تختاره. ويجب أن يبقى أقل من 15% من حدّك اليومي {limit}.',
-'first.label':'الدقائق (0 = إيقاف)','first.max':'أعلى قيمة مسموحة: {max} د','first.save':'حفظ حد أول فتح','first.small':'حدّك اليومي صغير جدًا لحد أول فتح. ارفع الحد اليومي لاستخدام هذا الخيار.',
-'first.err':'أدخل رقمًا صحيحًا من 0 إلى {max}.','first.ready':'جاهز · {m}','first.left':'متبقي {t}','first.used':'انتهى','first.now':'الآن: {m}','first.off':'الآن: متوقف',
-'ev.firstchg':'تغييرات حد أول فتح','ev.row.first':'حد أول فتح {a} ← {b} د'});
-Object.assign(LANGS.en,{'nav.quests':'Quests','q.h':'Quests','q.body':'Write tomorrow down tonight and pick a time. Finished quests disappear after a day. Unfinished ones disappear 6 days after their day.',
-'q.ph':'What do you have to do?','q.tomorrow':'Tomorrow','q.today':'Today','q.time':'Time','q.add':'Add quest','q.empty':'No quests yet.','q.current':'Current quest','q.currentn':'Current quests',
-'q.none':'Nothing left for today.','q.sec.today':'Today','q.sec.tomorrow':'Tomorrow','q.sec.earlier':'Overdue','q.done':'Mark finished','q.undo':'Mark unfinished','q.del':'Delete','q.notime':'Any time','q.len':'Write something first.'});
-Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body':'اكتب مهام الغد الليلة واختر وقتًا. تختفي المهام المنجزة بعد يوم. وتختفي غير المنجزة بعد 6 أيام من يومها.',
-'q.ph':'ماذا عليك أن تفعل؟','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت','q.add':'إضافة مهمة','q.empty':'لا توجد مهام بعد.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
-'q.none':'لم يتبق شيء لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'اكتب شيئًا أولًا.'});
-Object.assign(LANGS.en,{'sets.raiseonly':'Today you can only raise the number of sets (lowest allowed: {n}). You can lower it again tomorrow.','week.h':'Last 7 days','week.total':'Total time','week.avg':'Daily average','week.within':'Days within your limit','week.saved':'Time under your limit','week.top':'Most used app','week.quests':'Quests finished','week.vs':'Compared with the week before','week.less':'{p}% less','week.more':'{p}% more','week.same':'About the same','week.nodata':'Not enough data yet.','plus.wait':'Wait {s}s...','notif.hint':'Quest reminders need notifications. Allow them if Android asks.'});
-Object.assign(LANGS.ar,{'sets.raiseonly':'اليوم يمكنك زيادة عدد المجموعات فقط (أقل قيمة مسموحة: {n}). يمكنك تقليلها غدًا.','week.h':'آخر 7 أيام','week.total':'إجمالي الوقت','week.avg':'المتوسط اليومي','week.within':'أيام ضمن حدّك','week.saved':'الوقت الموفَّر تحت حدّك','week.top':'التطبيق الأكثر استخدامًا','week.quests':'المهام المنجزة','week.vs':'مقارنة بالأسبوع السابق','week.less':'أقل بنسبة {p}%','week.more':'أكثر بنسبة {p}%','week.same':'مشابه تقريبًا','week.nodata':'لا توجد بيانات كافية بعد.','plus.wait':'انتظر {s} ث...','notif.hint':'تذكيرات المهام تحتاج إلى الإشعارات. اسمح بها إذا سأل أندرويد.'});
+'apps.fixed':'إلزامي','apps.fixednote':'تيك توك وإنستغرام ويوتيوب مقفلة دائمًا ولا يمكن إزالتها.',
+'first.h':'أول جلسة في اليوم','first.body':'تنتهي أول جلسة في كل من تيك توك وإنستغرام ويوتيوب كل يوم بعد المدة التي تحدّدها. ويجب أن تكون أقل من 15% من حدّك اليومي ({limit}).',
+'first.label':'الدقائق (0 = إيقاف)','first.max':'الحد الأقصى: {max} د','first.save':'حفظ','first.small':'الحد اليومي منخفض جدًا لتفعيل حد أول جلسة.',
+'first.err':'أدخل رقمًا صحيحًا من 0 إلى {max}.','first.ready':'جاهز ({m})','first.left':'متبقي {t}','first.used':'انتهت','first.now':'الحالي: {m}','first.off':'الحالي: متوقف',
+'ev.firstchg':'تغييرات حد أول جلسة','ev.row.first':'حد أول جلسة من {a} إلى {b} د'});
+Object.assign(LANGS.en,{'nav.quests':'Quests','q.h':'Quests','q.body':'Plan tomorrow tonight and set a time for each task. Finished quests are deleted a day later; unfinished ones six days after their date.',
+'q.ph':'Task','q.tomorrow':'Tomorrow','q.today':'Today','q.time':'Time (optional)','q.add':'Add','q.empty':'No quests.','q.current':'Current quest','q.currentn':'Current quests',
+'q.none':'No open quests for today.','q.sec.today':'Today','q.sec.tomorrow':'Tomorrow','q.sec.earlier':'Overdue','q.done':'Mark as done','q.undo':'Mark as not done','q.del':'Delete','q.notime':'Any time','q.len':'Enter a task.'});
+Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body':'خطّط لغدك الليلة وحدّد وقتًا لكل مهمة. تُحذف المهام المنجزة بعد يوم، وغير المنجزة بعد ستة أيام من تاريخها.',
+'q.ph':'المهمة','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت (اختياري)','q.add':'إضافة','q.empty':'لا توجد مهام.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
+'q.none':'لا توجد مهام مفتوحة لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'أدخل المهمة.'});
+Object.assign(LANGS.en,{'to':'to','sets.raiseonly':'The number of sets can only be raised today (minimum {n}). It can be lowered again tomorrow.','week.h':'Last 7 days','week.total':'Total time','week.avg':'Daily average','week.within':'Days within your limit','week.saved':'Time below limit','week.top':'Most used app','week.quests':'Quests completed','week.vs':'Change from previous week','week.less':'{p}% lower','week.more':'{p}% higher','week.same':'No significant change','week.nodata':'Not enough data yet.','plus.wait':'Wait {s}s...','notif.hint':'Quest reminders need notifications. Allow them if Android asks.'});
+Object.assign(LANGS.ar,{'to':'إلى','sets.raiseonly':'لا يمكن إلا زيادة عدد المجموعات اليوم (الحد الأدنى {n}). يمكنك تقليله غدًا.','week.h':'آخر 7 أيام','week.total':'إجمالي الوقت','week.avg':'المتوسط اليومي','week.within':'أيام ضمن حدّك','week.saved':'الوقت دون الحد','week.top':'التطبيق الأكثر استخدامًا','week.quests':'المهام المنجزة','week.vs':'التغيّر عن الأسبوع السابق','week.less':'أقل بنسبة {p}%','week.more':'أعلى بنسبة {p}%','week.same':'لا تغيّر ملحوظ','week.nodata':'لا توجد بيانات كافية بعد.','plus.wait':'انتظر {s} ث...','notif.hint':'تذكيرات المهام تحتاج إلى الإشعارات. اسمح بها إذا سأل أندرويد.'});
 Object.assign(LANGS.en,{
-'bed.h':'Bedtime lock','bed.body':'Locks your apps between two times every night. You can only change it during the day.','bed.start':'From','bed.end':'Until','bed.on':'On','bed.off':'Off','bed.save':'Save bedtime','bed.locked':'The bedtime lock is active now, so it cannot be changed until it ends.',
-'brk.h':'Take a break','brk.body':'Locks all your apps for a set time. It cannot be cancelled.','brk.confirm':'Tap again to confirm','brk.active':'On a break until {t}.',
-'note.h':'Note to future you','note.body':'Shown on the block screen.','note.ph':'Why do you want less scrolling?','note.save':'Save note',
-'why.h':'Why are you opening it?','why.body':'The first time you open each app in a day, Last Page asks why. It only counts the answers.','why.on':'Ask','why.off':'Do not ask',
-'bk.h':'Backup','bk.body':'Copy your history before reinstalling. It can only be restored on a fresh install, before you choose a limit.','bk.export':'Show backup','bk.copy':'Copy','bk.share':'Share','bk.copied':'Copied.','bk.restore':'Restore a backup','bk.paste':'Paste your backup here','bk.do':'Restore','bk.invalid':'That does not look like a Last Page backup.','bk.notfresh':'A backup can only be restored on a fresh install.',
-'limit.pending':'Raising your limit to {v} starts tomorrow.','streak.line':'Streak: {w} under your limit. Best: {bw}','streak.none':'Stay under your limit today to start a streak.',
-'hrs.h':'When you scroll','hrs.peak':'Busiest hour: {a}:00 to {b}:00 (last 7 days)','whyc.h':'Why you opened apps','why.bored':'Bored','why.stressed':'Stressed','why.notification':'Notification','why.habit':'Habit',
-'today.bed':'Bedtime lock is on until {t}.','ev.row.bed':'Bedtime lock {a} to {b}','ev.row.bedoff':'Bedtime lock turned off','ev.row.break':'Break for {h}h','ev.bed':'Bedtime changes','ev.break':'Breaks'});
+'bed.h':'Bedtime lock','bed.body':'Blocks all locked apps between two times each night. Settings cannot be changed while the lock is active.','bed.start':'From','bed.end':'Until','bed.on':'On','bed.off':'Off','bed.save':'Save','bed.locked':'The lock is active, so these settings cannot be changed until it ends.',
+'brk.h':'Break','brk.body':'Blocks all locked apps for the chosen time. A break cannot be cancelled.','brk.confirm':'Tap again to confirm','brk.active':'Break active until {t}.',
+'note.h':'Personal note','note.body':'Displayed on the block screen.','note.ph':'Why are you limiting your scrolling?','note.save':'Save',
+'why.h':'Reason prompt','why.body':'On the first opening of each app each day, Last Page asks why you opened it. Answers are used for statistics only.','why.on':'On','why.off':'Off',
+'bk.h':'Backup','bk.body':'Copy your history before reinstalling. A backup can only be restored on a fresh install, before a limit is set.','bk.export':'Create backup','bk.copy':'Copy','bk.share':'Share','bk.copied':'Copied.','bk.restore':'Restore from backup','bk.paste':'Paste backup here','bk.do':'Restore','bk.invalid':'This is not a valid Last Page backup.','bk.notfresh':'Backups can only be restored on a fresh install.',
+'limit.pending':'The increase to {v} takes effect tomorrow.','streak.line':'Streak: {w} within limit. Best: {bw}','streak.none':'Stay within your limit today to start a streak.',
+'hrs.h':'Usage by hour','hrs.peak':'Peak hour: {a}:00 to {b}:00 (last 7 days)','whyc.h':'Reasons for opening apps','why.bored':'Bored','why.stressed':'Stressed','why.notification':'Notification','why.habit':'Habit',
+'today.bed':'Bedtime lock active until {t}.','ev.row.bed':'Bedtime lock {a} to {b}','ev.row.bedoff':'Bedtime lock turned off','ev.row.break':'Break, {h}h','ev.bed':'Bedtime changes','ev.break':'Breaks'});
 Object.assign(LANGS.ar,{
-'bed.h':'قفل وقت النوم','bed.body':'يقفل تطبيقاتك بين وقتين كل ليلة. يمكنك تغييره خلال النهار فقط.','bed.start':'من','bed.end':'إلى','bed.on':'تشغيل','bed.off':'إيقاف','bed.save':'حفظ وقت النوم','bed.locked':'قفل وقت النوم نشط الآن، لذلك لا يمكن تغييره حتى ينتهي.',
-'brk.h':'خذ استراحة','brk.body':'يقفل كل تطبيقاتك لمدة محددة. لا يمكن إلغاؤه.','brk.confirm':'اضغط مرة أخرى للتأكيد','brk.active':'في استراحة حتى {t}.',
-'note.h':'ملاحظة لنفسك في المستقبل','note.body':'تظهر على شاشة الحجب.','note.ph':'لماذا تريد تقليل التصفح؟','note.save':'حفظ الملاحظة',
-'why.h':'لماذا تفتحه؟','why.body':'في أول مرة تفتح فيها كل تطبيق خلال اليوم، يسألك Last Page عن السبب. ويحصي الإجابات فقط.','why.on':'اسأل','why.off':'لا تسأل',
-'bk.h':'نسخة احتياطية','bk.body':'انسخ سجلّك قبل إعادة التثبيت. يمكن استعادته فقط على تثبيت جديد، قبل اختيار الحد.','bk.export':'عرض النسخة الاحتياطية','bk.copy':'نسخ','bk.share':'مشاركة','bk.copied':'تم النسخ.','bk.restore':'استعادة نسخة احتياطية','bk.paste':'الصق نسخة احتياطية هنا','bk.do':'استعادة','bk.invalid':'هذه لا تبدو نسخة احتياطية من Last Page.','bk.notfresh':'لا يمكن استعادة نسخة إلا على تثبيت جديد.',
-'limit.pending':'رفع حدك إلى {v} يبدأ غدًا.','streak.line':'السلسلة: {w} تحت حدك. الأفضل: {bw}','streak.none':'ابقَ تحت حدك اليوم لتبدأ سلسلة.',
-'hrs.h':'متى تتصفح','hrs.peak':'أكثر ساعة نشاطًا: {a}:00 إلى {b}:00 (آخر 7 أيام)','whyc.h':'لماذا فتحت التطبيقات','why.bored':'ملل','why.stressed':'توتر','why.notification':'إشعار','why.habit':'عادة',
-'today.bed':'قفل وقت النوم مفعّل حتى {t}.','ev.row.bed':'قفل النوم {a} إلى {b}','ev.row.bedoff':'تم إيقاف قفل النوم','ev.row.break':'استراحة لمدة {h} س','ev.bed':'تغييرات وقت النوم','ev.break':'الاستراحات'});
+'bed.h':'قفل وقت النوم','bed.body':'يحجب كل التطبيقات المقفلة بين وقتين كل ليلة. لا يمكن تعديل الإعدادات أثناء فترة القفل.','bed.start':'من','bed.end':'إلى','bed.on':'تشغيل','bed.off':'إيقاف','bed.save':'حفظ','bed.locked':'القفل نشط الآن، لذلك لا يمكن تغيير هذه الإعدادات حتى ينتهي.',
+'brk.h':'استراحة','brk.body':'يحجب كل التطبيقات المقفلة للمدة المحددة. لا يمكن إلغاء الاستراحة.','brk.confirm':'اضغط مرة أخرى للتأكيد','brk.active':'الاستراحة مفعّلة حتى {t}.',
+'note.h':'ملاحظة شخصية','note.body':'تظهر على شاشة الحجب.','note.ph':'لماذا تحدّ من التصفح؟','note.save':'حفظ',
+'why.h':'سؤال السبب','why.body':'عند أول فتح لكل تطبيق في اليوم يسأل Last Page عن السبب. تُستخدم الإجابات في الإحصاءات فقط.','why.on':'تشغيل','why.off':'إيقاف',
+'bk.h':'نسخة احتياطية','bk.body':'انسخ سجلّك قبل إعادة التثبيت. لا يمكن استعادة النسخة إلا على تثبيت جديد، قبل ضبط الحد.','bk.export':'إنشاء نسخة احتياطية','bk.copy':'نسخ','bk.share':'مشاركة','bk.copied':'تم النسخ.','bk.restore':'استعادة من نسخة احتياطية','bk.paste':'الصق النسخة الاحتياطية هنا','bk.do':'استعادة','bk.invalid':'هذه ليست نسخة احتياطية صالحة من Last Page.','bk.notfresh':'لا يمكن استعادة النسخ الاحتياطية إلا على تثبيت جديد.',
+'limit.pending':'تسري الزيادة إلى {v} من الغد.','streak.line':'السلسلة: {w} ضمن الحد. الأفضل: {bw}','streak.none':'ابقَ ضمن حدّك اليوم لتبدأ سلسلة.',
+'hrs.h':'الاستخدام حسب الساعة','hrs.peak':'ساعة الذروة: {a}:00 إلى {b}:00 (آخر 7 أيام)','whyc.h':'أسباب فتح التطبيقات','why.bored':'ملل','why.stressed':'توتر','why.notification':'إشعار','why.habit':'عادة',
+'today.bed':'قفل وقت النوم مفعّل حتى {t}.','ev.row.bed':'قفل النوم من {a} إلى {b}','ev.row.bedoff':'تم إيقاف قفل النوم','ev.row.break':'استراحة، {h} س','ev.bed':'تغييرات وقت النوم','ev.break':'الاستراحات'});
 let lang='en';
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
@@ -403,7 +407,7 @@ function settings(){
   <button class="wide" id="savesets">${t('sets.save')}</button><p id="serr" class="up" role="alert"></p>
   <h2>${t('first.h')}</h2><p class="muted small">${t('first.body',{limit:hm(S.limit)})}</p>
   ${S.firstMax<1?`<p class="muted small">${t('first.small')}</p>`:`<div class="pair"><label>${t('first.label')}<input id="fc" type="number" inputmode="numeric" min="0" max="${S.firstMax}" value="${S.firstCap}"></label></div>
-  <p class="muted small">${t('first.max',{max:S.firstMax})} · ${S.firstCap?t('first.now',{m:hm(S.firstCap)}):t('first.off')}</p>
+  <p class="muted small">${t('first.max',{max:S.firstMax})}. ${S.firstCap?t('first.now',{m:hm(S.firstCap)}):t('first.off')}</p>
   <button class="wide" id="savefc">${t('first.save')}</button><p id="ferr" class="up" role="alert"></p>`}
   <h2>${t('bed.h')}</h2><p class="muted small">${t('bed.body')}</p>
   <div class="chips two"><button data-bed="1" ${S.bedNow?'disabled':''}>${t('bed.on')}</button><button data-bed="0" ${S.bedNow?'disabled':''}>${t('bed.off')}</button></div>
@@ -471,7 +475,7 @@ function history(){
   <div class="row"><span>${t('ev.firstchg')}</span><b>${n('firstcap')}</b></div>
   <div class="row"><span>${t('ev.bed')}</span><b>${n('bed')}</b></div><div class="row"><span>${t('ev.break')}</span><b>${n('break')}</b></div></div>
   ${ev.length?ev.slice(-50).reverse().map(evRow).join(''):`<p class="muted">${t('ev.none')}</p>`}
-  <h2>${t('hist.every')}</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} → ${hm(x.to)}<br><span class="muted small">${dateText(x.at)}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):`<p class="muted">${t('hist.nochange')}</p>`}`);
+  <h2>${t('hist.every')}</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} ${t('to')} ${hm(x.to)}<br><span class="muted small">${dateText(x.at)}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):`<p class="muted">${t('hist.nochange')}</p>`}`);
 }
 refresh();
 setInterval(tick,1000);
