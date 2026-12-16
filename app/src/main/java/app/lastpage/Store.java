@@ -149,8 +149,13 @@ final class Store {
 
     /** Called when the app is left. The first session is over once any time was spent in it. */
     void endSession(String id) {
-        if (!Rules.isMain(id) || firstDone(id) || firstUsed(id) <= 0) return;
-        p.edit().putBoolean("firstDone." + today() + "." + id, true).apply();
+        if (Rules.isMain(id)) {
+            String key = intentKey(id);
+            SharedPreferences.Editor clear = p.edit().remove(key + ".active")
+                    .remove(key + ".complete").remove(key + ".until");
+            if (!firstDone(id) && firstUsed(id) > 0) clear.putBoolean("firstDone." + today() + "." + id, true);
+            clear.apply();
+        }
     }
 
     void setFirstCap(int minutes) {
@@ -414,15 +419,41 @@ final class Store {
     boolean askWhy() { return p.getBoolean("askWhy", true); }
     void setAskWhy(boolean on) { p.edit().putBoolean("askWhy", on).apply(); }
 
-    /** True when there is nothing to ask: the first opening of the day is asked once per app. */
+    private String intentKey(String id) { return "intent." + today() + "." + id; }
+
+    /** Each foreground visit starts with an intentional session, then ends when the app is left. */
     boolean reasonAsked(String id) {
-        return limit() <= 0 || !askWhy() || !Rules.isMain(id) || p.getBoolean("asked." + today() + "." + id, false);
+        if (limit() <= 0 || !askWhy() || !Rules.isMain(id)) return true;
+        String key = intentKey(id);
+        return p.getBoolean(key + ".active", false) || p.getBoolean(key + ".complete", false);
     }
 
-    void answerReason(String id, String reason) {
-        SharedPreferences.Editor e = p.edit().putBoolean("asked." + today() + "." + id, true);
-        if (!"skip".equals(reason)) { String k = "why." + today() + "." + reason; e.putInt(k, p.getInt(k, 0) + 1); }
+    void startIntentSession(String id, String reason, int minutes) {
+        if (!Rules.isMain(id) || (minutes != 5 && minutes != 10 && minutes != 15)) return;
+        String key = intentKey(id);
+        SharedPreferences.Editor e = p.edit().putBoolean(key + ".active", true)
+                .putBoolean(key + ".complete", false)
+                .putLong(key + ".until", System.currentTimeMillis() + minutes * 60_000L);
+        if (!"skip".equals(reason)) {
+            String k = "why." + today() + "." + reason;
+            e.putInt(k, p.getInt(k, 0) + 1);
+        }
         e.apply();
+    }
+
+    boolean intentExpired(String id) {
+        String key = intentKey(id);
+        return p.getBoolean(key + ".active", false)
+                && System.currentTimeMillis() >= p.getLong(key + ".until", 0);
+    }
+
+    boolean intentCompleted(String id) {
+        return p.getBoolean(intentKey(id) + ".complete", false);
+    }
+
+    void completeIntentSession(String id) {
+        String key = intentKey(id);
+        p.edit().putBoolean(key + ".active", false).putBoolean(key + ".complete", true).apply();
     }
 
     private JSONObject moreState() throws JSONException {
@@ -455,7 +486,7 @@ final class Store {
     }
 
     private static boolean importable(String k) {
-        for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "msg.", "qd.", "notified.", "label."})
+        for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "msg.", "qd.", "notified.", "label.", "intent."})
             if (k.startsWith(x)) return true;
         return Arrays.asList("limit", "firstLimit", "sets", "firstCap", "lang", "locked", "changes", "events", "quests", "note",
                 "bedOn", "bedStart", "bedEnd", "firstDay", "best", "askWhy").contains(k);
