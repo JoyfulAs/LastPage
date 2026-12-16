@@ -149,6 +149,10 @@ Object.assign(LANGS.en,{'nav.quests':'Quests','q.h':'Quests','q.body':'Plan tomo
 Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body':'خطّط لغدك الليلة وحدّد وقتًا لكل مهمة. تُحذف المهام المنجزة بعد يوم، وغير المنجزة بعد ستة أيام من تاريخها.',
 'q.ph':'المهمة','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت (اختياري)','q.add':'إضافة','q.empty':'لا توجد مهام.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
 'q.none':'لا توجد مهام مفتوحة لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'أدخل المهمة.'});
+Object.assign(LANGS.en,{'week.streak':'Current streak: {n} days. Keep building gently.','week.milestone':'A {n}-day consistency milestone. Progress is built one day at a time.','week.restart':'A fresh start is always available. Your best streak remains {n} days.'});
+Object.assign(LANGS.ar,{'week.streak':'سلسلتك الحالية: {n} أيام. واصل بهدوء.','week.milestone':'إنجاز الاستمرارية لمدة {n} أيام. التقدم يُبنى يومًا بعد يوم.','week.restart':'يمكنك البدء من جديد دائمًا. أفضل سلسلة لك ما زالت {n} أيام.'});
+Object.assign(LANGS.en,{'week.insight.less':'Your total time is down {p}% from the previous week. Keep the routines that helped.','week.insight.more':'Your total time is up {p}% from the previous week. Consider choosing one app-free period each day.','week.insight.same':'Your total time is close to the previous week. Small consistent changes are enough.','week.insight.peak':'Your busiest hour is {a}:00–{b}:00.'});
+Object.assign(LANGS.ar,{'week.insight.less':'انخفض وقتك الإجمالي {p}% مقارنة بالأسبوع السابق. حافظ على العادات التي ساعدتك.','week.insight.more':'زاد وقتك الإجمالي {p}% مقارنة بالأسبوع السابق. جرّب تخصيص فترة يومية بلا تطبيقات.','week.insight.same':'وقتك الإجمالي قريب من الأسبوع السابق. التغييرات الصغيرة المنتظمة كافية.','week.insight.peak':'أكثر ساعاتك استخدامًا من {a}:00 إلى {b}:00.'});
 Object.assign(LANGS.en,{'to':'to','sets.raiseonly':'The number of sets can only be raised today (minimum {n}). It can be lowered again tomorrow.','week.h':'Last 7 days','week.total':'Total time','week.avg':'Daily average','week.within':'Days within your limit','week.saved':'Time below limit','week.top':'Most used app','week.quests':'Quests completed','week.vs':'Change from previous week','week.less':'{p}% lower','week.more':'{p}% higher','week.same':'No significant change','week.nodata':'Not enough data yet.','plus.wait':'Wait {s}s...','notif.hint':'Quest reminders need notifications. Allow them if Android asks.'});
 Object.assign(LANGS.ar,{'to':'إلى','sets.raiseonly':'لا يمكن إلا زيادة عدد المجموعات اليوم (الحد الأدنى {n}). يمكنك تقليله غدًا.','week.h':'آخر 7 أيام','week.total':'إجمالي الوقت','week.avg':'المتوسط اليومي','week.within':'أيام ضمن حدّك','week.saved':'الوقت دون الحد','week.top':'التطبيق الأكثر استخدامًا','week.quests':'المهام المنجزة','week.vs':'التغيّر عن الأسبوع السابق','week.less':'أقل بنسبة {p}%','week.more':'أعلى بنسبة {p}%','week.same':'لا تغيّر ملحوظ','week.nodata':'لا توجد بيانات كافية بعد.','plus.wait':'انتظر {s} ث...','notif.hint':'تذكيرات المهام تحتاج إلى الإشعارات. اسمح بها إذا سأل أندرويد.'});
 Object.assign(LANGS.en,{
@@ -333,19 +337,25 @@ function chart(days,limit){
 function weekly(){
   const w=S.days.slice(7),p=S.days.slice(0,7),tot=a=>a.reduce((x,d)=>x+sum(d),0),T=tot(w),P=tot(p);
   if(!T&&!P)return `<h2>${t('week.h')}</h2><p class="muted">${t('week.nodata')}</p>`;
-  const lim=S.limit*60000,within=w.filter(d=>sum(d)<=lim).length,saved=w.reduce((x,d)=>x+Math.max(0,lim-sum(d)),0);
+  const lim=S.limit*60000,active=w.filter(d=>sum(d)>0).length,within=w.filter(d=>sum(d)>0&&sum(d)<=lim).length,saved=w.reduce((x,d)=>x+Math.max(0,lim-sum(d)),0);
   const per={};w.forEach(d=>Object.keys(d.t).forEach(k=>per[k]=(per[k]||0)+d.t[k]));
   const top=Object.keys(per).sort((a,b)=>per[b]-per[a])[0];
   const qd=(S.questsDone||[]).slice(7).reduce((x,y)=>x+y,0);
-  let vs=t('week.same');if(P>0){const c=Math.round((T-P)/P*100);if(c<=-3)vs=t('week.less',{p:-c});else if(c>=3)vs=t('week.more',{p:c})}
+  let vs=t('week.same'),insight=t('week.insight.same');
+  if(P>0){const c=Math.round((T-P)/P*100);if(c<=-3){vs=t('week.less',{p:-c});insight=t('week.insight.less',{p:-c})}else if(c>=3){vs=t('week.more',{p:c});insight=t('week.insight.more',{p:c})}}
+  const hours=S.hours||[],peak=Math.max(...hours),peakAt=hours.indexOf(peak);
+  const pattern=peak>0?t('week.insight.peak',{a:pad2(peakAt),b:pad2((peakAt+1)%24)}):'';
+  const consistency=S.streak>=7?t('week.milestone',{n:S.streak}):S.streak>0?t('week.streak',{n:S.streak}):t('week.restart',{n:S.best||0});
   return `<h2>${t('week.h')}</h2><div class="card" style="margin-top:0">
   <div class="row"><span>${t('week.total')}</span><b>${dur(T)}</b></div>
   <div class="row"><span>${t('week.avg')}</span><b>${dur(T/7)}</b></div>
-  <div class="row"><span>${t('week.within')}</span><b>${within} / 7</b></div>
+  <div class="row"><span>${t('week.within')}</span><b>${active?within+' / '+active:'–'}</b></div>
   <div class="row"><span>${t('week.saved')}</span><b>${dur(saved)}</b></div>
   ${top&&per[top]>0?`<div class="row"><span>${t('week.top')}</span><b>${esc(labelOf(top)||top)}</b></div>`:''}
   <div class="row"><span>${t('week.quests')}</span><b>${qd}</b></div>
-  <div class="row"><span>${t('week.vs')}</span><b>${P>0?vs:'–'}</b></div></div>`;
+  <div class="row"><span>${t('week.vs')}</span><b>${P>0?vs:'–'}</b></div>
+  <p class="muted small" style="margin:12px 0 0">${esc(insight)} ${pattern?esc(pattern):''}</p>
+  <p class="muted small" style="margin:8px 0 0">${esc(consistency)}</p></div>`;
 }
 function hoursCard(){
   const h=S.hours||[],tot=h.reduce((a,b)=>a+b,0);if(!tot)return '';

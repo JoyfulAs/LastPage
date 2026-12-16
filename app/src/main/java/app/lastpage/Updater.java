@@ -100,11 +100,24 @@ final class Updater {
             File file = new File(c.getCacheDir(), "update.apk");
             try {
                 HttpURLConnection h = open(pick.apkUrl);
+                h.setInstanceFollowRedirects(true);
+                int response = h.getResponseCode();
+                if (response != HttpURLConnection.HTTP_OK) throw new java.io.IOException("HTTP " + response);
+                long declared = h.getContentLengthLong();
+                if (declared == 0 || declared > 200L * 1024 * 1024) throw new java.io.IOException("Invalid APK size");
                 MessageDigest sha = MessageDigest.getInstance("SHA-256");
+                long received = 0;
                 try (InputStream in = h.getInputStream(); OutputStream out = new FileOutputStream(file)) {
                     byte[] buf = new byte[16384];
-                    for (int n; (n = in.read(buf)) > 0; ) { out.write(buf, 0, n); sha.update(buf, 0, n); }
+                    for (int n; (n = in.read(buf)) > 0; ) {
+                        received += n;
+                        if (received > 200L * 1024 * 1024) throw new java.io.IOException("APK too large");
+                        out.write(buf, 0, n); sha.update(buf, 0, n);
+                    }
+                } finally {
+                    h.disconnect();
                 }
+                if (received == 0 || (declared > 0 && received != declared)) throw new java.io.IOException("Incomplete APK download");
                 if (pick.digest.startsWith("sha256:")) {
                     StringBuilder hex = new StringBuilder();
                     for (byte b : sha.digest()) hex.append(String.format("%02x", b));

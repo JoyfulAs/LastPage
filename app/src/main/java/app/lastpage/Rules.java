@@ -39,6 +39,11 @@ public final class Rules {
         return capMinutes > 0 && usedMillis >= capMinutes * 60_000L;
     }
 
+    /** Cap a delayed foreground poll so brief scheduler pauses are not silently discarded. */
+    public static long usageDelta(long elapsedMillis) {
+        return Math.max(0L, Math.min(elapsedMillis, 2_500L));
+    }
+
     /** Time allowed so far, without extra minutes. Set 1 is open from the start. */
     public static long baseMillis(int limitMinutes, int sets, int unlocked) {
         long total = limitMinutes * 60_000L;
