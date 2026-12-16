@@ -111,7 +111,7 @@ public class GuardService extends Service {
 
     private void check() {
         long now = SystemClock.elapsedRealtime();
-        long elapsed = Math.min(now - lastTick, 2 * TICK);
+        long elapsed = Rules.usageDelta(now - lastTick);
         lastTick = now;
 
         if (!hasUsageAccess(this) || !Settings.canDrawOverlays(this)) { stopSelf(); return; }
@@ -131,6 +131,14 @@ public class GuardService extends Service {
         // "See messages" opens the app for a few minutes without counting.
         if (app.equals(passApp) && now < passUntil) { endSession(); uncover(); return; }
 
+        // A planned session ends with a calm stopping point, not an unexpected hard block.
+        if (store.intentExpired(app)) {
+            store.completeIntentSession(app);
+            coverIntentComplete(app);
+            return;
+        }
+        if (store.intentCompleted(app)) { coverIntentComplete(app); return; }
+
         if (store.limitReached()) {
             endSession();
             cover(app, false, null);
@@ -148,9 +156,9 @@ public class GuardService extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         for (org.json.JSONObject q : store.dueReminders()) {
             long id = q.optLong("id");
-            store.markReminded(id);
             if (!nm.areNotificationsEnabled()) continue;
-            nm.notify((int) (id % 100000) + 100, new Notification.Builder(this, "quests")
+            try {
+                nm.notify((int) (id % 100000) + 100, new Notification.Builder(this, "quests")
                     .setSmallIcon(R.drawable.icon)
                     .setContentTitle(Texts.get(store, "notif.quest"))
                     .setContentText(q.optString("text"))
@@ -158,10 +166,14 @@ public class GuardService extends Service {
                     .setContentIntent(PendingIntent.getActivity(this, 1,
                             new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
                     .build());
+                store.markReminded(id);
+            } catch (SecurityException ignored) {
+                // Keep the reminder pending; it can be retried if notification access returns.
+            }
         }
     }
 
-    /** A small question on the first opening of each app each day. Answers are only counted. */
+    /** Ask for a reason and a planned duration before each foreground visit. */
     private void coverReason(String app) {
         String key = "reason|" + app + "|" + store.lang();
         if (cover != null && key.equals(coverKey)) return;
@@ -178,8 +190,76 @@ public class GuardService extends Service {
         box.addView(brand);
         box.addView(label(Texts.get(store, "why.title", store.label(app)), 28, Color.WHITE, true, 22));
         for (String r : new String[]{"bored", "stressed", "notification", "habit"})
-            box.addView(button(Texts.get(store, "why." + r), surface, Color.WHITE, line, v -> { store.answerReason(app, r); uncover(); }));
-        box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, 0, v -> { store.answerReason(app, "skip"); uncover(); }));
+            box.addView(button(Texts.get(store, "why." + r), surface, Color.WHITE, line, v -> showIntentDuration(app, r)));
+        box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, 0, v -> showIntentDuration(app, "skip")));
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Color.BLACK);
+        scroll.addView(box, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        getSystemService(WindowManager.class).addView(scroll, new WindowManager.LayoutParams(-1, -1,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE));
+        cover = scroll;
+        coverKey = key;
+        muteMedia();
+    }
+
+    /** The user chooses a realistic time window before opening the app. */
+    private void showIntentDuration(String app, String reason) {
+        uncover();
+        boolean ar = "ar".equals(store.lang());
+        int muted = 0xFFA9A9AD, cyan = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(dp(24), dp(40), dp(24), dp(32));
+        box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        TextView brand = label("LAST PAGE", 12, cyan, true, 14);
+        brand.setLetterSpacing(0.25f);
+        box.addView(brand);
+        box.addView(label(Texts.get(store, "intent.duration.title"), 28, Color.WHITE, true, 12));
+        box.addView(label(Texts.get(store, "intent.duration.body", store.label(app)), 16, muted, false, 22));
+        for (int minutes : new int[]{5, 10, 15}) {
+            box.addView(button(Texts.get(store, "intent.duration.option", minutes), surface, Color.WHITE, line, v -> {
+                store.startIntentSession(app, reason, minutes);
+                countingApp = app;
+                uncover();
+            }));
+        }
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Color.BLACK);
+        scroll.addView(box, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        getSystemService(WindowManager.class).addView(scroll, new WindowManager.LayoutParams(-1, -1,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE));
+        cover = scroll;
+        coverKey = "intent-duration|" + app + "|" + store.lang();
+        muteMedia();
+    }
+
+    /** Keep the completion screen visible until the user leaves the covered app. */
+    private void coverIntentComplete(String app) {
+        String key = "intent-complete|" + app + "|" + store.lang();
+        if (cover != null && key.equals(coverKey)) return;
+        uncover();
+        boolean ar = "ar".equals(store.lang());
+        int muted = 0xFFA9A9AD, cyan = 0xFF25F4EE;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(dp(24), dp(40), dp(24), dp(32));
+        box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        TextView brand = label("LAST PAGE", 12, cyan, true, 18);
+        brand.setLetterSpacing(0.25f);
+        box.addView(brand);
+        box.addView(label(Texts.get(store, "intent.complete.title"), 30, Color.WHITE, true, 12));
+        box.addView(label(Texts.get(store, "intent.complete.body"), 16, muted, false, 24));
+        box.addView(button(Texts.get(store, "btn.close"), 0xFFFE2C55, Color.WHITE, 0,
+                v -> startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
+        box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, cyan, 0, v -> startActivity(
+                new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(Color.BLACK);

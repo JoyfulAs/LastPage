@@ -7,6 +7,12 @@ import org.junit.Test;
 public class RulesTest {
     private static final long MIN = 60_000L;
 
+    @Test public void delayedUsagePollsAreClampedWithoutNegativeTime() {
+        assertEquals(0L, usageDelta(-10));
+        assertEquals(500L, usageDelta(500));
+        assertEquals(2_500L, usageDelta(8_000));
+    }
+
     @Test public void noLimitChosenBlocksNothing() {
         assertFalse(limitReached(10 * MIN, 0, 1, 1, 5));
     }
