@@ -222,11 +222,13 @@ public class GuardService extends Service {
         for (int minutes : new int[]{5, 10, 15}) {
             box.addView(button(Texts.get(store, "intent.duration.option", minutes), surface, Color.WHITE, line, v -> {
                 store.startIntentSession(app, reason, minutes);
+                countingApp = app;
                 uncover();
             }));
         }
         box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, 0, v -> {
             store.startIntentSession(app, "skip", 5);
+            countingApp = app;
             uncover();
         }));
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
