@@ -123,6 +123,16 @@ final class Store {
         return sum;
     }
 
+    int appLimit(String id) { return p.getInt("appLimit." + id, 0); }
+    void setAppLimit(String id, int minutes) {
+        if (id == null || id.isEmpty() || minutes < 0 || minutes > 1440) return;
+        p.edit().putInt("appLimit." + id, minutes).apply();
+    }
+    boolean appLimitReached(String id) {
+        int minutes = appLimit(id);
+        return minutes > 0 && used(today(), id) >= minutes * 60_000L;
+    }
+
     void add(String id, long millis) {
         String d = today();
         SharedPreferences.Editor e = p.edit()
@@ -558,7 +568,11 @@ final class Store {
             JSONArray days = new JSONArray(), apps = new JSONArray(), lockedList = new JSONArray();
             for (String d : dayKeys) days.put(new JSONObject().put("day", d).put("t", times.get(d)));
             for (String id : ids) apps.put(new JSONObject().put("id", id).put("label", label(id)).put("locked", lockedIds.contains(id)).put("fixed", Rules.isMain(id)));
-            for (String pkg : locked()) lockedList.put(new JSONObject().put("pkg", pkg).put("label", label(Rules.idFor(pkg))));
+            for (String pkg : locked()) {
+                String id = Rules.idFor(pkg);
+                lockedList.put(new JSONObject().put("pkg", pkg).put("id", id).put("label", label(id))
+                        .put("appLimit", appLimit(id)).put("used", used(today(), id)));
+            }
 
             JSONObject first = new JSONObject();
             for (String id : new String[]{"TIKTOK", "INSTAGRAM", "YOUTUBE"})
