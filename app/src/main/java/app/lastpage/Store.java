@@ -486,7 +486,7 @@ final class Store {
     }
 
     private static boolean importable(String k) {
-        for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "msg.", "qd.", "notified.", "label.", "intent."})
+        for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "msg.", "qd.", "notified.", "label."})
             if (k.startsWith(x)) return true;
         return Arrays.asList("limit", "firstLimit", "sets", "firstCap", "lang", "locked", "changes", "events", "quests", "note",
                 "bedOn", "bedStart", "bedEnd", "firstDay", "best", "askWhy").contains(k);
