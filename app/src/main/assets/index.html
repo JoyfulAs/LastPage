@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Last Page</title>
 <style>
-:root{color-scheme:dark;--bg:#000;--surface:#161616;--ink:#fff;--muted:#a9a9ad;--line:#2f2f33;--red:#fe2c55;--cyan:#25f4ee}
+:root{color-scheme:dark;--bg:#090a0c;--surface:#131518;--ink:#f2f3f5;--muted:#9da2aa;--line:#292e35;--red:#d94b4b;--cyan:#25f4ee}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic',sans-serif;-webkit-font-smoothing:antialiased}
 #app{display:flex;flex-direction:column;height:100%}
@@ -12,15 +12,15 @@ h1{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.01em;margin:0
 h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:30px 0 10px}
 html[dir=rtl] h2{font-size:13px;letter-spacing:0;text-transform:none}
 p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
-button,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;min-width:0}
+button,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px;min-width:0}
 button{font-weight:500}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 button:disabled{opacity:.5}
-button.primary{background:var(--red);border-color:var(--red);font-weight:600;font-size:16px;width:100%}
+button.primary{background:var(--cyan);border-color:var(--cyan);font-weight:600;font-size:16px;width:100%}
 button.wide{width:100%}
 .top{display:flex;justify-content:flex-end;margin-bottom:8px}
 .top button{min-height:36px;padding:6px 14px;font-size:13px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
 .warn{border-color:var(--red)}
 .big{font-size:34px;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1.1}
 .over .big{color:var(--red)}
@@ -149,6 +149,8 @@ Object.assign(LANGS.en,{'nav.quests':'Quests','q.h':'Quests','q.body':'Plan tomo
 Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body':'خطّط لغدك الليلة وحدّد وقتًا لكل مهمة. تُحذف المهام المنجزة بعد يوم، وغير المنجزة بعد ستة أيام من تاريخها.',
 'q.ph':'المهمة','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت (اختياري)','q.add':'إضافة','q.empty':'لا توجد مهام.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
 'q.none':'لا توجد مهام مفتوحة لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'أدخل المهمة.'});
+Object.assign(LANGS.en,{'week.insight.less':'Your total time is down {p}% from the previous week. Keep the routines that helped.','week.insight.more':'Your total time is up {p}% from the previous week. Consider choosing one app-free period each day.','week.insight.same':'Your total time is close to the previous week. Small consistent changes are enough.','week.insight.peak':'Your busiest hour is {a}:00–{b}:00.'});
+Object.assign(LANGS.ar,{'week.insight.less':'انخفض وقتك الإجمالي {p}% مقارنة بالأسبوع السابق. حافظ على العادات التي ساعدتك.','week.insight.more':'زاد وقتك الإجمالي {p}% مقارنة بالأسبوع السابق. جرّب تخصيص فترة يومية بلا تطبيقات.','week.insight.same':'وقتك الإجمالي قريب من الأسبوع السابق. التغييرات الصغيرة المنتظمة كافية.','week.insight.peak':'أكثر ساعاتك استخدامًا من {a}:00 إلى {b}:00.'});
 Object.assign(LANGS.en,{'to':'to','sets.raiseonly':'The number of sets can only be raised today (minimum {n}). It can be lowered again tomorrow.','week.h':'Last 7 days','week.total':'Total time','week.avg':'Daily average','week.within':'Days within your limit','week.saved':'Time below limit','week.top':'Most used app','week.quests':'Quests completed','week.vs':'Change from previous week','week.less':'{p}% lower','week.more':'{p}% higher','week.same':'No significant change','week.nodata':'Not enough data yet.','plus.wait':'Wait {s}s...','notif.hint':'Quest reminders need notifications. Allow them if Android asks.'});
 Object.assign(LANGS.ar,{'to':'إلى','sets.raiseonly':'لا يمكن إلا زيادة عدد المجموعات اليوم (الحد الأدنى {n}). يمكنك تقليله غدًا.','week.h':'آخر 7 أيام','week.total':'إجمالي الوقت','week.avg':'المتوسط اليومي','week.within':'أيام ضمن حدّك','week.saved':'الوقت دون الحد','week.top':'التطبيق الأكثر استخدامًا','week.quests':'المهام المنجزة','week.vs':'التغيّر عن الأسبوع السابق','week.less':'أقل بنسبة {p}%','week.more':'أعلى بنسبة {p}%','week.same':'لا تغيّر ملحوظ','week.nodata':'لا توجد بيانات كافية بعد.','plus.wait':'انتظر {s} ث...','notif.hint':'تذكيرات المهام تحتاج إلى الإشعارات. اسمح بها إذا سأل أندرويد.'});
 Object.assign(LANGS.en,{
@@ -173,7 +175,7 @@ let lang='en';
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
 /* ---------- helpers ---------- */
-const PAL=['#25f4ee','#fe2c55','#ffffff','#f5a623','#a78bfa','#34c759','#ff7ab6','#8e8e93'];
+const PAL=['#25f4ee','#8e949d','#656b74','#d94b4b'];
 let tab='today',S,sig='',lastUpd='',ticks=0,picking=false,installed=[];
 const root=document.getElementById('app');
 const q=x=>root.querySelector(x);
@@ -337,7 +339,10 @@ function weekly(){
   const per={};w.forEach(d=>Object.keys(d.t).forEach(k=>per[k]=(per[k]||0)+d.t[k]));
   const top=Object.keys(per).sort((a,b)=>per[b]-per[a])[0];
   const qd=(S.questsDone||[]).slice(7).reduce((x,y)=>x+y,0);
-  let vs=t('week.same');if(P>0){const c=Math.round((T-P)/P*100);if(c<=-3)vs=t('week.less',{p:-c});else if(c>=3)vs=t('week.more',{p:c})}
+  let vs=t('week.same'),insight=t('week.insight.same');
+  if(P>0){const c=Math.round((T-P)/P*100);if(c<=-3){vs=t('week.less',{p:-c});insight=t('week.insight.less',{p:-c})}else if(c>=3){vs=t('week.more',{p:c});insight=t('week.insight.more',{p:c})}}
+  const hours=S.hours||[],peak=Math.max(...hours),peakAt=hours.indexOf(peak);
+  const pattern=peak>0?t('week.insight.peak',{a:pad2(peakAt),b:pad2((peakAt+1)%24)}):'';
   return `<h2>${t('week.h')}</h2><div class="card" style="margin-top:0">
   <div class="row"><span>${t('week.total')}</span><b>${dur(T)}</b></div>
   <div class="row"><span>${t('week.avg')}</span><b>${dur(T/7)}</b></div>
@@ -345,7 +350,8 @@ function weekly(){
   <div class="row"><span>${t('week.saved')}</span><b>${dur(saved)}</b></div>
   ${top&&per[top]>0?`<div class="row"><span>${t('week.top')}</span><b>${esc(labelOf(top)||top)}</b></div>`:''}
   <div class="row"><span>${t('week.quests')}</span><b>${qd}</b></div>
-  <div class="row"><span>${t('week.vs')}</span><b>${P>0?vs:'–'}</b></div></div>`;
+  <div class="row"><span>${t('week.vs')}</span><b>${P>0?vs:'–'}</b></div>
+  <p class="muted small" style="margin:12px 0 0">${esc(insight)} ${pattern?esc(pattern):''}</p></div>`;
 }
 function hoursCard(){
   const h=S.hours||[],tot=h.reduce((a,b)=>a+b,0);if(!tot)return '';
