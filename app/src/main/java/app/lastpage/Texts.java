@@ -5,6 +5,8 @@ import java.util.Locale;
 /** The few strings the phone itself shows outside the app screens, in English and Arabic. */
 final class Texts {
     private static final String[][] T = {
+        {"cover.app.title", "Daily limit reached for %s.", "تم بلوغ الحد اليومي لتطبيق %s."},
+        {"cover.app.body", "Your other app limits are unchanged. Open Last Page to review them.", "لم تتغير حدود التطبيقات الأخرى. افتح Last Page لمراجعتها."},
         {"cover.done.title", "Daily limit reached.", "تم بلوغ الحد اليومي."},
         {"cover.done.body", "Locked apps reopen at midnight.", "تُفتح التطبيقات المقفلة عند منتصف الليل."},
         {"cover.set.title", "Set %d of %d complete.", "اكتملت المجموعة %d من %d."},
