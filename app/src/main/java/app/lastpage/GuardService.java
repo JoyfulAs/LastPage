@@ -58,6 +58,11 @@ public class GuardService extends Service {
                 == AppOpsManager.MODE_ALLOWED;
     }
 
+    static long heartbeatAgeMs(Context c) {
+        long last = c.getSharedPreferences("guard_health", MODE_PRIVATE).getLong("heartbeat", 0);
+        return last == 0 ? Long.MAX_VALUE : Math.max(0, System.currentTimeMillis() - last);
+    }
+
     static void startIfAllowed(Context c) {
         if (hasUsageAccess(c) && Settings.canDrawOverlays(c)) c.startForegroundService(new Intent(c, GuardService.class));
     }
@@ -121,6 +126,7 @@ public class GuardService extends Service {
     }
 
     private void check() {
+        getSharedPreferences("guard_health", MODE_PRIVATE).edit().putLong("heartbeat", System.currentTimeMillis()).apply();
         long now = SystemClock.elapsedRealtime();
         long elapsed = Math.min(now - lastTick, 2 * TICK);
         lastTick = now;
@@ -142,6 +148,7 @@ public class GuardService extends Service {
         // "See messages" opens the app for a few minutes without counting.
         if (app.equals(passApp) && now < passUntil) { endSession(); uncover(); return; }
 
+        if (store.appLimitReached(app)) { endSession(); cover(app, false, "appLimit"); return; }
         if (store.limitReached()) {
             endSession();
             cover(app, false, null);
@@ -274,12 +281,14 @@ public class GuardService extends Service {
         brand.setLetterSpacing(0.25f);
         box.addView(brand);
 
-        String title = "bed".equals(special) ? Texts.get(store, "cover.bed.title")
+        String title = "appLimit".equals(special) ? Texts.get(store, "cover.app.title", store.label(app))
+                : "bed".equals(special) ? Texts.get(store, "cover.bed.title")
                 : "break".equals(special) ? Texts.get(store, "cover.break.title")
                 : first ? Texts.get(store, "cover.first.title", store.label(app))
                 : capped ? Texts.get(store, "cover.cap.title")
                 : moreSets ? Texts.get(store, "cover.set.title", unlocked, sets) : Texts.get(store, "cover.done.title");
-        String body = "bed".equals(special) ? Texts.get(store, "cover.bed.body", store.bedEnd())
+        String body = "appLimit".equals(special) ? Texts.get(store, "cover.app.body")
+                : "bed".equals(special) ? Texts.get(store, "cover.bed.body", store.bedEnd())
                 : "break".equals(special) ? Texts.get(store, "cover.break.body", Store.hm(store.breakUntil()))
                 : first ? Texts.get(store, "cover.first.body")
                 : capped ? Texts.get(store, "cover.cap.body", unlocked)
