@@ -148,9 +148,9 @@ public class GuardService extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         for (org.json.JSONObject q : store.dueReminders()) {
             long id = q.optLong("id");
-            store.markReminded(id);
             if (!nm.areNotificationsEnabled()) continue;
-            nm.notify((int) (id % 100000) + 100, new Notification.Builder(this, "quests")
+            try {
+                nm.notify((int) (id % 100000) + 100, new Notification.Builder(this, "quests")
                     .setSmallIcon(R.drawable.icon)
                     .setContentTitle(Texts.get(store, "notif.quest"))
                     .setContentText(q.optString("text"))
@@ -158,6 +158,10 @@ public class GuardService extends Service {
                     .setContentIntent(PendingIntent.getActivity(this, 1,
                             new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
                     .build());
+                store.markReminded(id);
+            } catch (SecurityException ignored) {
+                // Keep the reminder pending; it can be retried if notification access returns.
+            }
         }
     }
 
