@@ -175,7 +175,7 @@ let lang='en';
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
 /* ---------- helpers ---------- */
-const PAL=['#25f4ee','#fe2c55','#ffffff','#f5a623','#a78bfa','#34c759','#ff7ab6','#8e8e93'];
+const PAL=['#3478d4','#d94b4b','#ffffff','#f5a623','#a78bfa','#34c759','#ff7ab6','#8e8e93'];
 let tab='today',S,sig='',lastUpd='',ticks=0,picking=false,installed=[];
 const root=document.getElementById('app');
 const q=x=>root.querySelector(x);
