@@ -419,7 +419,7 @@ final class Store {
     boolean askWhy() { return p.getBoolean("askWhy", true); }
     void setAskWhy(boolean on) { p.edit().putBoolean("askWhy", on).apply(); }
 
-    private String intentKey(String id) { return "intent." + today() + "." + id; }
+    private String intentKey(String id) { return "intent." + id; }
 
     /** Each foreground visit starts with an intentional session, then ends when the app is left. */
     boolean reasonAsked(String id) {
