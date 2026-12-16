@@ -111,7 +111,7 @@ public class GuardService extends Service {
 
     private void check() {
         long now = SystemClock.elapsedRealtime();
-        long elapsed = Math.min(now - lastTick, 2 * TICK);
+        long elapsed = Rules.usageDelta(now - lastTick);
         lastTick = now;
 
         if (!hasUsageAccess(this) || !Settings.canDrawOverlays(this)) { stopSelf(); return; }
