@@ -40,7 +40,7 @@ import android.widget.Toast;
  * used up (Display over other apps). It never sees what is on screen.
  */
 public class GuardService extends Service {
-    private static final long TICK = 500, MESSAGE_PASS = 3 * 60_000L;
+    private static final long TICK = 500, MESSAGE_PASS = 3 * 60_000L, USAGE_EVENT_OVERLAP = 60_000L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
     private String front;
@@ -101,7 +101,7 @@ public class GuardService extends Service {
         // Re-read a generous overlap: Android/OEMs can deliver usage events late.
         // The first query looks further back so protection also works when the service
         // starts while a protected app is already open.
-        long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : now - 60_000L;
+        long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : now - USAGE_EVENT_OVERLAP;
         UsageEvents events = getSystemService(UsageStatsManager.class).queryEvents(from, now);
         UsageEvents.Event e = new UsageEvents.Event();
         while (events != null && events.hasNextEvent()) {
