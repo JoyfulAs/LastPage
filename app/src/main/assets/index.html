@@ -349,7 +349,7 @@ function weekly(){
   return `<h2>${t('week.h')}</h2><div class="card" style="margin-top:0">
   <div class="row"><span>${t('week.total')}</span><b>${dur(T)}</b></div>
   <div class="row"><span>${t('week.avg')}</span><b>${dur(T/7)}</b></div>
-  <div class="row"><span>${t('week.within')}</span><b>${within} / 7</b></div>
+  <div class="row"><span>${t('week.within')}</span><b>${within} / ${active}</b></div>
   <div class="row"><span>${t('week.saved')}</span><b>${dur(saved)}</b></div>
   ${top&&per[top]>0?`<div class="row"><span>${t('week.top')}</span><b>${esc(labelOf(top)||top)}</b></div>`:''}
   <div class="row"><span>${t('week.quests')}</span><b>${qd}</b></div>
