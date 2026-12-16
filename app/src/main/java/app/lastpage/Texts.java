@@ -47,6 +47,11 @@ final class Texts {
         {"btn.plus", "Add 5 minutes", "إضافة 5 دقائق"},
         {"btn.open", "Open Last Page", "فتح Last Page"},
         {"toast.tiktok", "Open Inbox. Messages are available for 3 minutes.", "افتح صندوق الوارد. الرسائل متاحة لمدة 3 دقائق."},
+        {"intent.duration.title", "Set an intention.", "حدّد نيتك."},
+        {"intent.duration.body", "How long do you intend to stay in %s?", "كم من الوقت تنوي البقاء في %s؟"},
+        {"intent.duration.option", "%d minutes", "%d دقائق"},
+        {"intent.complete.title", "Session complete.", "انتهت الجلسة."},
+        {"intent.complete.body", "You chose a time for this visit. Pause here, then decide what comes next.", "حدّدت وقتًا لهذه الزيارة. توقّف هنا قليلًا ثم قرّر ما تريد فعله."},
         {"notif.title", "Last Page is monitoring usage", "Last Page يراقب الاستخدام"},
     };
 
