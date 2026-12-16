@@ -1,9 +1,5 @@
 name: Build APK
 on:
-  push:
-    branches: [less-access, stability-intelligence-intentional-consistency]
-  pull_request:
-    branches: [less-access]
   workflow_dispatch:
 permissions:
   contents: write
@@ -43,5 +39,4 @@ jobs:
         with: { name: LastPageLite-apk, path: LastPageLite.apk }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          V=$(printf "v0.%02d" "$GITHUB_RUN_NUMBER")
-          gh release create "lite-$GITHUB_RUN_NUMBER" LastPageLite.apk --title "Last Page Lite $V" --notes "Debug APK for testing." --target "$GITHUB_SHA"
+          gh release create "lite-31" LastPageLite.apk --title "Last Page Lite v0.31" --notes "APK release. Version increments only for app updates." --target "$GITHUB_SHA"
