@@ -340,8 +340,16 @@ public class GuardService extends Service {
         // Never trust a stale View reference as proof that the lock screen is still visible.
         if (cover != null && (!cover.isAttachedToWindow() || !cover.isShown())) {
             if (waitTimer != null) { waitTimer.cancel(); waitTimer = null; }
+            View staleCover = cover;
             cover = null;
             coverKey = null;
+            if (staleCover.isAttachedToWindow()) {
+                try {
+                    getSystemService(WindowManager.class).removeView(staleCover);
+                } catch (IllegalArgumentException ignored) {
+                    // The system may have detached it between the visibility check and removal.
+                }
+            }
         }
         if (cover != null && key.equals(coverKey)) {
             muteMedia();
