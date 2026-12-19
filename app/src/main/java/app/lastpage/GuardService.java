@@ -9,6 +9,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
+import android.app.usage.UsageStats;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -33,6 +34,7 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.List;
 import android.widget.Toast;
 
 /**
@@ -41,10 +43,13 @@ import android.widget.Toast;
  */
 public class GuardService extends Service {
     private static final long TICK = 500, MESSAGE_PASS = 3 * 60_000L, USAGE_EVENT_OVERLAP = 60_000L;
+    private static final long FRONT_EVENT_STALE_MS = 1_000L, FRONT_STATS_CHECK_INTERVAL = 1_000L;
+    private static final long EXIT_CONFIRM_MS = 1_200L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
     private String front;
-    private long queriedUntil, frontEventTime, lastTick, passUntil;
+    private long queriedUntil, frontEventTime, lastTick, passUntil, lastUsageStatsCheck, pendingExitSince;
+    private String pendingExitPackage;
     private String countingApp, coverKey, passApp;
     private View cover;
     private android.os.CountDownTimer waitTimer;
@@ -100,29 +105,71 @@ public class GuardService extends Service {
         super.onDestroy();
     }
 
-    /** The package of the most recently resumed screen. */
+    /**
+     * The package of the most recently resumed screen. UsageEvents is the primary signal.
+     * Some OEM builds delay or omit a resume event when returning to an already-open task,
+     * so recent visible-app UsageStats provide a second signal when the event stream goes stale.
+     */
     private String frontPackage() {
         long now = System.currentTimeMillis();
-        // Re-read a generous overlap: Android/OEMs can deliver usage events late.
-        // The first query looks further back so protection also works when the service
-        // starts while a protected app is already open.
         long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : now - USAGE_EVENT_OVERLAP;
         UsageEvents events = getSystemService(UsageStatsManager.class).queryEvents(from, now);
         UsageEvents.Event e = new UsageEvents.Event();
+        long newestTime = frontEventTime;
+        String newestPackage = front;
+
         while (events != null && events.hasNextEvent()) {
             events.getNextEvent(e);
             int type = e.getEventType();
             boolean resumed = type == UsageEvents.Event.MOVE_TO_FOREGROUND;
-            // Android 10+ also reports ACTIVITY_RESUMED. Some devices primarily emit this.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
                     && type == UsageEvents.Event.ACTIVITY_RESUMED) resumed = true;
-            if (resumed && e.getTimeStamp() >= frontEventTime) {
-                front = e.getPackageName();
-                frontEventTime = e.getTimeStamp();
+            if (resumed && e.getPackageName() != null && e.getTimeStamp() >= newestTime) {
+                newestTime = e.getTimeStamp();
+                newestPackage = e.getPackageName();
             }
         }
+
+        if (newestPackage != null && newestTime >= frontEventTime) {
+            front = newestPackage;
+            frontEventTime = newestTime;
+        }
         queriedUntil = now;
+
+        long elapsedNow = SystemClock.elapsedRealtime();
+        if ((frontEventTime == 0 || now - frontEventTime > FRONT_EVENT_STALE_MS)
+                && elapsedNow - lastUsageStatsCheck >= FRONT_STATS_CHECK_INTERVAL) {
+            lastUsageStatsCheck = elapsedNow;
+            refreshFrontFromUsageStats(now);
+        }
         return front;
+    }
+
+    /** Fallback for OEMs that do not promptly deliver ACTIVITY_RESUMED on task re-entry. */
+    private void refreshFrontFromUsageStats(long now) {
+        try {
+            UsageStatsManager manager = getSystemService(UsageStatsManager.class);
+            List<UsageStats> stats = manager.queryUsageStats(
+                    UsageStatsManager.INTERVAL_DAILY, now - 6 * 60 * 60 * 1000L, now);
+            if (stats == null) return;
+
+            long newestTime = frontEventTime;
+            String newestPackage = front;
+            for (UsageStats stat : stats) {
+                long visibleAt = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                        ? stat.getLastTimeVisible() : stat.getLastTimeUsed();
+                if (visibleAt > newestTime && visibleAt <= now + 2_000L) {
+                    newestTime = visibleAt;
+                    newestPackage = stat.getPackageName();
+                }
+            }
+            if (newestPackage != null && newestTime > frontEventTime) {
+                front = newestPackage;
+                frontEventTime = newestTime;
+            }
+        } catch (RuntimeException ignored) {
+            // UsageEvents remains the primary source; a missing fallback must not stop the guard.
+        }
     }
 
     private void check() {
@@ -138,7 +185,17 @@ public class GuardService extends Service {
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         String pkg = screenOn ? frontPackage() : null;
         String app = pkg != null && store.locked().contains(pkg) ? Rules.idFor(pkg) : null;
-        if (app == null) { endSession(); uncover(); return; }
+        if (app == null) {
+            // Do not drop an active cover on a single stale/transition foreground sample.
+            if (screenOn && cover != null && holdCoverForExit(pkg, now)) return;
+            pendingExitPackage = null;
+            pendingExitSince = 0;
+            endSession();
+            uncover();
+            return;
+        }
+        pendingExitPackage = null;
+        pendingExitSince = 0;
         if (countingApp != null && !app.equals(countingApp)) endSession();
 
         // A break or the bedtime lock beats everything, including "See messages".
@@ -159,6 +216,20 @@ public class GuardService extends Service {
         uncover();
         if (app.equals(countingApp)) store.add(app, elapsed);
         countingApp = app;
+    }
+
+    /**
+     * A non-locked foreground app must remain the reported app briefly before the cover is removed.
+     * This absorbs one-off launcher/system-window samples while switching back to a locked app.
+     */
+    private boolean holdCoverForExit(String pkg, long now) {
+        String candidate = pkg == null ? "" : pkg;
+        if (!candidate.equals(pendingExitPackage)) {
+            pendingExitPackage = candidate;
+            pendingExitSince = now;
+            return true;
+        }
+        return now - pendingExitSince < EXIT_CONFIRM_MS;
     }
 
     /** A notification at the time chosen for each of today's unfinished quests. Needs the notification permission. */
@@ -265,7 +336,17 @@ public class GuardService extends Service {
         for (org.json.JSONObject q : quests) qkey.append(q.optLong("id")).append(',');
         boolean capped = special == null && !first && store.capped();
         String key = app + "|" + capped + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + special + "|" + store.note() + "|" + store.messagesLeft() + "|" + qkey;
-        if (cover != null && key.equals(coverKey)) return;
+        // Android can detach an application-overlay window during task transitions.
+        // Never trust a stale View reference as proof that the lock screen is still visible.
+        if (cover != null && (!cover.isAttachedToWindow() || !cover.isShown())) {
+            if (waitTimer != null) { waitTimer.cancel(); waitTimer = null; }
+            cover = null;
+            coverKey = null;
+        }
+        if (cover != null && key.equals(coverKey)) {
+            muteMedia();
+            return;
+        }
         uncover();
 
         boolean ar = "ar".equals(store.lang());
@@ -440,8 +521,9 @@ public class GuardService extends Service {
     private void muteMedia() {
         try {
             AudioManager am = getSystemService(AudioManager.class);
-            if (mutedByUs || am.isStreamMute(AudioManager.STREAM_MUSIC)) return;
-            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+            boolean alreadyMuted = am.isStreamMute(AudioManager.STREAM_MUSIC);
+            if (!mutedByUs && alreadyMuted) return; // Do not claim a mute set by the user.
+            if (!alreadyMuted) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
             mutedByUs = true;
             store.setMutedByUs(true);
         } catch (RuntimeException e) { /* the block screen still covers the video */ }
@@ -457,12 +539,21 @@ public class GuardService extends Service {
 
     private void uncover() {
         if (waitTimer != null) { waitTimer.cancel(); waitTimer = null; }
-        if (cover == null) return;
-        unmuteMedia();
-        getSystemService(WindowManager.class).removeView(cover);
+        View oldCover = cover;
         cover = null;
         coverKey = null;
-        if (focus != null) getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
+        if (oldCover != null && oldCover.isAttachedToWindow()) {
+            try {
+                getSystemService(WindowManager.class).removeView(oldCover);
+            } catch (IllegalArgumentException ignored) {
+                // Android may already have detached the window during a task transition.
+            }
+        }
+        unmuteMedia();
+        if (focus != null) {
+            try { getSystemService(AudioManager.class).abandonAudioFocusRequest(focus); }
+            catch (RuntimeException ignored) { }
+        }
         focus = null;
     }
 }
