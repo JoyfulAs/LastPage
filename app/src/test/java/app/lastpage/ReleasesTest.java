@@ -14,15 +14,16 @@ public class ReleasesTest {
                 .put("assets", new JSONArray().put(asset));
     }
 
-    @Test public void guardFixChoosesHighestCompatibleVersionRegardlessOfListOrder() throws Exception {
+    @Test public void guardFixChoosesHighestCompatibleVersionAndDisplaysV032() throws Exception {
         JSONArray releases = new JSONArray()
                 .put(release("guardfix-35", "LastPageLite-v0.35-GuardFix.apk", "https://example.test/35.apk"))
-                .put(release("guardfix-37", "LastPageLite-v0.37-GuardFix.apk", "https://example.test/37.apk"))
+                .put(release("guardfix-38", "LastPageLite-v0.32-GuardFix.apk", "https://example.test/32.apk"))
                 .put(release("guardfix-36", "LastPageLite-v0.36-GuardFix.apk", "https://example.test/36.apk"));
-        Releases.Pick pick = Releases.pick(releases.toString(), 35, true);
+        Releases.Pick pick = Releases.pick(releases.toString(), 37, true);
         assertNotNull(pick);
-        assertEquals(37, pick.version);
-        assertEquals("https://example.test/37.apk", pick.apkUrl);
+        assertEquals(38, pick.version);
+        assertEquals("v0.32", pick.displayVersion);
+        assertEquals("https://example.test/32.apk", pick.apkUrl);
     }
 
     @Test public void guardFixDoesNotOfferLiteOrTestTrackPackages() throws Exception {
@@ -34,13 +35,13 @@ public class ReleasesTest {
 
     @Test public void guardFixRequiresItsMatchingVersionedAsset() throws Exception {
         JSONArray releases = new JSONArray()
-                .put(release("guardfix-36", "LastPageLite.apk", "https://example.test/wrong-package.apk"));
+                .put(release("guardfix-38", "LastPageLite.apk", "https://example.test/wrong-package.apk"));
         assertNull(Releases.pick(releases.toString(), 35, true));
     }
 
     @Test public void liteTrackStillUsesItsOwnNewestRelease() throws Exception {
         JSONArray releases = new JSONArray()
-                .put(release("guardfix-37", "LastPageLite-v0.37-GuardFix.apk", "https://example.test/guard.apk"))
+                .put(release("guardfix-38", "LastPageLite-v0.32-GuardFix.apk", "https://example.test/guard.apk"))
                 .put(release("lite-32", "LastPageLite.apk", "https://example.test/32.apk"))
                 .put(release("lite-34", "LastPageLite.apk", "https://example.test/34.apk"));
         Releases.Pick pick = Releases.pick(releases.toString(), 32, false);

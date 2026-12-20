@@ -36,14 +36,14 @@ jobs:
         run: gradle --no-daemon testDebugUnitTest assembleDebug
         env: { KEY_PASSWORD: lastpage-key }
       - name: Prepare APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk LastPageLite-v0.37-GuardFix.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk LastPageLite-v0.32-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.37-GuardFix-apk
-          path: LastPageLite-v0.37-GuardFix.apk
+          name: LastPageLite-v0.32-GuardFix-apk
+          path: LastPageLite-v0.32-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-37" LastPageLite-v0.37-GuardFix.apk \
-            --title "Last Page Lite v0.37 — Foreground Guard Test" \
-            --notes "Separate-install test APK (application id app.lastpage.lite.guardfix). It does not replace or modify the existing Last Page installation. Uses event-only foreground monitoring: the accessibility service reads the active app package name only and does not retrieve screen content. Enable Usage access, Display over other apps, and Last Page foreground monitoring before testing. The signing key is cached for subsequent builds on this branch." \
+          gh release create "guardfix-38" LastPageLite-v0.32-GuardFix.apk \
+            --title "Last Page Lite v0.32 — Foreground Guard Test" \
+            --notes "Separate-install test APK (application id app.lastpage.lite.guardfix). It does not replace or modify the existing Last Page installation. Restores the v0.31 permission model: Usage access and Display over other apps. No Accessibility service is included. The signing key is cached for subsequent builds on this branch." \
             --target "$GITHUB_SHA"
