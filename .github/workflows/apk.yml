@@ -45,8 +45,8 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-${{ env.BUILD_KIND }}-apk
-          path: ${{ env.BUILD_KIND == 'test' && 'LastPageLite-Test.apk' || 'LastPageLite.apk' }}
+          name: LastPageLite-v0.34-apk
+          path: LastPageLite*.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           if [ "$BUILD_KIND" = "test" ]; then
