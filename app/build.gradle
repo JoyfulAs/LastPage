@@ -22,7 +22,10 @@ android {
         versionName '0.34'
     }
     buildTypes {
-        debug { if (keystore) signingConfig signingConfigs.shared }
+        debug {
+            if (keystore) signingConfig signingConfigs.shared
+            else applicationIdSuffix '.test' // Separate install when the original release key is unavailable.
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
