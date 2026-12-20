@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="foreground_monitor_title">Last Page foreground monitor</string>
+    <string name="foreground_monitor_description">Detects which app is open using window-state events only. It does not retrieve screen content, text, or messages.</string>
+</resources>
