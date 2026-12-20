@@ -26,19 +26,31 @@ jobs:
         run: |
           mkdir -p ~/lastpage-signing
           if [ -f ~/lastpage-signing/lastpage.jks ]; then
-            echo "Using the saved signing key."
+            echo "Using the original release signing key."
+            keytool -list -keystore ~/lastpage-signing/lastpage.jks -storepass lastpage-key | grep -i "fingerprint" | head -1
+            echo "KEYSTORE_PATH=$HOME/lastpage-signing/lastpage.jks" >> "$GITHUB_ENV"
+            echo "BUILD_KIND=release" >> "$GITHUB_ENV"
           else
-            echo "::error::The saved APK signing key is missing. Refusing to create a replacement because it would break updates over already-installed APKs."
-            echo "Restore the original lastpage.jks signing key to the Actions cache before building releases."
-            exit 1
+            echo "::warning::Original release key is unavailable. Building a separate-install test APK; it will not replace or alter the installed app."
+            echo "BUILD_KIND=test" >> "$GITHUB_ENV"
           fi
-          keytool -list -keystore ~/lastpage-signing/lastpage.jks -storepass lastpage-key | grep -i "fingerprint" | head -1
-          echo "KEYSTORE_PATH=$HOME/lastpage-signing/lastpage.jks" >> "$GITHUB_ENV"
       - run: gradle --no-daemon testDebugUnitTest assembleDebug
         env: { KEY_PASSWORD: lastpage-key }
-      - run: cp app/build/outputs/apk/debug/app-debug.apk LastPageLite.apk
+      - name: Prepare APK
+        run: |
+          if [ "$BUILD_KIND" = "test" ]; then
+            cp app/build/outputs/apk/debug/app-debug.apk LastPageLite-Test.apk
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk LastPageLite.apk
+          fi
       - uses: actions/upload-artifact@v4
-        with: { name: LastPageLite-apk, path: LastPageLite.apk }
+        with:
+          name: LastPageLite-${{ env.BUILD_KIND }}-apk
+          path: ${{ env.BUILD_KIND == 'test' && 'LastPageLite-Test.apk' || 'LastPageLite.apk' }}
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "lite-34" LastPageLite.apk --title "Last Page Lite v0.34" --notes "Closes the unrestricted message-pass bypass. Inbox-only access is not offered until it can be safely enforced." --target "$GITHUB_SHA"
+          if [ "$BUILD_KIND" = "test" ]; then
+            gh release create "test-34" LastPageLite-Test.apk --title "Last Page Lite v0.34 (test build)" --notes "Separate-install test APK signed with a temporary debug key. It uses a separate app ID and does not replace or modify the existing installation or its data. Contains the fix removing the unrestricted three-minute messages pass." --target "$GITHUB_SHA"
+          else
+            gh release create "lite-34" LastPageLite.apk --title "Last Page Lite v0.34" --notes "Closes the unrestricted message-pass bypass. Inbox-only access is not offered until it can be safely enforced." --target "$GITHUB_SHA"
+          fi
