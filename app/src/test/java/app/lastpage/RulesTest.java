@@ -54,6 +54,30 @@ public class RulesTest {
         assertEquals("com.whatsapp", idFor("com.whatsapp"));
     }
 
+    @Test public void freshAccessibilityForegroundWinsOverStaleUsageStats() {
+        long now = 50_000L;
+        assertEquals("com.zhiliaoapp.musically", preferAccessibilityForeground(
+                "com.zhiliaoapp.musically", now, 1_000_000L, 1_000_000L, now - 5_000L,
+                "com.android.launcher"));
+    }
+
+    @Test public void newerUsageEventWinsOverOlderAccessibilitySample() {
+        assertEquals("com.android.launcher", preferAccessibilityForeground(
+                "com.zhiliaoapp.musically", 40_000L, 1_000_000L, 1_000_000L, 40_001L,
+                "com.android.launcher"));
+    }
+
+    @Test public void accessibilitySampleFromPreviousBootIsIgnored() {
+        assertEquals("com.android.launcher", preferAccessibilityForeground(
+                "com.zhiliaoapp.musically", 40_000L, 900_000L, 1_000_000L, 0,
+                "com.android.launcher"));
+    }
+
+    @Test public void missingAccessibilitySampleUsesUsageStatsFallback() {
+        assertEquals("com.android.launcher", preferAccessibilityForeground(
+                null, 0, 1_000_000L, 1_000_000L, 40_001L, "com.android.launcher"));
+    }
+
     @Test public void releaseTags() {
         assertEquals(12, liteVersion("lite-12"));
         assertEquals(-1, liteVersion("build-3"));
