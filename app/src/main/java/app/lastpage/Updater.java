@@ -21,7 +21,7 @@ import org.json.JSONObject;
  * Messages are sent as keys so the screen can show them in the chosen language.
  */
 final class Updater {
-    private static final String API = "https://api.github.com/repos/JoyfulAs/LastPage/releases?per_page=20";
+    private static final String API = "https://api.github.com/repos/JoyfulAs/LastPage/releases?per_page=100";
     private static volatile JSONObject state = make("idle", "", "", -1, "");
     private static volatile Releases.Pick found;
     /** True while the user is in Android's settings turning on "install unknown apps" for this app. */
@@ -79,7 +79,7 @@ final class Updater {
                     for (int n; (n = in.read(buf)) > 0; ) body.append(new String(buf, 0, n, "UTF-8"));
                 }
                 long current = currentCode(c);
-                Releases.Pick pick = Releases.pick(body.toString(), current);
+                Releases.Pick pick = Releases.pick(body.toString(), current, c.getPackageName().endsWith(".guardfix"));
                 if (pick == null) { set("none", "none", String.format("v0.%02d", current)); return; }
                 found = pick;
                 set("found", "", "");

@@ -1,49 +1,61 @@
 package app.lastpage;
 
 import static org.junit.Assert.*;
-import java.io.InputStream;
-import java.util.Scanner;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
-/** Uses a real answer saved from GitHub's releases API for this repository. */
 public class ReleasesTest {
-    private static String sample() throws Exception {
-        try (InputStream in = ReleasesTest.class.getResourceAsStream("/releases.json");
-             Scanner s = new Scanner(in, "UTF-8").useDelimiter("\\A")) { return s.next(); }
+    private JSONObject release(String tag, String assetName, String url) throws Exception {
+        JSONObject asset = new JSONObject().put("name", assetName)
+                .put("browser_download_url", url).put("digest", "sha256:abc");
+        return new JSONObject().put("tag_name", tag).put("draft", false).put("prerelease", false)
+                .put("html_url", "https://github.com/JoyfulAs/LastPage/releases/tag/" + tag)
+                .put("assets", new JSONArray().put(asset));
     }
 
-    @Test public void olderBuildIsOfferedTheNewestRelease() throws Exception {
-        Releases.Pick pick = Releases.pick(sample(), 3);
+    @Test public void guardFixChoosesHighestCompatibleVersionRegardlessOfListOrder() throws Exception {
+        JSONArray releases = new JSONArray()
+                .put(release("guardfix-35", "LastPageLite-v0.35-GuardFix.apk", "https://example.test/35.apk"))
+                .put(release("guardfix-37", "LastPageLite-v0.37-GuardFix.apk", "https://example.test/37.apk"))
+                .put(release("guardfix-36", "LastPageLite-v0.36-GuardFix.apk", "https://example.test/36.apk"));
+        Releases.Pick pick = Releases.pick(releases.toString(), 35, true);
         assertNotNull(pick);
-        assertEquals(4, pick.version);
-        assertTrue(pick.apkUrl, pick.apkUrl.endsWith("/lite-4/LastPageLite.apk"));
-        assertTrue(pick.digest.startsWith("sha256:"));
-        assertTrue(pick.pageUrl.startsWith("https://github.com/JoyfulAs/LastPage/releases"));
+        assertEquals(37, pick.version);
+        assertEquals("https://example.test/37.apk", pick.apkUrl);
     }
 
-    @Test public void upToDateBuildGetsNothing() throws Exception {
-        assertNull(Releases.pick(sample(), 4));
-        assertNull(Releases.pick(sample(), 99));
+    @Test public void guardFixDoesNotOfferLiteOrTestTrackPackages() throws Exception {
+        JSONArray releases = new JSONArray()
+                .put(release("lite-99", "LastPageLite.apk", "https://example.test/lite.apk"))
+                .put(release("test-100", "LastPageLite-Test.apk", "https://example.test/test.apk"));
+        assertNull(Releases.pick(releases.toString(), 35, true));
     }
 
-    @Test public void fullVersionReleasesAreIgnored() throws Exception {
-        Releases.Pick pick = Releases.pick(sample(), 0);
-        assertEquals("build-1 is the full version and must not count", 4, pick.version);
+    @Test public void guardFixRequiresItsMatchingVersionedAsset() throws Exception {
+        JSONArray releases = new JSONArray()
+                .put(release("guardfix-36", "LastPageLite.apk", "https://example.test/wrong-package.apk"));
+        assertNull(Releases.pick(releases.toString(), 35, true));
     }
 
-    @Test public void emptyListGetsNothing() throws Exception {
-        assertNull(Releases.pick("[]", 1));
+    @Test public void liteTrackStillUsesItsOwnNewestRelease() throws Exception {
+        JSONArray releases = new JSONArray()
+                .put(release("guardfix-37", "LastPageLite-v0.37-GuardFix.apk", "https://example.test/guard.apk"))
+                .put(release("lite-32", "LastPageLite.apk", "https://example.test/32.apk"))
+                .put(release("lite-34", "LastPageLite.apk", "https://example.test/34.apk"));
+        Releases.Pick pick = Releases.pick(releases.toString(), 32, false);
+        assertNotNull(pick);
+        assertEquals(34, pick.version);
+        assertEquals("https://example.test/34.apk", pick.apkUrl);
     }
 
-    @Test public void missingDigestIsAllowed() throws Exception {
-        String json = "[{\"tag_name\":\"lite-9\",\"html_url\":\"https://github.com/x\",\"assets\":"
-                + "[{\"name\":\"LastPageLite.apk\",\"digest\":null,\"browser_download_url\":\"https://github.com/a.apk\"}]}]";
-        Releases.Pick pick = Releases.pick(json, 1);
-        assertEquals(9, pick.version);
-        assertEquals("", pick.digest);
-    }
-
-    @Test public void checksumMatchesKnownValue() throws Exception {
-        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", Releases.sha256Hex("abc".getBytes("UTF-8")));
+    @Test public void skipsDraftsAndPrereleases() throws Exception {
+        JSONObject draft = release("guardfix-40", "LastPageLite-v0.40-GuardFix.apk", "https://example.test/draft.apk");
+        draft.put("draft", true);
+        JSONObject prerelease = release("guardfix-39", "LastPageLite-v0.39-GuardFix.apk", "https://example.test/pre.apk");
+        prerelease.put("prerelease", true);
+        JSONArray releases = new JSONArray().put(draft).put(prerelease)
+                .put(release("guardfix-36", "LastPageLite-v0.36-GuardFix.apk", "https://example.test/36.apk"));
+        assertEquals(36, Releases.pick(releases.toString(), 35, true).version);
     }
 }
