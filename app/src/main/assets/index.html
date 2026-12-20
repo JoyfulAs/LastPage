@@ -381,7 +381,7 @@ function paintUpd(){
   if(key===lastUpd)return;lastUpd=key;
   const msg=u.key?`<p class="${u.phase==='error'||u.phase==='needperm'?'up':'muted'}">${esc(t('upd.'+u.key,{a:u.arg}))}</p>`:'';
   const again=`<button class="wide" id="chk" style="margin-top:8px">${t('upd.check')}</button>`;
-  const install=u.version>0?`<p><b>${t('upd.available',{v:ver(u.version)})}</b></p><button class="primary" id="inst">${t('upd.install')}</button><button class="wide" id="gh" style="margin-top:8px">${t('upd.gh')}</button>`:'';
+  const install=u.version>0?`<p><b>${t('upd.available',{v:(u.displayVersion||ver(u.version))})}</b></p><button class="primary" id="inst">${t('upd.install')}</button><button class="wide" id="gh" style="margin-top:8px">${t('upd.gh')}</button>`:'';
   const html={
     idle:again,
     checking:msg,
@@ -435,7 +435,7 @@ function settings(){
   ${picking?`<input id="q" type="text" placeholder="${esc(t('apps.search'))}" aria-label="${esc(t('apps.search'))}"><div id="pl"></div>`:''}
   <h2>${t('lang.h')}</h2><div class="chips">${['en','ar'].map(l=>`<button data-lg="${l}" ${lang===l?'aria-current="true" class="primary"':''}>${t('lang.'+l)}</button>`).join('')}</div>
   <h2>${t('bk.h')}</h2><p class="muted small">${t('bk.body')}</p><button class="wide" id="bkexp">${t('bk.export')}</button><div id="bkout"></div>
-  <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:ver(S.versionCode)})}</p><div id="upd"></div>`);
+  <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:('v'+S.versionName)})}</p><div id="upd"></div>`);
   bindPicker();
   q('#guardrepair').onclick=()=>{Android.restartGuard();setTimeout(()=>refresh(),800)};
   root.querySelectorAll('[data-applimit-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.applimitSave;const input=[...root.querySelectorAll('[data-applimit-value]')].find(x=>x.dataset.applimitValue===id);const n=Number(input.value);if(!Number.isInteger(n)||n<0||n>1440){input.focus();return}Android.setAppLimit(id,n);refresh()});
