@@ -10,7 +10,6 @@ import android.app.Service;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
 import android.app.usage.UsageStats;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
@@ -19,7 +18,6 @@ import android.graphics.PixelFormat;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -35,22 +33,21 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.util.List;
-import android.widget.Toast;
 
 /**
  * Asks Android which app is in front (Usage access) and covers your locked apps once the limit is
  * used up (Display over other apps). It never sees what is on screen.
  */
 public class GuardService extends Service {
-    private static final long TICK = 500, MESSAGE_PASS = 3 * 60_000L, USAGE_EVENT_OVERLAP = 60_000L;
+    private static final long TICK = 500, USAGE_EVENT_OVERLAP = 60_000L;
     private static final long FRONT_EVENT_STALE_MS = 1_000L, FRONT_STATS_CHECK_INTERVAL = 1_000L;
     private static final long EXIT_CONFIRM_MS = 1_200L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
     private String front;
-    private long queriedUntil, frontEventTime, lastTick, passUntil, lastUsageStatsCheck, pendingExitSince;
+    private long queriedUntil, frontEventTime, lastTick, lastUsageStatsCheck, pendingExitSince;
     private String pendingExitPackage;
-    private String countingApp, coverKey, passApp;
+    private String countingApp, coverKey;
     private View cover;
     private android.os.CountDownTimer waitTimer;
     private long lastReminderCheck, lastWidget;
@@ -202,9 +199,6 @@ public class GuardService extends Service {
         if (store.breakNow()) { endSession(); cover(app, false, "break"); return; }
         if (store.bedtimeNow()) { endSession(); cover(app, false, "bed"); return; }
 
-        // "See messages" opens the app for a few minutes without counting.
-        if (app.equals(passApp) && now < passUntil) { endSession(); uncover(); return; }
-
         if (store.appLimitReached(app)) { endSession(); cover(app, false, "appLimit"); return; }
         if (store.limitReached()) {
             endSession();
@@ -335,7 +329,7 @@ public class GuardService extends Service {
         StringBuilder qkey = new StringBuilder();
         for (org.json.JSONObject q : quests) qkey.append(q.optLong("id")).append(',');
         boolean capped = special == null && !first && store.capped();
-        String key = app + "|" + capped + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + special + "|" + store.note() + "|" + store.messagesLeft() + "|" + qkey;
+        String key = app + "|" + capped + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + special + "|" + store.note() + "|" + qkey;
         // Android can detach an application-overlay window during task transitions.
         // Never trust a stale View reference as proof that the lock screen is still visible.
         if (cover != null && (!cover.isAttachedToWindow() || !cover.isShown())) {
@@ -451,11 +445,8 @@ public class GuardService extends Service {
 
         box.addView(button(Texts.get(store, "btn.close"), 0xFFFE2C55, Color.WHITE, 0, v -> startActivity(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
-        if (special == null && !app.equals("YOUTUBE")) {
-            if (store.messagesLeft() > 0)
-                box.addView(button(Texts.get(store, "btn.messages.left", store.messagesLeft()), surface, Color.WHITE, line, v -> seeMessages(app)));
-            else box.addView(label(Texts.get(store, "msg.none"), 14, muted, false, 12));
-        }
+        if (special == null && !app.equals("YOUTUBE"))
+            box.addView(label(Texts.get(store, "msg.locked"), 14, muted, false, 12));
         if (!first && special == null) {
             TextView breath = label(Texts.get(store, "breath.in"), 15, blue, false, 6);
             breath.setGravity(Gravity.CENTER);
@@ -498,28 +489,6 @@ public class GuardService extends Service {
                 .build();
         getSystemService(AudioManager.class).requestAudioFocus(focus);
         muteMedia();
-    }
-
-    /** Opens the app for 3 minutes. Instagram goes straight to the inbox, other apps open where you left them. */
-    private void seeMessages(String app) {
-        if (store.messagesLeft() <= 0) return;
-        store.logMessages(app);
-        passApp = app;
-        passUntil = SystemClock.elapsedRealtime() + MESSAGE_PASS;
-        uncover();
-        Intent open = null;
-        if (app.equals("INSTAGRAM")) {
-            open = new Intent(Intent.ACTION_VIEW, Uri.parse("instagram://direct_inbox")).setPackage("com.instagram.android");
-        } else if (front != null) {
-            open = getPackageManager().getLaunchIntentForPackage(front);
-        }
-        try {
-            if (open != null) startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (ActivityNotFoundException e) {
-            Intent launch = getPackageManager().getLaunchIntentForPackage("com.instagram.android");
-            if (launch != null) startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        }
-        if (app.equals("TIKTOK")) Toast.makeText(this, Texts.get(store, "toast.tiktok"), Toast.LENGTH_LONG).show();
     }
 
     /**
