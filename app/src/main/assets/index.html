@@ -107,6 +107,7 @@ nav svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;strok
 .pair label{display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:13px;font-weight:650}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
 .chips button{padding:8px 4px;font-size:13px}
+.chips button.selected{background:var(--blue-soft);border-color:var(--blue);color:#e6efff}
 .error{min-height:24px;margin:9px 0 0;color:#ff9aa4;font-size:13px}
 .change-summary{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 24px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .change-summary span{font-size:13px;color:var(--muted)}
@@ -332,7 +333,7 @@ function refresh(){
   if(main)main.scrollTop=previousScroll;
 }
 refresh();
-setInterval(function(){if(S&&S.limit)refresh();},3000);
+setInterval(function(){if(S&&S.limit&&tab!=='limit')refresh();},3000);
 </script>
 </body>
 </html>
