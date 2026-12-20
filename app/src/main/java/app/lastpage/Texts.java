@@ -42,13 +42,10 @@ final class Texts {
         {"widget.setup", "Open Last Page to set a limit", "افتح Last Page لضبط الحد"},
         {"widget.lock", "Locked", "مقفل"},
         {"widget.noquest", "No open quests", "لا توجد مهام مفتوحة"},
-        {"btn.messages.left", "See messages (3 min, %d left)", "عرض الرسائل (3 دقائق، متبقي %d)"},
-        {"msg.none", "No message passes left today.", "لا توجد تصاريح رسائل متبقية اليوم."},
+        {"msg.locked", "Messages-only access is not available, so this app stays locked.", "لا يتوفر فتح الرسائل وحدها، لذلك سيظل التطبيق مقفلًا."},
         {"btn.close", "Close", "إغلاق"},
-        {"btn.messages", "See messages (3 min)", "عرض الرسائل (3 دقائق)"},
         {"btn.plus", "Add 5 minutes", "إضافة 5 دقائق"},
         {"btn.open", "Open Last Page", "فتح Last Page"},
-        {"toast.tiktok", "Open Inbox. Messages are available for 3 minutes.", "افتح صندوق الوارد. الرسائل متاحة لمدة 3 دقائق."},
         {"notif.title", "Last Page is monitoring usage", "Last Page يراقب الاستخدام"},
     };
 
