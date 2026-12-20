@@ -6,6 +6,18 @@ public final class Rules {
         "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.zhiliaoapp.musically.go",
         "com.instagram.android", "com.google.android.youtube"};
 
+    /**
+     * Prefer the event-only accessibility sample when it is from this boot and newer than the
+     * latest UsageStats event. The boot offset invalidates persisted samples after a device reboot.
+     */
+    public static String preferAccessibilityForeground(String monitorPackage, long monitorAt,
+            long monitorBootOffset, long currentBootOffset, long usageAt, String usagePackage) {
+        if (monitorPackage == null || monitorPackage.isEmpty() || monitorAt <= 0) return usagePackage;
+        if (Math.abs(monitorBootOffset - currentBootOffset) > 5_000L || monitorAt < usageAt)
+            return usagePackage;
+        return monitorPackage;
+    }
+
     /** Stable id for an app. The first three keep their old ids so saved history still matches. */
     public static String idFor(String pkg) {
         if (pkg == null) return null;
