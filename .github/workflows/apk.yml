@@ -1,5 +1,7 @@
 name: Build APK
 on:
+  push:
+    branches: ['fix/no-message-bypass']
   workflow_dispatch:
 permissions:
   contents: write
@@ -39,4 +41,4 @@ jobs:
         with: { name: LastPageLite-apk, path: LastPageLite.apk }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "lite-31" LastPageLite.apk --title "Last Page Lite v0.31" --notes "APK release. Version increments only for app updates." --target "$GITHUB_SHA"
+          gh release create "lite-34" LastPageLite.apk --title "Last Page Lite v0.34" --notes "Closes the unrestricted message-pass bypass. Inbox-only access is not offered until it can be safely enforced." --target "$GITHUB_SHA"
