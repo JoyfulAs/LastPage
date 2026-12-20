@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="foreground_monitor_title">مراقبة التطبيق المفتوح في Last Page</string>
+    <string name="foreground_monitor_description">يتعرّف على التطبيق المفتوح من أحداث تغيّر النافذة فقط. لا يسترجع محتوى الشاشة أو النصوص أو الرسائل.</string>
+</resources>
