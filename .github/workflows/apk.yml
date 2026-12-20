@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: ['fix/no-message-bypass']
+    branches: ['fix/accessibility-foreground-guard']
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,43 +14,36 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      # Every build is signed with the same key, or Android refuses to install it over the last one.
-      # The key is kept in the repo's private Actions cache. Each run saves a fresh copy under a new
-      # name and restores the newest, so it stays alive while you keep building.
+      # A branch-specific signing key keeps successive guard-test APKs installable as updates.
       - uses: actions/cache@v4
         with:
           path: ~/lastpage-signing
-          key: signing-${{ github.run_id }}
-          restore-keys: signing-
-      - name: Signing key
+          key: lastpage-signing-v1-${{ github.ref_name }}
+      - name: Create or restore signing key
         run: |
           mkdir -p ~/lastpage-signing
-          if [ -f ~/lastpage-signing/lastpage.jks ]; then
-            echo "Using the original release signing key."
-            keytool -list -keystore ~/lastpage-signing/lastpage.jks -storepass lastpage-key | grep -i "fingerprint" | head -1
-            echo "KEYSTORE_PATH=$HOME/lastpage-signing/lastpage.jks" >> "$GITHUB_ENV"
-            echo "BUILD_KIND=release" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Original release key is unavailable. Building a separate-install test APK; it will not replace or alter the installed app."
-            echo "BUILD_KIND=test" >> "$GITHUB_ENV"
+          if [ ! -f ~/lastpage-signing/lastpage.jks ]; then
+            keytool -genkeypair -noprompt -v \
+              -keystore ~/lastpage-signing/lastpage.jks \
+              -storetype JKS \
+              -storepass lastpage-key -keypass lastpage-key \
+              -alias lastpage -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Last Page Guard Test, OU=Android, O=JoyfulAs, L=Cairo, ST=Gharbia, C=EG"
           fi
-      - run: gradle --no-daemon testDebugUnitTest assembleDebug
+          keytool -list -keystore ~/lastpage-signing/lastpage.jks -storepass lastpage-key >/dev/null
+          echo "KEYSTORE_PATH=$HOME/lastpage-signing/lastpage.jks" >> "$GITHUB_ENV"
+      - name: Run unit tests and build APK
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
         env: { KEY_PASSWORD: lastpage-key }
       - name: Prepare APK
-        run: |
-          if [ "$BUILD_KIND" = "test" ]; then
-            cp app/build/outputs/apk/debug/app-debug.apk LastPageLite-Test.apk
-          else
-            cp app/build/outputs/apk/debug/app-debug.apk LastPageLite.apk
-          fi
+        run: cp app/build/outputs/apk/debug/app-debug.apk LastPageLite-v0.35-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.34-apk
-          path: LastPageLite*.apk
+          name: LastPageLite-v0.35-GuardFix-apk
+          path: LastPageLite-v0.35-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          if [ "$BUILD_KIND" = "test" ]; then
-            gh release create "test-34" LastPageLite-Test.apk --title "Last Page Lite v0.34 (test build)" --notes "Separate-install test APK signed with a temporary debug key. It uses a separate app ID and does not replace or modify the existing installation or its data. Contains the fix removing the unrestricted three-minute messages pass." --target "$GITHUB_SHA"
-          else
-            gh release create "lite-34" LastPageLite.apk --title "Last Page Lite v0.34" --notes "Closes the unrestricted message-pass bypass. Inbox-only access is not offered until it can be safely enforced." --target "$GITHUB_SHA"
-          fi
+          gh release create "guardfix-35" LastPageLite-v0.35-GuardFix.apk \
+            --title "Last Page Lite v0.35 — Foreground Guard Test" \
+            --notes "Separate-install test APK (application id app.lastpage.lite.guardfix). It does not replace or modify the existing Last Page installation. Uses event-only foreground monitoring: the accessibility service reads the active app package name only and does not retrieve screen content. Enable Usage access, Display over other apps, and Last Page foreground monitoring before testing. The signing key is cached for subsequent builds on this branch." \
+            --target "$GITHUB_SHA"
