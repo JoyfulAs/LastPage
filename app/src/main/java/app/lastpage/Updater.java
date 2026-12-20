@@ -22,16 +22,16 @@ import org.json.JSONObject;
  */
 final class Updater {
     private static final String API = "https://api.github.com/repos/JoyfulAs/LastPage/releases?per_page=100";
-    private static volatile JSONObject state = make("idle", "", "", -1, "");
+    private static volatile JSONObject state = make("idle", "", "", -1, "", "");
     private static volatile Releases.Pick found;
     /** True while the user is in Android's settings turning on "install unknown apps" for this app. */
     static volatile boolean waitingForPermission;
 
     static String state() { return state.toString(); }
 
-    private static JSONObject make(String phase, String key, String arg, int version, String link) {
+    private static JSONObject make(String phase, String key, String arg, int version, String link, String displayVersion) {
         JSONObject o = new JSONObject();
-        try { o.put("phase", phase).put("key", key).put("arg", arg).put("version", version).put("link", link); }
+        try { o.put("phase", phase).put("key", key).put("arg", arg).put("version", version).put("link", link).put("displayVersion", displayVersion); }
         catch (JSONException e) { throw new IllegalStateException(e); }
         return o;
     }
@@ -39,7 +39,7 @@ final class Updater {
     /** Changes the message but keeps the update that was found, so Install stays available after a problem. */
     static void set(String phase, String key, String arg) {
         Releases.Pick p = found;
-        state = make(phase, key, arg, p == null ? -1 : p.version, p == null ? "" : p.pageUrl);
+        state = make(phase, key, arg, p == null ? -1 : p.version, p == null ? "" : p.pageUrl, p == null ? "" : p.displayVersion);
     }
 
     private static boolean busy() {
@@ -47,7 +47,7 @@ final class Updater {
         return p.equals("checking") || p.equals("downloading");
     }
 
-    static long currentCode(Context c) {
+    private static String packageVersionName(Context c) {\n        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; }\n        catch (Exception e) { return "unknown"; }\n    }\n\n    static long currentCode(Context c) {
         try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).getLongVersionCode(); }
         catch (Exception e) { return 0; }
     }
@@ -80,7 +80,7 @@ final class Updater {
                 }
                 long current = currentCode(c);
                 Releases.Pick pick = Releases.pick(body.toString(), current, c.getPackageName().endsWith(".guardfix"));
-                if (pick == null) { set("none", "none", String.format("v0.%02d", current)); return; }
+                if (pick == null) { set("none", "none", "v" + packageVersionName(c)); return; }
                 found = pick;
                 set("found", "", "");
             } catch (Exception e) {
