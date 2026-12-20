@@ -37,19 +37,6 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Counts time in chosen apps and covers them after the user's own daily limit" />
         </service>
-        <service
-            android:name=".ForegroundMonitorService"
-            android:label="@string/foreground_monitor_title"
-            android:description="@string/foreground_monitor_description"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/foreground_monitor_service" />
-        </service>
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

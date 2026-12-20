@@ -51,7 +51,6 @@ public class MainActivity extends Activity {
                 JSONObject o = new JSONObject(store.stateJson(GuardService.hasUsageAccess(MainActivity.this),
                         Settings.canDrawOverlays(MainActivity.this)));
                 o.put("guardAgeMs", GuardService.heartbeatAgeMs(MainActivity.this));
-                o.put("foregroundMonitor", GuardService.hasForegroundMonitor(MainActivity.this));
                 o.put("versionName", getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
                 o.put("versionCode", Updater.currentCode(MainActivity.this));
                 return o.toString();
@@ -108,9 +107,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openUsage() { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); }
         @JavascriptInterface public void openOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
-        }
-        @JavascriptInterface public void openForegroundAccess() {
-            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }
         @JavascriptInterface public void openAppInfo() {
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
