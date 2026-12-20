@@ -10,6 +10,7 @@ import android.app.Service;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
 import android.app.usage.UsageStats;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
@@ -35,8 +36,8 @@ import android.widget.TextView;
 import java.util.List;
 
 /**
- * Asks Android which app is in front (Usage access) and covers your locked apps once the limit is
- * used up (Display over other apps). It never sees what is on screen.
+ * Uses event-only foreground monitoring to identify the open app, then covers locked apps after
+ * the user's limit. The monitor never retrieves window content or reads screen text.
  */
 public class GuardService extends Service {
     private static final long TICK = 500, USAGE_EVENT_OVERLAP = 60_000L;
@@ -65,8 +66,23 @@ public class GuardService extends Service {
         return last == 0 ? Long.MAX_VALUE : Math.max(0, System.currentTimeMillis() - last);
     }
 
+    static boolean hasForegroundMonitor(Context c) {
+        String enabled = Settings.Secure.getString(c.getContentResolver(),
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if (enabled == null) return false;
+        String expected = new ComponentName(c, ForegroundMonitorService.class).flattenToString();
+        for (String item : enabled.split(":")) {
+            if (expected.equals(item)) return true;
+            ComponentName parsed = ComponentName.unflattenFromString(item);
+            if (parsed != null && c.getPackageName().equals(parsed.getPackageName())
+                    && ForegroundMonitorService.class.getName().equals(parsed.getClassName())) return true;
+        }
+        return false;
+    }
+
     static void startIfAllowed(Context c) {
-        if (hasUsageAccess(c) && Settings.canDrawOverlays(c)) c.startForegroundService(new Intent(c, GuardService.class));
+        if (hasUsageAccess(c) && Settings.canDrawOverlays(c) && hasForegroundMonitor(c))
+            c.startForegroundService(new Intent(c, GuardService.class));
     }
 
     private final Runnable tick = new Runnable() {
@@ -139,6 +155,17 @@ public class GuardService extends Service {
             lastUsageStatsCheck = elapsedNow;
             refreshFrontFromUsageStats(now);
         }
+        String monitorPackage = getSharedPreferences(ForegroundMonitorService.PREFS, MODE_PRIVATE)
+                .getString(ForegroundMonitorService.KEY_PACKAGE, null);
+        long monitorAt = getSharedPreferences(ForegroundMonitorService.PREFS, MODE_PRIVATE)
+                .getLong(ForegroundMonitorService.KEY_TIME, 0);
+        long monitorBootOffset = getSharedPreferences(ForegroundMonitorService.PREFS, MODE_PRIVATE)
+                .getLong(ForegroundMonitorService.KEY_BOOT_OFFSET, 0);
+        long currentBootOffset = System.currentTimeMillis() - SystemClock.elapsedRealtime();
+        front = Rules.preferAccessibilityForeground(monitorPackage, monitorAt, monitorBootOffset,
+                currentBootOffset, frontEventTime, front);
+        if (monitorPackage != null && monitorPackage.equals(front))
+            frontEventTime = Math.max(frontEventTime, monitorAt);
         return front;
     }
 
@@ -175,7 +202,10 @@ public class GuardService extends Service {
         long elapsed = Math.min(now - lastTick, 2 * TICK);
         lastTick = now;
 
-        if (!hasUsageAccess(this) || !Settings.canDrawOverlays(this)) { stopSelf(); return; }
+        if (!hasUsageAccess(this) || !Settings.canDrawOverlays(this) || !hasForegroundMonitor(this)) {
+            stopSelf();
+            return;
+        }
         if (now - lastReminderCheck > 10_000) { lastReminderCheck = now; remind(); }
         if (now - lastWidget > 30_000) { lastWidget = now; LastPageWidget.refresh(this); }
         boolean screenOn = getSystemService(PowerManager.class).isInteractive()
