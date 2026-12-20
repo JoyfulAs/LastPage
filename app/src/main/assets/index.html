@@ -1,96 +1,339 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1020">
 <title>Last Page</title>
 <style>
-:root{color-scheme:dark;--bg:#000;--surface:#161616;--ink:#fff;--muted:#a9a9ad;--line:#2f2f33;--red:#fe2c55;--cyan:#25f4ee}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
-#app{display:flex;flex-direction:column;height:100%}
-main{flex:1;min-height:0;overflow-y:auto;padding:22px 18px}
-h1{font-size:30px;line-height:1.1;margin:0 0 8px}
-h2{font-size:18px;margin:26px 0 10px}
-p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
-button,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px;min-width:0}
-button.primary{background:var(--red);border-color:var(--red);font-weight:700;font-size:19px;width:100%}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
-.warn{border-color:var(--red)}
-.big{font-size:44px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1.1}
-.over .big{color:var(--red)}
-.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}
-.meter i{display:block;height:100%;background:var(--cyan)}.over .meter i{background:var(--red)}
-.row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.pair{display:flex;gap:10px;margin:12px 0}.pair label{flex:1;min-width:0}.pair input{width:100%;font-size:26px;text-align:center}
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
-.up{color:var(--red);font-weight:700}.down{color:var(--cyan);font-weight:700}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;border-top:1px solid var(--line)}
-nav button{border:0;background:none;color:var(--muted)}nav button[aria-current]{background:var(--surface);color:var(--ink);font-weight:700}
+:root{
+  color-scheme:dark;
+  --bg:#0a1020;
+  --surface:#111b2e;
+  --surface-raised:#17243a;
+  --surface-soft:#1c2d49;
+  --ink:#f4f7fc;
+  --muted:#9baac0;
+  --line:#2a3a54;
+  --blue:#4e8cff;
+  --blue-soft:#182f52;
+  --red:#f05263;
+  --red-soft:#3d202b;
+  --green:#7bd0a9;
+  --radius:18px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,"Noto Sans",system-ui,sans-serif}
+body{overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{
+  min-width:0;min-height:48px;padding:11px 15px;border:1px solid var(--line);
+  border-radius:14px;background:var(--surface-raised);font-weight:600;
+  transition:background-color 140ms ease,border-color 140ms ease,transform 140ms var(--ease-out);
+  cursor:pointer;touch-action:manipulation
+}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button.primary{width:100%;background:var(--red);border-color:var(--red);color:#fff}
+button.secondary{background:var(--surface-raised);color:var(--ink)}
+button.tonal{background:var(--blue-soft);border-color:#294a77;color:#dce9ff}
+button:disabled{opacity:.48;cursor:default;transform:none}
+input{
+  width:100%;min-height:54px;padding:12px 14px;border:1px solid var(--line);
+  border-radius:14px;background:var(--surface-raised);text-align:center;
+  font-size:22px;font-variant-numeric:tabular-nums
+}
+input:focus{border-color:var(--blue)}
+#app{display:flex;flex-direction:column;width:100%;height:100%;height:100dvh;min-height:0}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 28px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.content{width:100%;max-width:620px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 28px}
+.brand{font-size:18px;font-weight:750;letter-spacing:-.035em}
+.status{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.status.off{border-color:#633441;background:var(--red-soft);color:#ffd7dd}
+.status.off:before{background:var(--red)}
+h1{margin:0 0 7px;font-size:29px;line-height:1.12;letter-spacing:-.045em;font-weight:760}
+h2{margin:25px 0 10px;font-size:17px;line-height:1.25;letter-spacing:-.02em;font-weight:700}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:13px;line-height:1.45}
+.page-intro{margin-bottom:22px}
+.page-intro p{max-width:42ch}
+.notice{padding:16px;margin:0 0 20px;border:1px solid #71404c;border-radius:18px;background:#251924}
+.notice-title{margin-bottom:5px;font-size:16px;font-weight:750}
+.notice p{color:#d5bfc5}
+.notice-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.overview{padding:19px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.overview.over{border-color:#70404b;background:#211923}
+.stat-label{margin:0 0 4px;color:var(--muted);font-size:14px;font-weight:600}
+.remaining{font-size:48px;line-height:1.06;font-weight:780;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:#8bb5ff}
+.over .remaining{color:#ff7a87}
+.stat-caption{margin:8px 0 0;color:var(--muted);font-size:14px}
+.progress{height:9px;overflow:hidden;margin-top:17px;border-radius:999px;background:#293952}
+.progress span{display:block;height:100%;border-radius:inherit;background:var(--blue)}
+.over .progress span{background:var(--red)}
+.usage-list{border-top:1px solid var(--line)}
+.usage-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;border-bottom:1px solid var(--line)}
+.usage-row strong{font-variant-numeric:tabular-nums;font-size:15px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;padding:12px 0 0}
+.week-day{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.week-track{display:flex;align-items:flex-end;justify-content:center;width:100%;height:50px;padding:0 7px;border-radius:8px;background:var(--surface-raised)}
+.week-track span{display:block;width:100%;min-height:0;border-radius:6px 6px 3px 3px;background:#477ed1}
+.week-day.today .week-track span{background:var(--blue)}
+.week-day small{color:var(--muted);font-size:11px}
+.diagnostics{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+.diagnostics summary{min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:14px;font-weight:650;cursor:pointer}
+.diagnostics p{margin-top:8px}
+.diagnostics button{width:100%;margin-top:6px}
+nav{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+  padding:8px 12px max(8px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:#0d1627
+}
+nav button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:56px;padding:5px 6px;border:0;border-radius:13px;background:transparent;
+  color:var(--muted);font-size:12px;font-weight:600
+}
+nav button[aria-current="page"]{background:var(--blue-soft);color:#e6efff}
+.nav-icon{display:block;width:20px;height:20px}
+nav svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.limit-current{display:flex;align-items:baseline;gap:8px;margin:18px 0 22px}
+.limit-current strong{font-size:30px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.limit-current span{color:var(--muted);font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.pair label{display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:13px;font-weight:650}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.chips button{padding:8px 4px;font-size:13px}
+.chips button.selected{background:var(--blue-soft);border-color:var(--blue);color:#e6efff}
+.error{min-height:24px;margin:9px 0 0;color:#ff9aa4;font-size:13px}
+.change-summary{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 24px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.change-summary span{font-size:13px;color:var(--muted)}
+.change-summary strong{display:block;margin-top:3px;color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
+.change-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.change-main strong{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.change-main span{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+.delta{flex:none;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
+.up{color:#ff8793}.down{color:#83b2ff}
+.empty{padding:20px 0;color:var(--muted);font-size:14px}
+@media(min-width:600px){
+  main{padding:24px 28px 32px}
+  .topbar{margin-bottom:34px}
+  nav{justify-content:center;grid-template-columns:repeat(3,110px)}
+}
+@media(prefers-reduced-motion:reduce){
+  button{transition:none}
+}
 </style>
+</head>
+<body>
 <div id="app"></div>
 <script>
+'use strict';
 const NAMES={TIKTOK:'TikTok',INSTAGRAM:'Instagram',YOUTUBE:'YouTube Shorts'};
-let tab='today',S;
+let tab='today';
+let S=null;
 const root=document.getElementById('app');
-const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`};
-const dur=ms=>{const s=Math.floor(ms/1000);return s<60?s+'s':hm(Math.floor(s/60))};
-const sum=d=>Object.keys(NAMES).reduce((a,k)=>a+d[k],0);
 
+function hm(minutes){
+  const h=Math.floor(minutes/60),r=minutes%60;
+  return h?(r?h+'h '+r+'m':h+'h'):r+'m';
+}
+function dur(ms){
+  const seconds=Math.floor(ms/1000);
+  return seconds<60?seconds+'s':hm(Math.floor(seconds/60));
+}
+function sum(day){
+  return Object.keys(NAMES).reduce(function(total,key){return total+Number(day[key]||0);},0);
+}
+function statusPill(){
+  return '<span class="status '+(S.serviceOn?'':'off')+'">'+(S.serviceOn?'Protection on':'Protection off')+'</span>';
+}
+function pageHeader(title,subtitle){
+  return '<div class="topbar"><div class="brand">Last Page</div>'+statusPill()+'</div>'+
+    '<header class="page-intro"><h1>'+title+'</h1><p class="muted">'+subtitle+'</p></header>';
+}
+function icon(name){
+  if(name==='today')return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>';
+  if(name==='limit')return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
+}
+function shell(html){
+  root.innerHTML='<main><div class="content">'+html+'</div></main>'+
+    '<nav aria-label="Main navigation">'+
+      '<button data-t="today" '+(tab==='today'?'aria-current="page"':'')+'><span class="nav-icon">'+icon('today')+'</span><span>Today</span></button>'+
+      '<button data-t="limit" '+(tab==='limit'?'aria-current="page"':'')+'><span class="nav-icon">'+icon('limit')+'</span><span>Limit</span></button>'+
+      '<button data-t="history" '+(tab==='history'?'aria-current="page"':'')+'><span class="nav-icon">'+icon('history')+'</span><span>Changes</span></button>'+
+    '</nav>';
+  root.querySelectorAll('[data-t]').forEach(function(button){
+    button.onclick=function(){
+      if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+      tab=button.dataset.t;
+      refresh();
+      const main=root.querySelector('main');
+      if(main)main.scrollTop=0;
+    };
+  });
+}
+function picker(start){
+  const hours=start?Math.floor(start/60):'';
+  const minutes=start?start%60:'';
+  return '<div class="pair">'+
+    '<label for="hours">Hours<input id="hours" type="number" inputmode="numeric" min="0" max="24" step="1" value="'+hours+'" aria-label="Hours"></label>'+
+    '<label for="minutes">Minutes<input id="minutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="'+minutes+'" aria-label="Minutes"></label>'+
+    '</div>'+
+    '<div class="chips" aria-label="Suggested limits">'+
+      [30,60,120,180].map(function(value){
+        return '<button type="button" data-v="'+value+'">'+hm(value)+'</button>';
+      }).join('')+
+    '</div>'+
+    '<button class="primary" id="save" type="button">Save limit</button>'+
+    '<p id="err" class="error" role="alert" aria-live="polite"></p>';
+}
+function bindPicker(){
+  const hours=root.querySelector('#hours');
+  const minutes=root.querySelector('#minutes');
+  const error=root.querySelector('#err');
+  root.querySelectorAll('[data-v]').forEach(function(button){
+    button.onclick=function(){
+      const value=Number(button.dataset.v);
+      hours.value=Math.floor(value/60);
+      minutes.value=value%60;
+      root.querySelectorAll('[data-v]').forEach(function(other){other.classList.remove('selected');other.setAttribute('aria-pressed','false');});
+      button.classList.add('selected');
+      button.setAttribute('aria-pressed','true');
+      error.textContent='';
+    };
+  });
+  [hours,minutes].forEach(function(input){
+    input.addEventListener('input',function(){
+      error.textContent='';
+      root.querySelectorAll('[data-v]').forEach(function(button){button.classList.remove('selected');button.setAttribute('aria-pressed','false');});
+    });
+  });
+  root.querySelector('#save').onclick=function(){
+    const h=Number(hours.value||0),m=Number(minutes.value||0),total=h*60+m;
+    if(!Number.isInteger(total)||h<0||h>24||m<0||m>59||total<1||total>1440){
+      error.textContent='Choose between 1 minute and 24 hours.';
+      return;
+    }
+    document.activeElement.blur();
+    Android.setLimit(total);
+    tab='today';
+    root.innerHTML='';
+    refresh();
+  };
+}
+function onboard(){
+  root.innerHTML='<main><div class="content">'+
+    '<div class="topbar"><div class="brand">Last Page</div>'+statusPill()+'</div>'+
+    '<header class="page-intro"><h1>Choose your daily limit</h1>'+
+    '<p class="muted">Set one shared limit for TikTok, Instagram and YouTube Shorts. When your time is used, messaging stays available where supported and Shorts close until tomorrow.</p></header>'+
+    '<div class="limit-current"><strong>One daily allowance</strong></div>'+
+    picker(0)+
+    '<p class="muted small" style="margin-top:16px">Your usage and limit history stay on this device.</p>'+
+    '</div></main>';
+  bindPicker();
+}
+function today(){
+  const day=S.days[S.days.length-1]||{};
+  const used=sum(day);
+  const limitMs=S.limit*60000;
+  const remaining=Math.max(0,limitMs-used);
+  const over=used>=limitMs;
+  const percent=Math.min(100,Math.round(used/Math.max(1,limitMs)*100));
+  const max=Math.max(1,...S.days.map(sum));
+  const notice=S.serviceOn?'':'<section class="notice" role="alert">'+
+    '<div class="notice-title">Protection is off</div>'+
+    '<p class="small">Time will not be counted or blocked until you enable Last Page blocking in Android Accessibility settings.</p>'+
+    '<div class="notice-actions"><button class="primary" id="acc" type="button">Enable protection</button><button class="secondary" id="info" type="button">App settings</button></div>'+
+    '</section>';
+  const rows=Object.keys(NAMES).map(function(key){
+    return '<div class="usage-row"><span>'+NAMES[key]+'</span><strong>'+dur(day[key]||0)+'</strong></div>';
+  }).join('');
+  const weeks=S.days.map(function(item,index){
+    const value=sum(item);
+    const height=value?Math.max(4,Math.round(value/max*42)):0;
+    const label=new Date(item.day+'T00:00:00').toLocaleDateString(undefined,{weekday:'short'});
+    return '<div class="week-day '+(index===S.days.length-1?'today':'')+'">'+
+      '<div class="week-track"><span style="height:'+height+'px" aria-hidden="true"></span></div>'+
+      '<small>'+label+'</small></div>';
+  }).join('');
+  shell(pageHeader('Today','Your short-video time, across all three apps.')+
+    notice+
+    '<section class="overview '+(over?'over':'')+'" aria-label="Daily usage">'+
+      '<p class="stat-label">'+(over?'Daily limit reached':'Time left today')+'</p>'+
+      '<div class="remaining">'+(over?'0m':dur(remaining))+'</div>'+
+      '<p class="stat-caption">'+dur(used)+' used of '+hm(S.limit)+'</p>'+
+      '<div class="progress" role="progressbar" aria-label="Daily time used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div>'+
+    '</section>'+
+    '<h2>Time by app</h2><div class="usage-list">'+rows+'</div>'+
+    '<h2>Past seven days</h2><div class="week" role="group" aria-label="Daily usage for the last seven days">'+weeks+'</div>'+
+    '<details class="diagnostics"><summary>Troubleshooting</summary>'+
+      '<p class="muted small">Having trouble with screen detection? Copy the view report and share it for diagnosis. It contains screen element identifiers, not your messages.</p>'+
+      '<button class="secondary" id="rep" type="button">Copy screen report</button>'+
+    '</details>');
+  const acc=root.querySelector('#acc');
+  const info=root.querySelector('#info');
+  const report=root.querySelector('#rep');
+  if(acc)acc.onclick=function(){Android.openAccessibility();};
+  if(info)info.onclick=function(){Android.openAppInfo();};
+  if(report)report.onclick=function(){
+    Android.copyReport();
+    report.textContent='Report copied';
+    report.setAttribute('aria-label','Report copied');
+  };
+}
+function limit(){
+  shell(pageHeader('Daily limit','One shared allowance for TikTok, Instagram and YouTube Shorts.')+
+    '<div class="limit-current"><strong>'+hm(S.limit)+'</strong><span>current daily limit</span></div>'+
+    picker(S.limit)+
+    '<p class="muted small" style="margin-top:16px">Changes take effect immediately and are recorded in your history.</p>');
+  bindPicker();
+}
+function history(){
+  const changes=S.changes||[];
+  const increases=changes.filter(function(item){return item.to>item.from;});
+  const decreases=changes.filter(function(item){return item.to<item.from;});
+  const total=function(items){return items.reduce(function(value,item){return value+Math.abs(item.to-item.from);},0);};
+  const net=S.limit-(S.firstLimit||S.limit);
+  const rows=changes.slice().reverse().map(function(item){
+    const up=item.to>item.from;
+    const difference=Math.abs(item.to-item.from);
+    const date=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(new Date(item.at));
+    return '<div class="change-row"><div class="change-main"><strong>'+hm(item.from)+' to '+hm(item.to)+'</strong><span>'+date+'</span></div>'+
+      '<span class="delta '+(up?'up':'down')+'">'+(up?'+':'−')+hm(difference)+'</span></div>';
+  }).join('');
+  const netLabel=(net>0?'+':net<0?'−':'')+hm(Math.abs(net));
+  shell(pageHeader('Changes','A clear record of every limit adjustment.')+
+    '<div class="change-summary">'+
+      '<span>Saved changes<strong>'+changes.length+'</strong></span>'+
+      '<span>Increased by<strong class="up">'+hm(total(increases))+'</strong></span>'+
+      '<span>Reduced by<strong class="down">'+hm(total(decreases))+'</strong></span>'+
+      '<span>Net change<strong>'+netLabel+'</strong></span>'+
+    '</div>'+
+    '<h2>Full history</h2>'+
+    (rows||'<p class="empty">No changes yet. Your first limit is saved as the starting point.</p>'));
+}
 function refresh(){
   const focused=document.activeElement&&document.activeElement.tagName==='INPUT';
   S=JSON.parse(Android.state());
   if(focused)return;
-  const y=root.querySelector('main')?.scrollTop||0;
-  if(!S.limit){if(!root.querySelector('#save'))onboard();return}
-  ({today,history,limit})[tab]();
-  root.querySelector('main').scrollTop=y;
-}
-function shell(html){
-  root.innerHTML=`<main>${html}</main><nav>${[['today','Today'],['limit','Limit'],['history','Changes']].map(([k,n])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`;
-  root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.activeElement.blur();tab=b.dataset.t;refresh();root.querySelector('main').scrollTop=0});
-}
-function picker(start){
-  return `<div class="pair"><label>Hours<input id="h" type="number" inputmode="numeric" min="0" max="24" value="${start?Math.floor(start/60):''}"></label><label>Minutes<input id="m" type="number" inputmode="numeric" min="0" max="59" value="${start?start%60:''}"></label></div>
-  <div class="chips">${[30,60,120,180].map(v=>`<button data-v="${v}">${hm(v)}</button>`).join('')}</div>
-  <button class="primary" id="save">Save my limit</button><p id="err" class="up" role="alert"></p>`;
-}
-function bindPicker(){
-  const h=root.querySelector('#h'),m=root.querySelector('#m');
-  root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{h.value=Math.floor(b.dataset.v/60);m.value=b.dataset.v%60});
-  root.querySelector('#save').onclick=()=>{
-    const a=Number(h.value||0),b=Number(m.value||0),t=a*60+b;
-    if(!Number.isInteger(t)||a<0||b<0||b>59||t<1||t>1440){root.querySelector('#err').textContent='Choose between 1 minute and 24 hours.';return}
-    document.activeElement.blur();Android.setLimit(t);tab='today';root.innerHTML='';refresh();
-  };
-}
-function onboard(){
-  root.innerHTML=`<main><h1>How much scrolling a day?</h1><p class="muted">This covers TikTok, Instagram and YouTube Shorts together. When it runs out, TikTok and Instagram open for messages only and Shorts close, until midnight.</p>${picker(0)}</main>`;
-  bindPicker();
-}
-function today(){
-  const d=S.days[6],used=sum(d),over=used>=S.limit*60000;
-  const max=Math.max(1,...S.days.map(sum));
-  shell(`${S.serviceOn?'':`<div class="card warn" style="margin:0 0 16px"><h2 style="margin-top:0">Blocking is off</h2><p>Nothing is counted or blocked until you allow it.</p><p class="small muted">Settings → Accessibility → Downloaded apps → Last Page blocking → On. If it is greyed out, open App info, tap ⋮, choose “Allow restricted settings”, then try again.</p><button class="primary" id="acc">Open Accessibility</button><button id="info" style="width:100%;margin-top:8px">Open App info</button></div>`}
-  <div class="${over?'over':''}"><h1>${over?'Messages only now.':'Today'}</h1><div class="big">${dur(used)}</div><p class="muted">of your ${hm(S.limit)} limit${over?'. Resets at midnight.':`, ${dur(S.limit*60000-used)} left`}</p><div class="meter"><i style="width:${Math.min(100,used/(S.limit*600))}%"></i></div></div>
-  <h2>By app</h2>${Object.entries(NAMES).map(([k,n])=>`<div class="row"><span>${n}</span><b>${dur(d[k])}</b></div>`).join('')}
-  <h2>Last 7 days</h2>${S.days.slice().reverse().map(x=>`<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span class="muted small">${x.day}</span><span class="small">${dur(sum(x))}</span></div><div class="meter" style="margin-top:3px"><i style="width:${sum(x)/max*100}%;background:var(--cyan)"></i></div></div>`).join('')}
-  <h2>Something not blocked right?</h2><p class="muted small">Open the screen that misbehaves, come back, copy this report and send it. It holds screen element names, not your messages.</p><button id="rep" style="width:100%">Copy screen report</button>`);
-  const q=s=>root.querySelector(s);
-  if(q('#acc')){q('#acc').onclick=()=>Android.openAccessibility();q('#info').onclick=()=>Android.openAppInfo()}
-  q('#rep').onclick=e=>{Android.copyReport();e.target.textContent='Copied'};
-}
-function limit(){
-  shell(`<h1>Daily limit</h1><p class="muted">Now ${hm(S.limit)}. Every change is recorded and takes effect right away.</p>${picker(S.limit)}`);
-  bindPicker();
-}
-function history(){
-  const c=S.changes,up=c.filter(x=>x.to>x.from),down=c.filter(x=>x.to<x.from);
-  const total=a=>a.reduce((s,x)=>s+Math.abs(x.to-x.from),0),net=S.limit-S.firstLimit;
-  shell(`<h1>Limit changes</h1><div class="card"><div class="big">${c.length}</div><p>${c.length===1?'change':'changes'} so far</p>
-  <div class="row"><span class="up">▲ Increases</span><span>${up.length}, +${hm(total(up))}</span></div>
-  <div class="row"><span class="down">▼ Decreases</span><span>${down.length}, −${hm(total(down))}</span></div>
-  <div class="row"><span>Since your first limit (${hm(S.firstLimit)})</span><b class="${net>0?'up':net<0?'down':''}">${net>0?'+':net<0?'−':''}${hm(Math.abs(net))}</b></div></div>
-  <h2>Every change</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} → ${hm(x.to)}<br><span class="muted small">${new Date(x.at).toLocaleString()}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):'<p class="muted">You have not changed your limit yet.</p>'}`);
+  const previousScroll=root.querySelector('main')?root.querySelector('main').scrollTop:0;
+  if(!S.limit){
+    if(!root.querySelector('#save'))onboard();
+    return;
+  }
+  if(tab==='today')today();
+  else if(tab==='limit')limit();
+  else history();
+  const main=root.querySelector('main');
+  if(main)main.scrollTop=previousScroll;
 }
 refresh();
-setInterval(()=>{if(S&&S.limit&&tab!=='limit')refresh()},3000);
+setInterval(function(){if(S&&S.limit&&tab!=='limit')refresh();},3000);
 </script>
+</body>
+</html>
