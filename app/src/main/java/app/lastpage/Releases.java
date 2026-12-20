@@ -6,30 +6,39 @@ import org.json.JSONObject;
 final class Releases {
   static final class Pick {
     final int version;
-    final String apkUrl, digest, pageUrl;
-    Pick(int v, String u, String d, String p) { version=v; apkUrl=u; digest=d; pageUrl=p; }
+    final String displayVersion, apkUrl, digest, pageUrl;
+    Pick(int v, String display, String u, String d, String p) {
+      version=v; displayVersion=display; apkUrl=u; digest=d; pageUrl=p;
+    }
   }
-  static Pick pick(String json, long installed) throws JSONException { return pick(json, installed, false); }
-  static Pick pick(String json, long installed, boolean guardfix) throws JSONException {
+  static Pick pick(String json,long installed)throws JSONException{return pick(json,installed,false);}
+  static Pick pick(String json,long installed,boolean guardfix)throws JSONException{
     JSONArray releases=new JSONArray(json); Pick best=null;
     for(int i=0;i<releases.length();i++){
       JSONObject r=releases.getJSONObject(i);
-      if(r.optBoolean("draft")||r.optBoolean("prerelease")) continue;
-      String prefix=guardfix?"guardfix-":"lite-", tag=r.optString("tag_name","");
-      if(!tag.startsWith(prefix)) continue;
+      if(r.optBoolean("draft")||r.optBoolean("prerelease"))continue;
+      String prefix=guardfix?"guardfix-":"lite-",tag=r.optString("tag_name","");
+      if(!tag.startsWith(prefix))continue;
       String number=tag.substring(prefix.length());
-      if(!number.matches("[0-9]+")) continue;
+      if(!number.matches("[0-9]+"))continue;
       int version;
       try{version=Integer.parseInt(number);}catch(NumberFormatException e){continue;}
-      if(version<=installed||(best!=null&&version<=best.version)) continue;
-      String expected=guardfix?"LastPageLite-v0."+version+"-GuardFix.apk":"LastPageLite.apk";
+      if(version<=installed||(best!=null&&version<=best.version))continue;
       JSONArray assets=r.optJSONArray("assets");
       for(int j=0;assets!=null&&j<assets.length();j++){
         JSONObject a=assets.getJSONObject(j);
-        if(!expected.equals(a.optString("name"))) continue;
+        String name=a.optString("name","");
+        String display;
+        if(guardfix){
+          if(!name.matches("LastPageLite-v0\\.[0-9]+-GuardFix\\.apk"))continue;
+          display=name.substring("LastPageLite-".length(),name.length()-"-GuardFix.apk".length());
+        }else{
+          if(!"LastPageLite.apk".equals(name))continue;
+          display="v0."+version;
+        }
         String url=a.optString("browser_download_url","");
-        if(url.isEmpty()) continue;
-        best=new Pick(version,url,a.isNull("digest")?"":a.optString("digest"),r.optString("html_url",""));
+        if(url.isEmpty())continue;
+        best=new Pick(version,display,url,a.isNull("digest")?"":a.optString("digest"),r.optString("html_url",""));
         break;
       }
     }
