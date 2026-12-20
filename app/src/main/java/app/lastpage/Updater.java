@@ -47,7 +47,12 @@ final class Updater {
         return p.equals("checking") || p.equals("downloading");
     }
 
-    private static String packageVersionName(Context c) {\n        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; }\n        catch (Exception e) { return "unknown"; }\n    }\n\n    static long currentCode(Context c) {
+    private static String packageVersionName(Context c) {
+        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; }
+        catch (Exception e) { return "unknown"; }
+    }
+
+    static long currentCode(Context c) {
         try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).getLongVersionCode(); }
         catch (Exception e) { return 0; }
     }
