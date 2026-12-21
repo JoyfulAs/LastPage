@@ -205,6 +205,8 @@ public class GuardService extends Service {
             stopSelf();
             return;
         }
+        if (now - lastReminderCheck > 10_000) { lastReminderCheck = now; remind(); }
+        if (now - lastWidget > 30_000) { lastWidget = now; LastPageWidget.refresh(this); }
         if (mainActivityVisible) {
             finishActiveFirstSession();
             skipPendingReasonPrompt();
@@ -213,8 +215,6 @@ public class GuardService extends Service {
             uncover();
             return;
         }
-        if (now - lastReminderCheck > 10_000) { lastReminderCheck = now; remind(); }
-        if (now - lastWidget > 30_000) { lastWidget = now; LastPageWidget.refresh(this); }
         boolean screenOn = getSystemService(PowerManager.class).isInteractive()
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         String pkg = screenOn ? frontPackage() : null;
