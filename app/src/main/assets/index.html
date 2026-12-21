@@ -32,7 +32,7 @@ button.wide{width:100%}
 .row:last-child{border-bottom:0}
 .row>b{text-align:end;font-weight:600}
 .row>button{min-height:38px;padding:6px 14px;font-size:13px;flex:none}
-.pair{display:flex;gap:10px;margin:12px 0}.pair label{flex:1;min-width:0}.pair input{width:100%;font-size:22px;text-align:center}.pair input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
+.pair{display:flex;gap:10px;margin:12px 0}.pair label{flex:1;min-width:0}.pair input{width:100%;font-size:22px;text-align:center}.pair input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}.pair input[type=time]{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
 .pair.limit-pair{direction:ltr;align-items:stretch}.pair.limit-pair label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}html[dir=rtl] .pair.limit-pair label{direction:rtl;text-align:right}html[dir=ltr] .pair.limit-pair label{direction:ltr;text-align:left}.pair.limit-pair input{font-variant-numeric:tabular-nums;direction:ltr}.update-panel{margin-top:10px}.update-panel p:last-child{margin-bottom:0}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
 .up{color:var(--red);font-weight:700}.down{color:var(--cyan);font-weight:700}
@@ -149,8 +149,8 @@ Object.assign(LANGS.en,{'nav.quests':'Quests','q.h':'Quests','q.body':'Plan tomo
 Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body':'خطّط لغدك الليلة وحدّد وقتًا لكل مهمة. تُحذف المهام المنجزة بعد يوم، وغير المنجزة بعد ستة أيام من تاريخها.',
 'q.ph':'المهمة','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت (اختياري)','q.add':'إضافة','q.empty':'لا توجد مهام.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
 'q.none':'لا توجد مهام مفتوحة لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'أدخل المهمة.'});
-Object.assign(LANGS.en,{'guard.h':'Protection health','guard.ok':'Protection is responding.','guard.stale':'Protection has not checked in recently.','guard.need':'Enable all three permissions to turn protection on.','guard.repair':'Restart protection','appcap.h':'Per-app limits','appcap.body':'Optional daily caps for each app. Set 0 to use only the shared daily limit.','appcap.save':'Save','appcap.used':'Used today'});
-Object.assign(LANGS.ar,{'guard.h':'حالة الحماية','guard.ok':'الحماية تعمل وتستجيب.','guard.stale':'لم ترسل الحماية إشارة حديثة.','guard.need':'فعّل الأذونات الثلاثة لتشغيل الحماية.','guard.repair':'إعادة تشغيل الحماية','appcap.h':'حدود كل تطبيق','appcap.body':'حدود يومية اختيارية لكل تطبيق. اجعلها 0 لاستخدام الحد اليومي المشترك فقط.','appcap.save':'حفظ','appcap.used':'المستخدم اليوم'});
+Object.assign(LANGS.en,{'guard.h':'Protection health','guard.ok':'Protection is responding.','guard.stale':'Protection has not checked in recently.','guard.need':'Enable both permissions to turn protection on.','guard.repair':'Restart protection','appcap.h':'Per-app limits','appcap.body':'Optional daily caps for each app. Set 0 to use only the shared daily limit.','appcap.save':'Save','appcap.used':'Used today'});
+Object.assign(LANGS.ar,{'guard.h':'حالة الحماية','guard.ok':'الحماية تعمل وتستجيب.','guard.stale':'لم ترسل الحماية إشارة حديثة.','guard.need':'فعّل الإذنين لتشغيل الحماية.','guard.repair':'إعادة تشغيل الحماية','appcap.h':'حدود كل تطبيق','appcap.body':'حدود يومية اختيارية لكل تطبيق. اجعلها 0 لاستخدام الحد اليومي المشترك فقط.','appcap.save':'حفظ','appcap.used':'المستخدم اليوم'});
 
 Object.assign(LANGS.en,{'week.insight.less':'Your total time is down {p}% from the previous week. Keep the routines that helped.','week.insight.more':'Your total time is up {p}% from the previous week. Consider choosing one app-free period each day.','week.insight.same':'Your total time is close to the previous week. Small consistent changes are enough.','week.insight.peak':'Your busiest hour is {a}:00–{b}:00.'});
 Object.assign(LANGS.ar,{'week.insight.less':'انخفض وقتك الإجمالي {p}% مقارنة بالأسبوع السابق. حافظ على العادات التي ساعدتك.','week.insight.more':'زاد وقتك الإجمالي {p}% مقارنة بالأسبوع السابق. جرّب تخصيص فترة يومية بلا تطبيقات.','week.insight.same':'وقتك الإجمالي قريب من الأسبوع السابق. التغييرات الصغيرة المنتظمة كافية.','week.insight.peak':'أكثر ساعاتك استخدامًا من {a}:00 إلى {b}:00.'});
@@ -260,7 +260,7 @@ function quests(){
   const all=(S.quests||[]).slice().sort(qSort),sec=(f,h)=>{const l=all.filter(f);return l.length?`<h2>${t(h)}</h2>${l.map(qRow).join('')}`:''};
   shell(`<h1>${t('q.h')}</h1><p class="muted small">${t('q.body')}</p>
   <input id="qt" type="text" maxlength="120" placeholder="${esc(t('q.ph'))}" aria-label="${esc(t('q.ph'))}" style="width:100%">
-  <div class="pair" style="margin-bottom:0"><label>${t('q.time')}<input id="qtime" type="time" style="width:100%"></label></div>
+  <div class="pair limit-pair task-time-pair" style="margin-bottom:0"><label>${t('q.time')}<input id="qtime" type="time" style="width:100%"></label></div>
   <div class="chips two"><button data-qday="1" ${qDay===1?'aria-current="true"':''}>${t('q.tomorrow')}</button><button data-qday="0" ${qDay===0?'aria-current="true"':''}>${t('q.today')}</button></div>
   <button class="primary" id="qadd">${t('q.add')}</button><p id="qerr" class="up" role="alert"></p>
   ${sec(x=>x.day<S.today&&!x.done,'q.sec.earlier')}${sec(x=>x.day===S.today,'q.sec.today')}${sec(x=>x.day>S.today,'q.sec.tomorrow')}
@@ -421,7 +421,7 @@ function settings(){
   <button class="wide" id="savefc">${t('first.save')}</button><p id="ferr" class="up" role="alert"></p>`}
   <h2>${t('bed.h')}</h2><p class="muted small">${t('bed.body')}</p>
   <div class="chips two"><button data-bed="1" ${S.bedNow?'disabled':''}>${t('bed.on')}</button><button data-bed="0" ${S.bedNow?'disabled':''}>${t('bed.off')}</button></div>
-  <div class="pair"><label>${t('bed.start')}<input id="bs" type="time" value="${S.bedStart}" ${S.bedNow?'disabled':''}></label><label>${t('bed.end')}<input id="be" type="time" value="${S.bedEnd}" ${S.bedNow?'disabled':''}></label></div>
+  <div class="pair limit-pair"><label>${t('bed.start')}<input id="bs" type="time" value="${S.bedStart}" ${S.bedNow?'disabled':''}></label><label>${t('bed.end')}<input id="be" type="time" value="${S.bedEnd}" ${S.bedNow?'disabled':''}></label></div>
   ${S.bedNow?`<p class="muted small">${t('bed.locked')}</p>`:`<button class="wide" id="savebed">${t('bed.save')}</button>`}
   <h2>${t('brk.h')}</h2><p class="muted small">${t('brk.body')}</p>${S.breakNow?`<p>${t('brk.active',{t:clock(S.breakUntil)})}</p>`:''}
   <div class="chips three">${[1,3,8].map(h=>`<button data-brk="${h}">${brkAsk===h?t('brk.confirm'):h+t('u.h')}</button>`).join('')}</div>
