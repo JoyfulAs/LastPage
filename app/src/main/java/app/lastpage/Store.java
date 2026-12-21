@@ -280,10 +280,10 @@ final class Store {
         return keep;
     }
 
-    /** offset 0 is today, 1 is tomorrow. time is "HH:mm" or empty. */
+    /** offset 0 is today, through 30 days ahead. time is "HH:mm" or empty. */
     void addQuest(String text, int offset, String time) {
         text = text == null ? "" : text.trim();
-        if (text.isEmpty() || offset < 0 || offset > 1) return;
+        if (text.isEmpty() || !Rules.validQuestOffset(offset)) return;
         if (text.length() > 120) text = text.substring(0, 120);
         if (time == null || !time.matches("([01]\\d|2[0-3]):[0-5]\\d")) time = "";
         JSONArray all = purge();
@@ -301,8 +301,10 @@ final class Store {
             for (int i = 0; i < all.length(); i++) {
                 JSONObject q = all.getJSONObject(i);
                 if (q.getLong("id") != id) continue;
-                if (q.optBoolean("done") != done) { // keep a count for the weekly summary
-                    String k = "qd." + today();
+                if (q.optBoolean("done") != done) { // chart the date the quest was actually completed
+                    long previousDoneAt = q.optLong("doneAt", 0);
+                    String countDay = done ? today() : (previousDoneAt > 0 ? day(previousDoneAt) : today());
+                    String k = "qd." + countDay;
                     p.edit().putInt(k, Math.max(0, p.getInt(k, 0) + (done ? 1 : -1))).apply();
                 }
                 q.put("done", done).put("doneAt", done ? System.currentTimeMillis() : 0);

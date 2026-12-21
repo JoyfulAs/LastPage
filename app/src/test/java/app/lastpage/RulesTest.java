@@ -133,6 +133,14 @@ public class RulesTest {
         assertTrue(firstCapReached(5 * MIN, 5));
     }
 
+    @Test public void questDatesCanBeScheduledThirtyDaysAhead() {
+        assertTrue(validQuestOffset(0));
+        assertTrue(validQuestOffset(1));
+        assertTrue(validQuestOffset(30));
+        assertFalse(validQuestOffset(-1));
+        assertFalse(validQuestOffset(31));
+    }
+
     @Test public void questsExpire() {
         long day = 1_000 * DAY_MS, now = day + 3 * DAY_MS;
         assertFalse("unfinished, 3 days old", questExpired(false, 0, day, now));

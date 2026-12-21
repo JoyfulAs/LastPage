@@ -132,6 +132,11 @@ public final class Rules {
     }
     public static final long DAY_MS = 24L * 60 * 60 * 1000;
 
+    /** Quest dates may be scheduled from today through 30 days ahead. */
+    public static boolean validQuestOffset(int offset) {
+        return offset >= 0 && offset <= 30;
+    }
+
     /** A finished quest goes a day after it was finished. An unfinished one goes 6 days after its day. */
     public static boolean questExpired(boolean done, long doneAt, long dueDayStart, long now) {
         return done ? now - doneAt >= DAY_MS : now - dueDayStart >= 6 * DAY_MS;

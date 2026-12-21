@@ -55,6 +55,54 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:
 /* Restore the task date picker: active Today/Tomorrow is red outlined; Add remains solid blue. */
 .chips button[data-qday][aria-current]{background:transparent;border-color:var(--red);color:var(--red);font-weight:600}
 nav button{border:0;border-radius:0;background:none;color:var(--muted);padding:14px 2px;font-size:12px;font-weight:500}nav button[aria-current]{box-shadow:inset 0 2px 0 var(--cyan);color:var(--ink);font-weight:600}
+
+/* Consistent action colour: every button is red; two-way choices retain blue outlines. */
+button{background:var(--red)!important;border-color:var(--red);color:#fff;font-weight:600;transition:filter .14s ease,transform .14s ease}
+button:hover:not(:disabled){filter:brightness(1.08)}
+button:active:not(:disabled){transform:translateY(1px)}
+button.primary{background:var(--red)!important;border-color:var(--red);color:#fff;font-weight:700}
+.choice-pair>button{border:2px solid var(--blue)!important}
+.qday[aria-current],.qtime-grid button[aria-current]{border:2px solid var(--blue)!important;box-shadow:0 0 0 1px rgba(57,120,246,.28)}
+.qc{background:var(--red)!important;border:2px solid var(--blue);color:#fff}
+.qx{background:var(--red)!important;border:1px solid var(--blue);color:#fff}
+nav button{background:var(--red)!important;border:1px solid var(--red);color:#fff}
+nav button[aria-current]{box-shadow:inset 0 2px 0 var(--blue);color:#fff}
+.q-planner{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0 20px}
+.q-planner>input{width:100%;min-height:50px;font-size:16px;background:#0d0f12;border-color:#343a43}
+.q-section-label{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin:16px 0 8px}
+.qday-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+.qday-grid[hidden],.qtime-panel[hidden]{display:none!important}
+.qday{min-width:0;min-height:62px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff}
+.qday-name{font-size:11px;line-height:1.2;opacity:.9}
+.qday-date{font-size:16px;line-height:1.2;font-weight:800}
+.q-more{width:100%;margin:2px 0 10px}
+.qtime-card{margin:14px 0 12px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0e1013}
+.qtime-summary{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qtime-value{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+.qtime-summary p{margin:2px 0 0}
+.qtime-summary button{min-height:38px;padding:7px 10px;white-space:nowrap;font-size:13px}
+.qtime-panel{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.qtime-table{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:12px}
+.qtime-label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
+.qtime-grid{display:grid;gap:6px}
+.qtime-hours{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qtime-minutes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.qtime-grid button{min-width:0;min-height:37px;padding:5px 2px;font-size:13px;font-variant-numeric:tabular-nums}
+.qtime-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.qtime-actions button{font-size:13px;padding:8px 6px}
+.q-progress{margin:14px 0 20px;padding:14px}
+.q-progress-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.q-progress-total{font-size:24px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+.q-progress-head p{margin:2px 0 0}
+.q-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;align-items:end;margin-top:14px}
+.q-chart-col{min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+.q-chart-count{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.q-chart-track{height:76px;width:100%;max-width:28px;display:flex;align-items:flex-end;background:#242931;border-radius:5px;overflow:hidden}
+.q-chart-bar{width:100%;min-height:2px;background:var(--blue);border-radius:4px 4px 0 0}
+.q-chart-day{font-size:10px;line-height:1.2;color:var(--muted);white-space:nowrap}
+.q-group{margin-top:16px}
+.q-group h2{margin:18px 0 4px}
+@media(max-width:360px){.qday-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.qtime-table{grid-template-columns:minmax(0,1fr) 96px}.qtime-hours{grid-template-columns:repeat(3,minmax(0,1fr))}.qtime-grid button{font-size:12px}}
 </style>
 <div id="app"></div>
 <script>
@@ -145,12 +193,15 @@ Object.assign(LANGS.ar,{'lang.pick':'اختر لغتك','lang.h':'اللغة','l
 'first.label':'الدقائق (0 = إيقاف)','first.max':'الحد الأقصى: {max} د','first.save':'حفظ','first.small':'الحد اليومي منخفض جدًا لتفعيل حد أول جلسة.',
 'first.err':'أدخل رقمًا صحيحًا من 0 إلى {max}.','first.ready':'جاهز ({m})','first.left':'متبقي {t}','first.used':'انتهت','first.now':'الحالي: {m}','first.off':'الحالي: متوقف',
 'ev.firstchg':'تغييرات حد أول جلسة','ev.row.first':'حد أول جلسة من {a} إلى {b} د'});
-Object.assign(LANGS.en,{'nav.quests':'Quests','q.h':'Quests','q.body':'Plan tomorrow tonight and set a time for each task. Finished quests are deleted a day later; unfinished ones six days after their date.',
+Object.assign(LANGS.en,{'nav.quests':'Quests','q.h':'Quests','q.body':'Plan up to 30 days ahead. Completed quests stay visible for a day; unfinished quests expire six days after their date.',
 'q.ph':'Task','q.tomorrow':'Tomorrow','q.today':'Today','q.time':'Time (optional)','q.add':'Add','q.empty':'No quests.','q.current':'Current quest','q.currentn':'Current quests',
 'q.none':'No open quests for today.','q.sec.today':'Today','q.sec.tomorrow':'Tomorrow','q.sec.earlier':'Overdue','q.done':'Mark as done','q.undo':'Mark as not done','q.del':'Delete','q.notime':'Any time','q.len':'Enter a task.'});
-Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body':'خطّط لغدك الليلة وحدّد وقتًا لكل مهمة. تُحذف المهام المنجزة بعد يوم، وغير المنجزة بعد ستة أيام من تاريخها.',
+Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body':'خطّط لمهامك حتى 30 يومًا مقدمًا. تبقى المهام المنجزة ليوم واحد، وغير المنجزة حتى ستة أيام بعد موعدها.',
 'q.ph':'المهمة','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت (اختياري)','q.add':'إضافة','q.empty':'لا توجد مهام.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
 'q.none':'لا توجد مهام مفتوحة لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'أدخل المهمة.'});
+
+Object.assign(LANGS.en,{'q.date':'Choose a day','q.moreDates':'More dates','q.lessDates':'Fewer dates','q.planAhead':'Plan ahead · up to 30 days','q.chooseTime':'Choose time','q.anyTime':'Any time','q.pickTime':'Choose an hour, then choose the minutes.','q.hour':'Hour','q.minute':'Minute','q.useTime':'Use selected time','q.clearTime':'No time','q.doneChart':'Quests completed','q.chartSub':'Completed each day · last 7 days','q.noDone':'No quests completed yet','q.upcoming':'Upcoming quests'});
+Object.assign(LANGS.ar,{'q.date':'اختر اليوم','q.moreDates':'مواعيد أخرى','q.lessDates':'عرض أقل','q.planAhead':'خطّط مسبقًا · حتى 30 يومًا','q.chooseTime':'اختيار الوقت','q.anyTime':'أي وقت','q.pickTime':'اختر الساعة، ثم اختر الدقائق.','q.hour':'الساعة','q.minute':'الدقائق','q.useTime':'اعتماد الوقت المحدد','q.clearTime':'بلا وقت محدد','q.doneChart':'المهام المنجزة','q.chartSub':'الإنجاز اليومي · آخر 7 أيام','q.noDone':'لم تُنجز أي مهمة بعد','q.upcoming':'المهام القادمة'});
 Object.assign(LANGS.en,{'guard.h':'Protection health','guard.ok':'Protection is responding.','guard.stale':'Protection has not checked in recently.','guard.need':'Enable both permissions to turn protection on.','guard.repair':'Restart protection','appcap.h':'Per-app limits','appcap.body':'Optional daily caps for each app. Set 0 to use only the shared daily limit.','appcap.save':'Save','appcap.used':'Used today'});
 Object.assign(LANGS.ar,{'guard.h':'حالة الحماية','guard.ok':'الحماية تعمل وتستجيب.','guard.stale':'لم ترسل الحماية إشارة حديثة.','guard.need':'فعّل الإذنين لتشغيل الحماية.','guard.repair':'إعادة تشغيل الحماية','appcap.h':'حدود كل تطبيق','appcap.body':'حدود يومية اختيارية لكل تطبيق. اجعلها 0 لاستخدام الحد اليومي المشترك فقط.','appcap.save':'حفظ','appcap.used':'المستخدم اليوم'});
 
@@ -257,21 +308,56 @@ function onboard(){
 const qSort=(a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99');
 const qOpenToday=()=>(S.quests||[]).filter(x=>!x.done&&x.day<=S.today).sort(qSort);
 function qRow(x){return `<div class="row q ${x.done?'qd':''}"><button class="qc" data-qd="${x.id}" data-v="${x.done?0:1}" aria-label="${esc(t(x.done?'q.undo':'q.done'))}">${x.done?'✓':''}</button><span class="qt">${esc(x.text)}${x.time?`<br><span class="muted small">${esc(x.time)}</span>`:''}</span><button class="qx" data-qx="${x.id}" aria-label="${esc(t('q.del'))}">×</button></div>`}
-let qDay=1;
+let qDay=1,qMoreDates=false,qTime='',qTimeOpen=false,qHour=9,qMinute=0;
+function qDateObject(offset){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d}
+function qDateParts(offset){const d=qDateObject(offset),locale=lang==='ar'?'ar-EG':'en-US';return{weekday:d.toLocaleDateString(locale,{weekday:'short'}),date:d.toLocaleDateString(locale,{day:'numeric',month:'numeric'})}}
+function qDateLabel(iso){const a=String(iso||'').split('-').map(Number);if(a.length!==3||a.some(Number.isNaN))return iso;return new Date(a[0],a[1]-1,a[2],12).toLocaleDateString(lang==='ar'?'ar-EG':'en-US',{weekday:'long',day:'numeric',month:'short'})}
+function qDateButton(offset){const p=qDateParts(offset),name=offset===0?t('q.today'):offset===1?t('q.tomorrow'):p.weekday;return'<button type="button" class="qday" data-qday="'+offset+'" '+(qDay===offset?'aria-current="true"':'')+'><span class="qday-name">'+esc(name)+'</span><span class="qday-date">'+esc(p.date)+'</span></button>'}
+function qDoneChart(){
+ const values=Array.isArray(S.questsDone)?S.questsDone.slice(-7):[];while(values.length<7)values.unshift(0);
+ const total=values.reduce((a,b)=>a+(Number(b)||0),0),max=Math.max(1,...values.map(Number));
+ const cols=values.map((v,i)=>{const n=Math.max(0,Number(v)||0),p=qDateParts(i-6),height=n?Math.max(8,Math.round(n/max*100)):2;return'<div class="q-chart-col"><span class="q-chart-count">'+n+'</span><div class="q-chart-track"><i class="q-chart-bar" style="height:'+height+'%"></i></div><span class="q-chart-day">'+esc(p.weekday)+'</span></div>'}).join('');
+ return'<section class="card q-progress"><div class="q-progress-head"><div><b>'+t('q.doneChart')+'</b><p class="muted small">'+t('q.chartSub')+'</p></div><strong class="q-progress-total">'+total+'</strong></div><div class="q-chart" role="img" aria-label="'+esc(t('q.doneChart')+' · '+t('q.chartSub'))+'">'+cols+'</div>'+(total===0?'<p class="muted small" style="margin:10px 0 0">'+t('q.noDone')+'</p>':'')+'</section>';
+}
+function paintQuestDates(){root.querySelectorAll('[data-qday]').forEach(b=>b.toggleAttribute('aria-current',Number(b.dataset.qday)===qDay))}
+function paintQuestTime(){
+ if(q('#qtime-value'))q('#qtime-value').textContent=qTime||t('q.anyTime');
+ if(q('#qtime-toggle'))q('#qtime-toggle').setAttribute('aria-expanded',String(qTimeOpen));
+ if(q('#qtime-panel'))q('#qtime-panel').hidden=!qTimeOpen;
+ root.querySelectorAll('[data-qhour]').forEach(b=>b.toggleAttribute('aria-current',Number(b.dataset.qhour)===qHour));
+ root.querySelectorAll('[data-qminute]').forEach(b=>b.toggleAttribute('aria-current',Number(b.dataset.qminute)===qMinute));
+}
 function quests(){
-  const all=(S.quests||[]).slice().sort(qSort),sec=(f,h)=>{const l=all.filter(f);return l.length?`<h2>${t(h)}</h2>${l.map(qRow).join('')}`:''};
-  shell(`<h1>${t('q.h')}</h1><p class="muted small">${t('q.body')}</p>
-  <input id="qt" type="text" maxlength="120" placeholder="${esc(t('q.ph'))}" aria-label="${esc(t('q.ph'))}" style="width:100%">
-  <div class="pair limit-pair task-time-pair" style="margin-bottom:0"><label>${t('q.time')}<input id="qtime" type="time" style="width:100%"></label></div>
-  <div class="chips two"><button data-qday="1" ${qDay===1?'aria-current="true"':''}>${t('q.tomorrow')}</button><button data-qday="0" ${qDay===0?'aria-current="true"':''}>${t('q.today')}</button></div>
-  <button class="primary" id="qadd">${t('q.add')}</button><p id="qerr" class="up" role="alert"></p>
-  ${sec(x=>x.day<S.today&&!x.done,'q.sec.earlier')}${sec(x=>x.day===S.today,'q.sec.today')}${sec(x=>x.day>S.today,'q.sec.tomorrow')}
-  ${all.length?'':`<p class="muted">${t('q.empty')}</p>`}`);
-  root.querySelectorAll('[data-qday]').forEach(b=>b.onclick=()=>{qDay=Number(b.dataset.qday);root.querySelectorAll('[data-qday]').forEach(x=>x.toggleAttribute('aria-current',x===b))});
-  q('#qadd').onclick=()=>{const v=q('#qt').value.trim();if(!v){q('#qerr').textContent=t('q.len');return}document.activeElement.blur();const tm=q('#qtime').value||'';Android.addQuest(v,qDay,tm);if(tm&&Android.askNotifications)Android.askNotifications();refresh()};
-  q('#qt').onkeydown=e=>{if(e.key==='Enter')q('#qadd').click()};
-  root.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{Android.doneQuest(b.dataset.qd,b.dataset.v==='1');refresh()});
-  root.querySelectorAll('[data-qx]').forEach(b=>b.onclick=()=>{Android.removeQuest(b.dataset.qx);refresh()});
+ const all=(S.quests||[]).slice().sort((a,b)=>(a.day||'').localeCompare(b.day||'')||qSort(a,b)),groups=[];
+ Array.from(new Set(all.map(x=>x.day))).sort().forEach(day=>{
+  const tasks=all.filter(x=>x.day===day).sort(qSort),title=day<S.today?t('q.sec.earlier')+' · '+qDateLabel(day):(day===S.today?t('q.sec.today'):qDateLabel(day));
+  groups.push('<section class="q-group"><h2>'+esc(title)+'</h2>'+tasks.map(qRow).join('')+'</section>');
+ });
+ const dates=Array.from({length:12},(_,i)=>qDateButton(i+2)).join(''),later=Array.from({length:17},(_,i)=>qDateButton(i+14)).join('');
+ const hours=Array.from({length:24},(_,i)=>'<button type="button" data-qhour="'+i+'" '+(qHour===i?'aria-current="true"':'')+'>'+pad2(i)+'</button>').join('');
+ const minutes=[0,15,30,45].map(i=>'<button type="button" data-qminute="'+i+'" '+(qMinute===i?'aria-current="true"':'')+'>'+pad2(i)+'</button>').join('');
+ const planner=
+ '<section class="q-planner"><input id="qt" type="text" maxlength="120" placeholder="'+esc(t('q.ph'))+'" aria-label="'+esc(t('q.ph'))+'">'+
+ '<div class="q-section-label">'+t('q.date')+'</div><div class="chips two choice-pair"><button type="button" data-qday="0" '+(qDay===0?'aria-current="true"':'')+'>'+t('q.today')+'</button><button type="button" data-qday="1" '+(qDay===1?'aria-current="true"':'')+'>'+t('q.tomorrow')+'</button></div>'+
+ '<div class="q-section-label">'+t('q.planAhead')+'</div><div class="qday-grid">'+dates+'</div>'+
+ '<button type="button" class="q-more" id="qmore">'+t(qMoreDates?'q.lessDates':'q.moreDates')+'</button><div class="qday-grid" id="qmore-days" '+(qMoreDates?'':'hidden')+'>'+later+'</div>'+
+ '<div class="qtime-card"><div class="qtime-summary"><div><div class="qtime-value" id="qtime-value">'+esc(qTime||t('q.anyTime'))+'</div><p class="muted small">'+t('q.time')+'</p></div><button type="button" id="qtime-toggle" aria-expanded="'+qTimeOpen+'">'+t('q.chooseTime')+'</button></div>'+
+ '<div class="qtime-panel" id="qtime-panel" '+(qTimeOpen?'':'hidden')+'><p class="muted small">'+t('q.pickTime')+'</p><div class="qtime-table"><div><div class="qtime-label">'+t('q.hour')+'</div><div class="qtime-grid qtime-hours">'+hours+'</div></div>'+
+ '<div><div class="qtime-label">'+t('q.minute')+'</div><div class="qtime-grid qtime-minutes">'+minutes+'</div></div></div>'+
+ '<div class="qtime-actions"><button type="button" id="qtime-clear">'+t('q.clearTime')+'</button><button type="button" id="qtime-apply">'+t('q.useTime')+'</button></div></div></div>'+
+ '<button type="button" class="primary q-add" id="qadd">'+t('q.add')+'</button><p id="qerr" class="up" role="alert"></p></section>';
+ shell('<h1>'+t('q.h')+'</h1><p class="muted small">'+t('q.body')+'</p>'+qDoneChart()+planner+'<h2>'+t('q.upcoming')+'</h2>'+(groups.length?groups.join(''):'<p class="muted">'+t('q.empty')+'</p>'));
+ root.querySelectorAll('[data-qday]').forEach(b=>b.onclick=()=>{qDay=Number(b.dataset.qday);paintQuestDates()});
+ q('#qmore').onclick=()=>{qMoreDates=!qMoreDates;q('#qmore-days').hidden=!qMoreDates;q('#qmore').textContent=t(qMoreDates?'q.lessDates':'q.moreDates')};
+ q('#qtime-toggle').onclick=()=>{qTimeOpen=!qTimeOpen;paintQuestTime()};
+ root.querySelectorAll('[data-qhour]').forEach(b=>b.onclick=()=>{qHour=Number(b.dataset.qhour);paintQuestTime()});
+ root.querySelectorAll('[data-qminute]').forEach(b=>b.onclick=()=>{qMinute=Number(b.dataset.qminute);paintQuestTime()});
+ q('#qtime-clear').onclick=()=>{qTime='';qTimeOpen=false;paintQuestTime()};
+ q('#qtime-apply').onclick=()=>{qTime=pad2(qHour)+':'+pad2(qMinute);qTimeOpen=false;paintQuestTime()};
+ q('#qadd').onclick=()=>{const v=q('#qt').value.trim();if(!v){q('#qerr').textContent=t('q.len');q('#qt').focus();return}document.activeElement.blur();Android.addQuest(v,qDay,qTime);if(qTime&&Android.askNotifications)Android.askNotifications();refresh()};
+ q('#qt').onkeydown=e=>{if(e.key==='Enter')q('#qadd').click()};
+ root.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{Android.doneQuest(b.dataset.qd,b.dataset.v==='1');refresh()});
+ root.querySelectorAll('[data-qx]').forEach(b=>b.onclick=()=>{Android.removeQuest(b.dataset.qx);refresh()});
 }
 
 /* ---------- Today ---------- */
@@ -422,20 +508,20 @@ function settings(){
   <p class="muted small">${t('first.max',{max:S.firstMax})}. ${S.firstCap?t('first.now',{m:hm(S.firstCap)}):t('first.off')}</p>
   <button class="wide" id="savefc">${t('first.save')}</button><p id="ferr" class="up" role="alert"></p>`}
   <h2>${t('bed.h')}</h2><p class="muted small">${t('bed.body')}</p>
-  <div class="chips two"><button data-bed="1" ${S.bedNow?'disabled':''}>${t('bed.on')}</button><button data-bed="0" ${S.bedNow?'disabled':''}>${t('bed.off')}</button></div>
+  <div class="chips two choice-pair"><button data-bed="1" ${S.bedNow?'disabled':''}>${t('bed.on')}</button><button data-bed="0" ${S.bedNow?'disabled':''}>${t('bed.off')}</button></div>
   <div class="pair limit-pair"><label>${t('bed.start')}<input id="bs" type="time" value="${S.bedStart}" ${S.bedNow?'disabled':''}></label><label>${t('bed.end')}<input id="be" type="time" value="${S.bedEnd}" ${S.bedNow?'disabled':''}></label></div>
   ${S.bedNow?`<p class="muted small">${t('bed.locked')}</p>`:`<button class="wide" id="savebed">${t('bed.save')}</button>`}
   <h2>${t('brk.h')}</h2><p class="muted small">${t('brk.body')}</p>${S.breakNow?`<p>${t('brk.active',{t:clock(S.breakUntil)})}</p>`:''}
   <div class="chips three">${[1,3,8].map(h=>`<button data-brk="${h}">${brkAsk===h?t('brk.confirm'):h+t('u.h')}</button>`).join('')}</div>
   <h2>${t('note.h')}</h2><p class="muted small">${t('note.body')}</p><textarea id="note" rows="3" maxlength="140" placeholder="${esc(t('note.ph'))}">${esc(S.note||'')}</textarea><button class="wide" id="savenote" style="margin-top:10px">${t('note.save')}</button>
   <h2>${t('why.h')}</h2><p class="muted small">${t('why.body')}</p>
-  <div class="chips two"><button data-why="1" ${S.askWhy?'aria-current="true"':''}>${t('why.on')}</button><button data-why="0" ${S.askWhy?'':'aria-current="true"'}>${t('why.off')}</button></div>
+  <div class="chips two choice-pair"><button data-why="1" ${S.askWhy?'aria-current="true"':''}>${t('why.on')}</button><button data-why="0" ${S.askWhy?'':'aria-current="true"'}>${t('why.off')}</button></div>
   <h2>${t('appcap.h')}</h2><p class="muted small">${t('appcap.body')}</p>${appRows.map(a=>`<div class="row"><span>${esc(a.label)}<br><small class="muted">${t('appcap.used')}: ${hm(Math.floor((a.used||0)/60000))}</small></span><input type="number" min="0" max="1440" value="${a.appLimit||0}" data-applimit-value="${esc(a.id)}" style="width:76px;text-align:center"><button data-applimit-save="${esc(a.id)}">${t('appcap.save')}</button></div>`).join('')}<h2>${t('apps.h')}</h2><p class="muted small">${t('apps.body')}</p>
   <p class="muted small">${t('apps.fixednote')}</p>
   ${names.map(n=>`<div class="row"><span>${esc(n)}</span>${fixed.has(n)?`<span class="muted small">${t('apps.fixed')}</span>`:`<button data-un="${esc(n)}">${t('apps.remove')}</button>`}</div>`).join('')}
   <button class="wide" id="addapp" style="margin-top:12px">${picking?t('apps.close'):t('apps.add')}</button>
   ${picking?`<input id="q" type="text" placeholder="${esc(t('apps.search'))}" aria-label="${esc(t('apps.search'))}"><div id="pl"></div>`:''}
-  <h2>${t('lang.h')}</h2><div class="chips">${['en','ar'].map(l=>`<button data-lg="${l}" ${lang===l?'aria-current="true" class="primary"':''}>${t('lang.'+l)}</button>`).join('')}</div>
+  <h2>${t('lang.h')}</h2><div class="chips two choice-pair">${['en','ar'].map(l=>`<button data-lg="${l}" ${lang===l?'aria-current="true" class="primary"':''}>${t('lang.'+l)}</button>`).join('')}</div>
   <h2>${t('bk.h')}</h2><p class="muted small">${t('bk.body')}</p><button class="wide" id="bkexp">${t('bk.export')}</button><div id="bkout"></div>
   <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:('v'+S.versionName)})}</p><div id="upd"></div>`);
   bindPicker();
