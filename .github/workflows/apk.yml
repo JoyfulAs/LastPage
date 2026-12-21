@@ -37,23 +37,26 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
-          if (scripts.length !== 1) throw new Error('Expected exactly one bundled app script');
-          fs.writeFileSync('/tmp/lastpage-webview.js', scripts[0][1]);
+          const start = html.indexOf('<script>');
+          const end = html.indexOf('</script>', start + 8);
+          if (start < 0 || end < 0 || html.indexOf('<script>', start + 1) !== -1) {
+            throw new Error('Expected exactly one bundled app script');
+          }
+          fs.writeFileSync('/tmp/lastpage-webview.js', html.slice(start + 8, end));
           NODE
           node --check /tmp/lastpage-webview.js
       - name: Run unit tests and build APK
         run: gradle --no-daemon testDebugUnitTest assembleRelease
         env: { KEY_PASSWORD: lastpage-key }
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.34-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.35-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.34-GuardFix-apk
-          path: LastPageLite-v0.34-GuardFix.apk
+          name: LastPageLite-v0.35-GuardFix-apk
+          path: LastPageLite-v0.35-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-42" LastPageLite-v0.34-GuardFix.apk \
-            --title "Last Page Lite v0.34 — Signed Release" \
+          gh release create "guardfix-43" LastPageLite-v0.35-GuardFix.apk \
+            --title "Last Page Lite v0.35 — Signed Release" \
             --notes "Signed non-debuggable release APK (application id app.lastpage.lite.guardfix). Updates the existing GuardFix installation. Restores the v0.31 permission model: Usage access and Display over other apps. No Accessibility service is included. The same branch signing key is reused for updates." \
             --target "$GITHUB_SHA"
