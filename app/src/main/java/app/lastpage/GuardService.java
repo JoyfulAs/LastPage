@@ -39,6 +39,8 @@ import java.util.List;
  * the user's limit.
  */
 public class GuardService extends Service {
+    private static final String ACTION_MAIN_ACTIVITY_VISIBILITY = "app.lastpage.MAIN_ACTIVITY_VISIBILITY";
+    private static final String EXTRA_MAIN_ACTIVITY_VISIBLE = "main_activity_visible";
     private static final long TICK = 500, USAGE_EVENT_OVERLAP = 60_000L;
     private static final long FRONT_EVENT_STALE_MS = 1_000L, FRONT_STATS_CHECK_INTERVAL = 1_000L;
     private static final long EXIT_CONFIRM_MS = 350L;
@@ -47,7 +49,8 @@ public class GuardService extends Service {
     private String front;
     private long queriedUntil, frontEventTime, lastTick, lastUsageStatsCheck, pendingExitSince;
     private String pendingExitPackage;
-    private String countingApp, coverKey;
+    private String countingApp, coverKey, reasonPromptApp;
+    private boolean mainActivityVisible;
     private View cover;
     private android.os.CountDownTimer waitTimer;
     private long lastReminderCheck, lastWidget;
@@ -68,6 +71,16 @@ public class GuardService extends Service {
     static void startIfAllowed(Context c) {
         if (hasUsageAccess(c) && Settings.canDrawOverlays(c))
             c.startForegroundService(new Intent(c, GuardService.class));
+    }
+
+    /** Lets the guard dismiss its own overlay while Last Page is visibly open. */
+    static void setMainActivityVisible(Context c, boolean visible) {
+        if (!hasUsageAccess(c) || !Settings.canDrawOverlays(c)) return;
+        Intent intent = new Intent(c, GuardService.class)
+                .setAction(ACTION_MAIN_ACTIVITY_VISIBILITY)
+                .putExtra(EXTRA_MAIN_ACTIVITY_VISIBLE, visible);
+        try { c.startService(intent); }
+        catch (IllegalStateException ignored) { /* The foreground service will report its next state. */ }
     }
 
     private final Runnable tick = new Runnable() {
@@ -94,7 +107,19 @@ public class GuardService extends Service {
         handler.post(tick);
     }
 
-    @Override public int onStartCommand(Intent intent, int flags, int startId) { return START_STICKY; }
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_MAIN_ACTIVITY_VISIBILITY.equals(intent.getAction())) {
+            mainActivityVisible = intent.getBooleanExtra(EXTRA_MAIN_ACTIVITY_VISIBLE, false);
+            if (mainActivityVisible) {
+                finishActiveFirstSession();
+                skipPendingReasonPrompt();
+                pendingExitPackage = null;
+                pendingExitSince = 0;
+                uncover();
+            }
+        }
+        return START_STICKY;
+    }
     @Override public IBinder onBind(Intent intent) { return null; }
 
     @Override public void onDestroy() {
@@ -180,12 +205,24 @@ public class GuardService extends Service {
             stopSelf();
             return;
         }
+        if (mainActivityVisible) {
+            finishActiveFirstSession();
+            skipPendingReasonPrompt();
+            pendingExitPackage = null;
+            pendingExitSince = 0;
+            uncover();
+            return;
+        }
         if (now - lastReminderCheck > 10_000) { lastReminderCheck = now; remind(); }
         if (now - lastWidget > 30_000) { lastWidget = now; LastPageWidget.refresh(this); }
         boolean screenOn = getSystemService(PowerManager.class).isInteractive()
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         String pkg = screenOn ? frontPackage() : null;
         String app = pkg != null && store.locked().contains(pkg) ? Rules.idFor(pkg) : null;
+        if (reasonPromptApp != null && !reasonPromptApp.equals(app)) {
+            skipPendingReasonPrompt();
+            uncover();
+        }
         if (app == null) {
             // Do not drop an active cover on a single stale/transition foreground sample.
             if (screenOn && cover != null && holdCoverForExit(pkg, now)) return;
@@ -254,6 +291,7 @@ public class GuardService extends Service {
 
     /** A small question on the first opening of each app each day. Answers are only counted. */
     private void coverReason(String app) {
+        reasonPromptApp = app;
         String key = "reason|" + app + "|" + store.lang();
         if (cover != null && key.equals(coverKey)) return;
         uncover();
@@ -269,8 +307,8 @@ public class GuardService extends Service {
         box.addView(brand);
         box.addView(label(Texts.get(store, "why.title", store.label(app)), 28, Color.WHITE, true, 22));
         for (String r : new String[]{"bored", "stressed", "notification", "habit"})
-            box.addView(button(Texts.get(store, "why." + r), surface, Color.WHITE, line, v -> { store.answerReason(app, r); uncover(); }));
-        box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, 0, v -> { store.answerReason(app, "skip"); uncover(); }));
+            box.addView(button(Texts.get(store, "why." + r), surface, Color.WHITE, line, v -> { store.answerReason(app, r); reasonPromptApp = null; uncover(); }));
+        box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, 0, v -> { store.answerReason(app, "skip"); reasonPromptApp = null; uncover(); }));
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(Color.BLACK);
@@ -281,6 +319,17 @@ public class GuardService extends Service {
         cover = scroll;
         coverKey = key;
         muteMedia();
+    }
+
+    private void finishActiveFirstSession() {
+        if (countingApp != null) store.endSession(countingApp);
+        countingApp = null;
+    }
+
+    private void skipPendingReasonPrompt() {
+        if (reasonPromptApp == null) return;
+        store.answerReason(reasonPromptApp, "skip");
+        reasonPromptApp = null;
     }
 
     private void endSession() {
@@ -447,8 +496,12 @@ public class GuardService extends Service {
         }
         box.addView(card);
 
-        box.addView(button(Texts.get(store, "btn.close"), 0xFFFE2C55, Color.WHITE, 0, v -> startActivity(new Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
+        box.addView(button(Texts.get(store, "btn.close"), 0xFF3978F6, Color.WHITE, 0, v -> {
+            if (first) finishActiveFirstSession();
+            uncover();
+            startActivity(new Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }));
         if (special == null && !app.equals("YOUTUBE"))
             box.addView(label(Texts.get(store, "msg.locked"), 14, muted, false, 12));
         if (!first && special == null) {
@@ -471,8 +524,11 @@ public class GuardService extends Service {
             }.start();
             box.addView(plus);
         }
-        box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? blue : muted, 0, v -> startActivity(
-                new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
+        box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? blue : muted, 0, v -> {
+            if (first) finishActiveFirstSession();
+            uncover();
+            startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }));
 
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
