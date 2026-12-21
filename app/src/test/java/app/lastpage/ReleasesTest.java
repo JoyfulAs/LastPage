@@ -17,11 +17,11 @@ public class ReleasesTest {
     @Test public void guardFixChoosesHighestCompatibleVersionAndDisplaysV032() throws Exception {
         JSONArray releases = new JSONArray()
                 .put(release("guardfix-35", "LastPageLite-v0.35-GuardFix.apk", "https://example.test/35.apk"))
-                .put(release("guardfix-38", "LastPageLite-v0.32-GuardFix.apk", "https://example.test/32.apk"))
+                .put(release("guardfix-39", "LastPageLite-v0.32-GuardFix.apk", "https://example.test/32.apk"))
                 .put(release("guardfix-36", "LastPageLite-v0.36-GuardFix.apk", "https://example.test/36.apk"));
-        Releases.Pick pick = Releases.pick(releases.toString(), 37, true);
+        Releases.Pick pick = Releases.pick(releases.toString(), 38, true);
         assertNotNull(pick);
-        assertEquals(38, pick.version);
+        assertEquals(39, pick.version);
         assertEquals("v0.32", pick.displayVersion);
         assertEquals("https://example.test/32.apk", pick.apkUrl);
     }
