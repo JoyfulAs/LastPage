@@ -65,10 +65,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: LastPageLite-v0.39-GuardFix-apk
-          path: LastPageLite-v0.38-GuardFix.apk
+          path: LastPageLite-v0.39-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-47" LastPageLite-v0.38-GuardFix.apk \
-            --title "Last Page Lite v0.38 — Signed Release" \
-            --notes "Signed non-debuggable Release APK. The in-app installed-version label reads the packaged Android versionName; this release verifies that the APK metadata is versionName 0.38 and versionCode 46 before publishing. Application id: app.lastpage.lite.guardfix. Adds a custom 30-day quest planner, in-app hour/minute time table, seven-day quest completion chart, red-filled buttons, and blue outlined two-way choices. Keeps the existing permissions and signing key." \
+          gh release create "guardfix-47" LastPageLite-v0.39-GuardFix.apk \
+            --title "Last Page Lite v0.39 — Signed Release" \
+            --notes "Signed non-debuggable Release APK. The in-app installed-version label reads the packaged Android versionName; this release verifies that the APK metadata is versionName 0.39 and versionCode 47 before publishing. Application id: app.lastpage.lite.guardfix. Adds a custom 30-day quest planner, in-app hour/minute time table, seven-day quest completion chart, red-filled buttons, and blue outlined two-way choices. Keeps the existing permissions and signing key." \
             --target "$GITHUB_SHA"
