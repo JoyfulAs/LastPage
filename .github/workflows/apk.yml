@@ -36,14 +36,14 @@ jobs:
         run: gradle --no-daemon testDebugUnitTest assembleRelease
         env: { KEY_PASSWORD: lastpage-key }
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.32-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.33-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.32-GuardFix-apk
-          path: LastPageLite-v0.32-GuardFix.apk
+          name: LastPageLite-v0.33-GuardFix-apk
+          path: LastPageLite-v0.33-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-40" LastPageLite-v0.32-GuardFix.apk \
-            --title "Last Page Lite v0.32 — Signed Release" \
+          gh release create "guardfix-41" LastPageLite-v0.33-GuardFix.apk \
+            --title "Last Page Lite v0.33 — Signed Release" \
             --notes "Signed non-debuggable release APK (application id app.lastpage.lite.guardfix). Updates the existing GuardFix installation. Restores the v0.31 permission model: Usage access and Display over other apps. No Accessibility service is included. The same branch signing key is reused for updates." \
             --target "$GITHUB_SHA"
