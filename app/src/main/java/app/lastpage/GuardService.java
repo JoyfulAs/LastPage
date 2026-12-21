@@ -41,7 +41,7 @@ import java.util.List;
 public class GuardService extends Service {
     private static final long TICK = 500, USAGE_EVENT_OVERLAP = 60_000L;
     private static final long FRONT_EVENT_STALE_MS = 1_000L, FRONT_STATS_CHECK_INTERVAL = 1_000L;
-    private static final long EXIT_CONFIRM_MS = 1_200L;
+    private static final long EXIT_CONFIRM_MS = 350L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
     private String front;
