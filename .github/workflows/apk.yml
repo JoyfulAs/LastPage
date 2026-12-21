@@ -43,7 +43,7 @@ jobs:
           path: LastPageLite-v0.32-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-39" LastPageLite-v0.32-GuardFix.apk \
+          gh release create "guardfix-40" LastPageLite-v0.32-GuardFix.apk \
             --title "Last Page Lite v0.32 — Signed Release" \
             --notes "Signed non-debuggable release APK (application id app.lastpage.lite.guardfix). Updates the existing GuardFix installation. Restores the v0.31 permission model: Usage access and Display over other apps. No Accessibility service is included. The same branch signing key is reused for updates." \
             --target "$GITHUB_SHA"
