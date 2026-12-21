@@ -40,9 +40,15 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         GuardService.startIfAllowed(this);
+        GuardService.setMainActivityVisible(this, true);
         // Back from the "install unknown apps" screen: carry on with the update by itself.
         if (Updater.waitingForPermission && getPackageManager().canRequestPackageInstalls()) Updater.install(this);
         web.evaluateJavascript("window.refresh && refresh()", null);
+    }
+
+    @Override protected void onPause() {
+        GuardService.setMainActivityVisible(this, false);
+        super.onPause();
     }
 
     private class Bridge {
