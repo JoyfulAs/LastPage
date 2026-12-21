@@ -154,12 +154,12 @@ final class Store {
 
     /** True while the first session of the day for this app has used up its allowance. */
     boolean firstCapReached(String id) {
-        return Rules.isMain(id) && !firstDone(id) && Rules.firstCapReached(firstUsed(id), firstCap());
+        return Rules.shouldEnforceFirstSessionCap(id, firstDone(id), firstUsed(id), firstCap());
     }
 
-    /** Called when the app is left. The first session is over once any time was spent in it. */
+    /** Called on every confirmed app exit. The first session is complete once any time was spent. */
     void endSession(String id) {
-        if (!Rules.isMain(id) || firstDone(id) || firstUsed(id) <= 0) return;
+        if (!Rules.isMain(id) || firstDone(id) || !Rules.shouldCompleteFirstSessionOnExit(firstUsed(id))) return;
         p.edit().putBoolean("firstDone." + today() + "." + id, true).apply();
     }
 
