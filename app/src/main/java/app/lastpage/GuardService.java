@@ -49,7 +49,7 @@ public class GuardService extends Service {
     private String front;
     private long queriedUntil, frontEventTime, lastTick, lastUsageStatsCheck, pendingExitSince;
     private String pendingExitPackage;
-    private String countingApp, coverKey, reasonPromptApp;
+    private String countingApp, coverKey, reasonPromptApp, firstCapApp;
     private boolean mainActivityVisible;
     private View cover;
     private android.os.CountDownTimer waitTimer;
@@ -234,7 +234,7 @@ public class GuardService extends Service {
         }
         pendingExitPackage = null;
         pendingExitSince = 0;
-        if (countingApp != null && !app.equals(countingApp)) endSession();
+        if ((countingApp != null && !app.equals(countingApp)) || (firstCapApp != null && !app.equals(firstCapApp))) endSession();
 
         // A break or the bedtime lock beats everything, including "See messages".
         if (store.breakNow()) { endSession(); cover(app, false, "break"); return; }
@@ -246,7 +246,7 @@ public class GuardService extends Service {
             cover(app, false, null);
             return;
         }
-        if (store.firstCapReached(app)) { cover(app, true, null); return; } // countingApp stays, so leaving ends the session
+        if (store.firstCapReached(app)) { firstCapApp = app; cover(app, true, null); return; }
         if (!store.reasonAsked(app)) { countingApp = null; coverReason(app); return; }
         uncover();
         if (app.equals(countingApp)) store.add(app, elapsed);
@@ -321,9 +321,17 @@ public class GuardService extends Service {
         muteMedia();
     }
 
+    private void finishFirstSession(String app) {
+        if (app != null) store.endSession(app);
+        if (app != null && app.equals(countingApp)) countingApp = null;
+        if (app != null && app.equals(firstCapApp)) firstCapApp = null;
+    }
+
     private void finishActiveFirstSession() {
-        if (countingApp != null) store.endSession(countingApp);
+        if (firstCapApp != null) store.endSession(firstCapApp);
+        if (countingApp != null && !countingApp.equals(firstCapApp)) store.endSession(countingApp);
         countingApp = null;
+        firstCapApp = null;
     }
 
     private void skipPendingReasonPrompt() {
@@ -333,8 +341,10 @@ public class GuardService extends Service {
     }
 
     private void endSession() {
-        if (countingApp != null) store.endSession(countingApp);
+        if (firstCapApp != null) store.endSession(firstCapApp);
+        if (countingApp != null && !countingApp.equals(firstCapApp)) store.endSession(countingApp);
         countingApp = null;
+        firstCapApp = null;
     }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
@@ -497,7 +507,7 @@ public class GuardService extends Service {
         box.addView(card);
 
         box.addView(button(Texts.get(store, "btn.close"), 0xFF3978F6, Color.WHITE, 0, v -> {
-            if (first) finishActiveFirstSession();
+            if (first) finishFirstSession(app);
             uncover();
             startActivity(new Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
