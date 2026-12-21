@@ -32,6 +32,16 @@ jobs:
           fi
           keytool -list -keystore ~/lastpage-signing/lastpage.jks -storepass lastpage-key >/dev/null
           echo "KEYSTORE_PATH=$HOME/lastpage-signing/lastpage.jks" >> "$GITHUB_ENV"
+      - name: Validate bundled WebView JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+          if (scripts.length !== 1) throw new Error('Expected exactly one bundled app script');
+          fs.writeFileSync('/tmp/lastpage-webview.js', scripts[0][1]);
+          NODE
+          node --check /tmp/lastpage-webview.js
       - name: Run unit tests and build APK
         run: gradle --no-daemon testDebugUnitTest assembleRelease
         env: { KEY_PASSWORD: lastpage-key }
