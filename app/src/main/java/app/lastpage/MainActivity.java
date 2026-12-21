@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         store = new Store(this);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF000000);
+        web.setBackgroundColor(0xFF101216);
         web.getSettings().setJavaScriptEnabled(true);
         web.addJavascriptInterface(new Bridge(), "Android"); // only the bundled page is ever loaded
         web.setOnApplyWindowInsetsListener((v, insets) -> {
