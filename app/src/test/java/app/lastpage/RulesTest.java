@@ -105,6 +105,24 @@ public class RulesTest {
         }
     }
 
+    @Test public void firstSessionCapStopsAfterTheFirstConfirmedExit() {
+        long cap = 4 * MIN;
+        assertTrue(shouldEnforceFirstSessionCap("TIKTOK", false, cap, 4));
+        assertTrue(shouldEnforceFirstSessionCap("INSTAGRAM", false, cap, 4));
+        assertFalse("once exited, later openings are not capped again today",
+                shouldEnforceFirstSessionCap("TIKTOK", true, cap, 4));
+        assertFalse("the rule does not affect other apps",
+                shouldEnforceFirstSessionCap("com.whatsapp", false, cap, 4));
+        assertFalse("a disabled cap never blocks",
+                shouldEnforceFirstSessionCap("YOUTUBE", false, cap, 0));
+    }
+
+    @Test public void firstSessionCompletesOnlyAfterActualUsageAndExit() {
+        assertFalse(shouldCompleteFirstSessionOnExit(0));
+        assertTrue(shouldCompleteFirstSessionOnExit(1));
+        assertTrue(shouldCompleteFirstSessionOnExit(4 * MIN));
+    }
+
     @Test public void firstOpeningCapIsClamped() {
         assertEquals(8, effectiveFirstCap(30, 60));
         assertEquals(5, effectiveFirstCap(5, 60));
