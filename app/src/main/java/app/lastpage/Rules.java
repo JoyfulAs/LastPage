@@ -51,6 +51,16 @@ public final class Rules {
         return capMinutes > 0 && usedMillis >= capMinutes * 60_000L;
     }
 
+    /** The first-session cap is applied only to a main app until its first session has ended. */
+    public static boolean shouldEnforceFirstSessionCap(String id, boolean done, long usedMillis, int capMinutes) {
+        return isMain(id) && !done && firstCapReached(usedMillis, capMinutes);
+    }
+
+    /** A first session is completed when the user has actually spent time in the app and leaves it. */
+    public static boolean shouldCompleteFirstSessionOnExit(long usedMillis) {
+        return usedMillis > 0;
+    }
+
     /** Time allowed so far, without extra minutes. Set 1 is open from the start. */
     public static long baseMillis(int limitMinutes, int sets, int unlocked) {
         long total = limitMinutes * 60_000L;
