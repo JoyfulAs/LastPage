@@ -59,20 +59,20 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='49' versionName='0.41'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='50' versionName='0.42'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.41-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.42-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.41-GuardFix-apk
-          path: LastPageLite-v0.41-GuardFix.apk
+          name: LastPageLite-v0.42-GuardFix-apk
+          path: LastPageLite-v0.42-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-49" LastPageLite-v0.41-GuardFix.apk \
-            --title "Last Page Lite v0.41 - Signed Release" \
-            --notes "Signed non-debuggable Release APK. The in-app installed-version label reads the packaged Android versionName; this release verifies that the APK metadata is versionName 0.41 and versionCode 49 before publishing. Application id: app.lastpage.lite.guardfix. Adds a calmer complete UI system with muted burgundy actions, dusty-blue choice borders, quieter navigation, subdued chart colors, softer cards and improved spacing. Keeps the existing permissions and signing key." \
+          gh release create "guardfix-50" LastPageLite-v0.42-GuardFix.apk \
+            --title "Last Page Lite v0.42 - Signed Release" \
+            --notes "Signed non-debuggable Release APK. The in-app installed-version label reads the packaged Android versionName; this release verifies that the APK metadata is versionName 0.42 and versionCode 50 before publishing. Application id: app.lastpage.lite.guardfix. Adds a calmer complete UI system with muted burgundy actions, dusty-blue choice borders, quieter navigation, subdued chart colors, softer cards and improved spacing. Keeps the existing permissions and signing key." \
             --target "$GITHUB_SHA"

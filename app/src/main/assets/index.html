@@ -405,17 +405,17 @@ function today(){
   const d=S.days[13],u=used(),over=isOver(),ready=S.usage&&S.overlay,rows=rowList(d);
   sig=signature();
   const head=over?(moreSets()?t('today.setdone',{n:S.unlocked}):t('today.timeup')):t('nav.today');
-  shell(`${ready?'':`<div class="card warn" style="margin:0 0 16px"><h2 style="margin-top:0">${t('setup.title')}</h2><p>${t('setup.body')}</p><button class="primary" id="use" ${S.usage?'disabled':''}>${S.usage?t('usage.done'):t('setup.usage')}</button><button class="primary" id="over" style="margin-top:8px" ${S.overlay?'disabled':''}>${S.overlay?t('overlay.done'):t('setup.overlay')}</button><p class="small muted" style="margin-top:12px">${t('setup.hint')}</p><button class="wide" id="info">${t('appinfo')}</button></div>`}
-  <div class="${over?'over':''}"><h1>${head}</h1><div class="big" id="big">${dur(u)}</div>
-  <p class="muted">${t('today.of',{total:hm(S.limit+S.bonus)})}${S.bonus?t('today.bonus',{limit:hm(S.limit),extra:hm(S.bonus)}):''}<span id="left">${leftText(u)}</span></p>
+  shell(`${ready?'':`<div class="card warn permission-card"><h2>${t('setup.title')}</h2><p>${t('setup.body')}</p><div class="permission-actions"><button class="primary" id="use" ${S.usage?'disabled':''}>${S.usage?t('usage.done'):t('setup.usage')}</button><button class="primary" id="over" ${S.overlay?'disabled':''}>${S.overlay?t('overlay.done'):t('setup.overlay')}</button></div><p class="small muted permission-hint">${t('setup.hint')}</p><button class="wide" id="info">${t('appinfo')}</button></div>`}
+  <section class="today-hero ${over?'over':''}"><p class="today-kicker">${t('nav.today')}</p><h1>${head}</h1><div class="big" id="big">${dur(u)}</div>
+  <p class="usage-copy">${t('today.of',{total:hm(S.limit+S.bonus)})}${S.bonus?t('today.bonus',{limit:hm(S.limit),extra:hm(S.bonus)}):''}<span id="left">${leftText(u)}</span></p>
   <div class="segs">${segs(u)}</div>
-  ${S.sets>1?`<p class="muted small" style="margin-top:8px">${t('sets.short',{w:plural('sets',S.sets),size:dur(S.limit*60000/S.sets)})}</p>`:''}</div>
-  ${over&&moreSets()?`<button class="primary" id="startset" style="margin-top:14px">${t(S.cap>0?'today.contset':'today.startset',{n:S.cap>0?S.unlocked:S.unlocked+1,total:S.sets,size:dur(S.limit*60000/S.sets)})}</button>`:''}
-  <button class="wide" id="plus" style="margin-top:14px">${t('today.plus')}</button>
+  ${S.sets>1?`<p class="set-copy">${t('sets.short',{w:plural('sets',S.sets),size:dur(S.limit*60000/S.sets)})}</p>`:''}</section>
+  <div class="today-actions">${over&&moreSets()?`<button class="primary" id="startset" style="margin-top:14px">${t(S.cap>0?'today.contset':'today.startset',{n:S.cap>0?S.unlocked:S.unlocked+1,total:S.sets,size:dur(S.limit*60000/S.sets)})}</button>`:''}
+  <button class="wide" id="plus">${t('today.plus')}</button></div>
   ${S.extras?`<p class="muted small" style="margin-top:8px">${t('today.extended',{w:plural('times',S.extras),extra:hm(S.bonus)})}</p>`:''}
   ${S.breakNow?`<p class="muted small">${t('brk.active',{t:clock(S.breakUntil)})}</p>`:''}${S.bedNow?`<p class="muted small">${t('today.bed',{t:S.bedEnd})}</p>`:''}
   <p class="muted small" style="margin-top:8px">${S.streak>0?t('streak.line',{w:plural('days',S.streak),bw:plural('days',S.best)}):t('streak.none')}</p>
-  <h2>${qOpenToday().length>1?t('q.currentn'):t('q.current')}</h2>${qOpenToday().length?`<div class="card" style="margin-top:0">${qOpenToday().slice(0,4).map((x,i)=>`<div class="${i?'muted':''}" style="padding:4px 0;${i?'':'font-size:19px;font-weight:700'}">${x.time?`<span style="color:var(--cyan)">${esc(x.time)}</span> `:''}${esc(x.text)}</div>`).join('')}</div>`:`<p class="muted">${t('q.none')}</p>`}
+  <h2>${qOpenToday().length>1?t('q.currentn'):t('q.current')}</h2>${qOpenToday().length?`<div class="card today-quests">${qOpenToday().slice(0,4).map((x,i)=>`<div class="${i?'muted':''}" style="padding:4px 0;${i?'':'font-size:19px;font-weight:700'}">${x.time?`<span style="color:var(--cyan)">${esc(x.time)}</span> `:''}${esc(x.text)}</div>`).join('')}</div>`:`<p class="muted">${t('q.none')}</p>`}
   ${S.firstCap>0?`<h2>${t('first.h')}</h2>${FIRST.map(id=>`<div class="row"><span>${esc(labelOf(id))}</span><b id="f-${id}">${firstText(id)}</b></div>`).join('')}`:''}
   <h2>${t('today.byapp')}</h2>${rows.length?rows.map((a,i)=>`<div class="row"><span>${esc(a.label)}</span><b id="t-${i}">${rowText(d,a.id)}</b></div>`).join(''):`<p class="muted">${t('today.noapps')}</p>`}`);
   if(!ready){q('#use').onclick=()=>Android.openUsage();q('#over').onclick=()=>Android.openOverlay();q('#info').onclick=()=>Android.openAppInfo()}
@@ -468,7 +468,7 @@ function weekly(){
   if(P>0){const c=Math.round((T-P)/P*100);if(c<=-3){vs=t('week.less',{p:-c});insight=t('week.insight.less',{p:-c})}else if(c>=3){vs=t('week.more',{p:c});insight=t('week.insight.more',{p:c})}}
   const hours=S.hours||[],peak=Math.max(...hours),peakAt=hours.indexOf(peak);
   const pattern=peak>0?t('week.insight.peak',{a:pad2(peakAt),b:pad2((peakAt+1)%24)}):'';
-  return `<h2>${t('week.h')}</h2><div class="card" style="margin-top:0">
+  return `<h2>${t('week.h')}</h2><div class="card weekly-summary">
   <div class="row"><span>${t('week.total')}</span><b>${dur(T)}</b></div>
   <div class="row"><span>${t('week.avg')}</span><b>${dur(T/7)}</b></div>
   <div class="row"><span>${t('week.within')}</span><b>${within} / 7</b></div>
@@ -481,17 +481,17 @@ function weekly(){
 function hoursCard(){
   const h=S.hours||[],tot=h.reduce((a,b)=>a+b,0);if(!tot)return '';
   const mx=Math.max(...h),peak=h.indexOf(mx);
-  return `<h2>${t('hrs.h')}</h2><div class="card" style="margin-top:0"><div class="hrs">${h.map((v,i)=>`<i title="${i}:00" style="height:${Math.max(2,Math.round(v/mx*100))}%"></i>`).join('')}</div>
+  return `<h2>${t('hrs.h')}</h2><div class="card hours-summary"><div class="hrs">${h.map((v,i)=>`<i title="${i}:00" style="height:${Math.max(2,Math.round(v/mx*100))}%"></i>`).join('')}</div>
   <div class="hrsl"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div><p class="muted small" style="margin-top:8px">${t('hrs.peak',{a:pad2(peak),b:pad2((peak+1)%24)})}</p></div>`;
 }
 function whyCard(){
   const w=S.why||{},keys=['bored','stressed','notification','habit'],tot=keys.reduce((a,k)=>a+(w[k]||0),0);if(!tot)return '';
-  return `<h2>${t('whyc.h')}</h2><div class="card" style="margin-top:0">${keys.map(k=>`<div class="row"><span>${t('why.'+k)}</span><b>${w[k]||0}</b></div>`).join('')}</div>`;
+  return `<h2>${t('whyc.h')}</h2><div class="card why-summary">${keys.map(k=>`<div class="row"><span>${t('why.'+k)}</span><b>${w[k]||0}</b></div>`).join('')}</div>`;
 }
 function stats(){
   const days=S.days;
   shell(`<h1>${t('stats.title')}</h1><p class="muted">${t('stats.sub')}</p>
-  <div class="card">${chart(days,S.limit)}</div>
+  <div class="card chart-card">${chart(days,S.limit)}</div>
   <p class="muted small" style="margin-top:8px">${t('stats.limitnote')}</p>${weekly()}${hoursCard()}${whyCard()}`);
 }
 
@@ -599,11 +599,11 @@ function history(){
   const ev=S.events||[],n=type=>ev.filter(x=>x.type===type).length;
   const c=S.changes,up=c.filter(x=>x.to>x.from),down=c.filter(x=>x.to<x.from);
   const total=a=>a.reduce((s,x)=>s+Math.abs(x.to-x.from),0),net=S.limit-S.firstLimit;
-  shell(`<h1>${t('hist.title')}</h1><div class="card"><div class="big">${c.length}</div><p>${c.length===1?t('hist.one'):t('hist.n',{w:plural('changes',c.length)})}</p>
+  shell(`<h1>${t('hist.title')}</h1><div class="card history-summary"><div class="big">${c.length}</div><p>${c.length===1?t('hist.one'):t('hist.n',{w:plural('changes',c.length)})}</p>
   <div class="row"><span class="up">${t('hist.inc')}</span><span>${up.length}, +${hm(total(up))}</span></div>
   <div class="row"><span class="down">${t('hist.dec')}</span><span>${down.length}, −${hm(total(down))}</span></div>
   <div class="row"><span>${t('hist.since',{v:hm(S.firstLimit)})}</span><b class="${net>0?'up':net<0?'down':''}">${net>0?'+':net<0?'−':''}${hm(Math.abs(net))}</b></div></div>
-  <h2>${t('hist.extra')}</h2><div class="card" style="margin-top:0">
+  <h2>${t('hist.extra')}</h2><div class="card history-summary">
   <div class="row"><span>${t('ev.plus')}</span><b>${n('extend')}</b></div><div class="row"><span>${t('ev.msg')}</span><b>${n('messages')}</b></div>
   <div class="row"><span>${t('ev.set')}</span><b>${n('set')}</b></div><div class="row"><span>${t('ev.setchg')}</span><b>${n('sets')}</b></div>
   <div class="row"><span>${t('ev.firstchg')}</span><b>${n('firstcap')}</b></div>
