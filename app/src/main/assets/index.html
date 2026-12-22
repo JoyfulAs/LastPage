@@ -3,6 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Last Page</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap');
+
 
 :root{color-scheme:dark;--bg:#111418;--panel:#191d22;--panel2:#20252b;--field:#15191e;--text:#e1e3e6;--muted:#a1a7ae;--quiet:#747c85;--rule:#30363d;--rule2:#46515c;--blue:#91abc8;--blue-line:#4b6682;--blue-wash:#1a2735;--red:#854a50;--red-line:#986169;--green:#9aab9d;--bad:#c08a91;--r:10px;--r2:14px}
 *{box-sizing:border-box}
@@ -132,6 +134,9 @@ nav button[aria-current]::before{content:"";position:absolute;top:-6px;left:22%;
 @media(max-width:360px){main{padding:13px 15px 22px}.today-hero .big{font-size:48px}.qday-grid{gap:4px}nav button{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
+html[dir="rtl"] body,html[dir="rtl"] button,html[dir="rtl"] input,html[dir="rtl"] textarea,html[dir="rtl"] select{font-family:"Noto Kufi Arabic",system-ui,sans-serif}
+.brand{display:flex;align-items:center;gap:10px}.brand-icon{display:block;width:38px;height:38px;flex:none}
+#qmore-days[hidden]{display:none!important}
 </style>
 <div id="app"></div>
 <script>
@@ -266,7 +271,9 @@ LANGS.en['history.kicker']='YOUR ACTIVITY';LANGS.ar['history.kicker']='نشاط�
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
 /* ---------- helpers ---------- */
-const PAL=['#82939a','#948a7b','#849182','#a17e7f'];
+const APP_COLORS={TIKTOK:'#91a7ae',INSTAGRAM:'#b2a38d',YOUTUBE:'#8f9f8f'};
+const PAL=['#9a8fa0','#8d9d92','#a68f84','#8298a8'];
+const appColor=id=>APP_COLORS[id]||PAL[Math.abs([...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0))%PAL.length];
 let tab='today',S,sig='',lastUpd='',ticks=0,picking=false,installed=[];
 const root=document.getElementById('app');
 const q=x=>root.querySelector(x);
@@ -306,9 +313,9 @@ function langButton(){return `<button id="lang" class="lang-trigger">${t('lang')
 function bindLang(){q('#lang').onclick=()=>{Android.setLang(lang==='ar'?'en':'ar');S=JSON.parse(Android.state());applyLang();render()}}
 function shell(html){
   stopUpd();
-  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><div class="brand-copy"><strong>Last Page</strong><small>ATTENTION / DAILY BUDGET</small></div></div>${langButton()}</header><div class="screen">${html}</div></main><nav aria-label="Primary navigation">${['today','stats','quests','settings','changes'].map(k=>`<button data-t="${k==='changes'?'history':k}" ${(k==='changes'?'history':k)===tab?'aria-current="page"':''}>${t('nav.'+k)}</button>`).join('')}</nav>`;
+  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><svg class="brand-icon" viewBox="0 0 48 48" role="img" aria-label="Last Page app icon"><path fill="#000000" d="M0 0h48v48H0z"/><path fill="#25F4EE" d="M12 10h18l6 6v20H12z"/><path fill="#FE2C55" d="M16 14h18l6 6v20H16z"/><path fill="#FFFFFF" d="M14 12h18l6 6v20H14z"/></svg><div class="brand-copy"><strong>Last Page</strong><small>ATTENTION / DAILY BUDGET</small></div></div>${langButton()}</header><div class="screen">${html}</div></main><nav aria-label="Primary navigation">${['today','stats','quests','settings','changes'].map(k=>`<button data-t="${k==='changes'?'history':k}" ${(k==='changes'?'history':k)===tab?'aria-current="page"':''}>${t('nav.'+k)}</button>`).join('')}</nav>`;
   bindLang();
-  root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(document.activeElement)document.activeElement.blur();tab=b.dataset.t;picking=false;refresh();q('main').scrollTop=0});
+  root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(document.activeElement)document.activeElement.blur();tab=b.dataset.t;picking=false;qMoreDates=false;refresh();q('main').scrollTop=0});
 }
 function picker(start){
   return `<div class="pair limit-pair"><label>${t('hours')}<input id="h" type="number" inputmode="numeric" min="0" max="24" value="${start?Math.floor(start/60):''}"></label><label>${t('minutes')}<input id="m" type="number" inputmode="numeric" min="0" max="59" value="${start?start%60:''}"></label></div>
@@ -332,7 +339,7 @@ function langScreen(){
   q('#pickAr').onclick=()=>{Android.setLang('ar');refresh()};
 }
 function onboard(){
-  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">LP</span><span class="brand-copy"><strong>Last Page</strong><small>MAKE TIME YOURS</small></span></div>${langButton()}</header><div class="screen"><h1>${t('onb.title')}</h1><p class="muted">${t('onb.body')}</p>${picker(0)}
+  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><svg class="brand-icon" viewBox="0 0 48 48" role="img" aria-label="Last Page app icon"><path fill="#000000" d="M0 0h48v48H0z"/><path fill="#25F4EE" d="M12 10h18l6 6v20H12z"/><path fill="#FE2C55" d="M16 14h18l6 6v20H16z"/><path fill="#FFFFFF" d="M14 12h18l6 6v20H14z"/></svg><span class="brand-copy"><strong>Last Page</strong><small>ATTENTION / DAILY BUDGET</small></span></div>${langButton()}</header><div class="screen"><h1>${t('onb.title')}</h1><p class="muted">${t('onb.body')}</p>${picker(0)}
   <button class="wide action-outline" id="restore" style="margin-top:22px">${t('bk.restore')}</button><div id="rbox"></div></div></main>`;
   bindLang();bindPicker();
   q('#restore').onclick=()=>{q('#rbox').innerHTML=`<textarea id="rtext" rows="4" placeholder="${esc(t('bk.paste'))}"></textarea><button class="primary" id="rdo" style="margin-top:10px">${t('bk.do')}</button><p id="rerr" class="up" role="alert"></p>`;
@@ -345,7 +352,7 @@ const qOpenToday=()=>(S.quests||[]).filter(x=>!x.done&&x.day<=S.today).sort(qSor
 function qRow(x){return `<div class="row q ${x.done?'qd':''}"><button class="qc" data-qd="${x.id}" data-v="${x.done?0:1}" aria-label="${esc(t(x.done?'q.undo':'q.done'))}">${x.done?'✓':''}</button><span class="qt">${esc(x.text)}${x.time?`<br><span class="muted small">${esc(x.time)}</span>`:''}</span><button class="qx" data-qx="${x.id}" aria-label="${esc(t('q.del'))}">×</button></div>`}
 let qDay=1,qMoreDates=false,qTime='',qTimeOpen=false,qHour=9,qMinute=0;
 function qDateObject(offset){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d}
-function qDateParts(offset){const d=qDateObject(offset),locale=lang==='ar'?'ar-EG':'en-US';return{weekday:d.toLocaleDateString(locale,{weekday:'short'}),date:d.toLocaleDateString(locale,{day:'numeric',month:'numeric'})}}
+function qDateParts(offset){const d=qDateObject(offset),locale=lang==='ar'?'ar-EG-u-nu-latn':'en-US';return{weekday:d.toLocaleDateString(locale,{weekday:'short'}),date:d.toLocaleDateString(locale,{day:'numeric',month:'numeric'})}}
 function qDateLabel(iso){const a=String(iso||'').split('-').map(Number);if(a.length!==3||a.some(Number.isNaN))return iso;return new Date(a[0],a[1]-1,a[2],12).toLocaleDateString(lang==='ar'?'ar-EG':'en-US',{weekday:'long',day:'numeric',month:'short'})}
 function qDateButton(offset){const p=qDateParts(offset),name=offset===0?t('q.today'):offset===1?t('q.tomorrow'):p.weekday;return'<button type="button" class="qday" data-qday="'+offset+'" '+(qDay===offset?'aria-current="true"':'')+'><span class="qday-name">'+esc(name)+'</span><span class="qday-date">'+esc(p.date)+'</span></button>'}
 function qDoneChart(){
@@ -374,8 +381,8 @@ function quests(){
  const planner=
  '<section class="q-planner"><input id="qt" type="text" maxlength="120" placeholder="'+esc(t('q.ph'))+'" aria-label="'+esc(t('q.ph'))+'">'+
  '<div class="q-section-label">'+t('q.date')+'</div><div class="chips two choice-pair"><button type="button" data-qday="0" '+(qDay===0?'aria-current="true"':'')+'>'+t('q.today')+'</button><button type="button" data-qday="1" '+(qDay===1?'aria-current="true"':'')+'>'+t('q.tomorrow')+'</button></div>'+
- '<div class="q-section-label">'+t('q.planAhead')+'</div><div class="qday-grid">'+dates+'</div>'+
- '<button type="button" class="q-more" id="qmore">'+t(qMoreDates?'q.lessDates':'q.moreDates')+'</button><div class="qday-grid" id="qmore-days" '+(qMoreDates?'':'hidden')+'>'+later+'</div>'+
+  '<div class="q-section-label">'+t('q.planAhead')+'</div>'+
+  '<button type="button" class="q-more" id="qmore" aria-controls="qmore-days" aria-expanded="'+qMoreDates+'">'+t(qMoreDates?'q.lessDates':'q.moreDates')+'</button><div class="qmore-panel" id="qmore-days" '+(qMoreDates?'':'hidden')+'><div class="qday-grid">'+dates+later+'</div></div>'+
  '<div class="qtime-card"><div class="qtime-summary"><div><div class="qtime-value" id="qtime-value">'+esc(qTime||t('q.anyTime'))+'</div><p class="muted small">'+t('q.time')+'</p></div><button type="button" id="qtime-toggle" aria-expanded="'+qTimeOpen+'">'+t('q.chooseTime')+'</button></div>'+
  '<div class="qtime-panel" id="qtime-panel" '+(qTimeOpen?'':'hidden')+'><p class="muted small">'+t('q.pickTime')+'</p><div class="qtime-table"><div><div class="qtime-label">'+t('q.hour')+'</div><div class="qtime-grid qtime-hours">'+hours+'</div></div>'+
  '<div><div class="qtime-label">'+t('q.minute')+'</div><div class="qtime-grid qtime-minutes">'+minutes+'</div></div></div>'+
@@ -383,7 +390,7 @@ function quests(){
  '<button type="button" class="primary q-add" id="qadd">'+t('q.add')+'</button><p id="qerr" class="up" role="alert"></p></section>';
  shell('<p class="today-kicker">'+t('quests.kicker')+'</p><h1>'+t('q.h')+'</h1><p class="muted small">'+t('q.body')+'</p>'+qDoneChart()+planner+'<h2>'+t('q.upcoming')+'</h2>'+(groups.length?groups.join(''):'<p class="muted">'+t('q.empty')+'</p>'));
  root.querySelectorAll('[data-qday]').forEach(b=>b.onclick=()=>{qDay=Number(b.dataset.qday);paintQuestDates()});
- q('#qmore').onclick=()=>{qMoreDates=!qMoreDates;q('#qmore-days').hidden=!qMoreDates;q('#qmore').textContent=t(qMoreDates?'q.lessDates':'q.moreDates')};
+ q('#qmore').onclick=()=>{qMoreDates=!qMoreDates;q('#qmore-days').hidden=!qMoreDates;q('#qmore').setAttribute('aria-expanded',String(qMoreDates));q('#qmore').textContent=t(qMoreDates?'q.lessDates':'q.moreDates')};
  q('#qtime-toggle').onclick=()=>{qTimeOpen=!qTimeOpen;paintQuestTime()};
  root.querySelectorAll('[data-qhour]').forEach(b=>b.onclick=()=>{qHour=Number(b.dataset.qhour);paintQuestTime()});
  root.querySelectorAll('[data-qminute]').forEach(b=>b.onclick=()=>{qMinute=Number(b.dataset.qminute);paintQuestTime()});
@@ -451,12 +458,12 @@ function chart(days,limit){
   for(let v=0;v<=max;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end" font-size="10" fill="var(--muted)">${hm(v)}</text>`;
   days.forEach((d,i)=>{
     let b=0;const x=L+i*bw+bw*.15;
-    S.apps.forEach((a,k)=>{const m=(d.t[a.id]||0)/60000;if(m<=0)return;g+=`<rect x="${x}" width="${bw*.7}" y="${y(b+m)}" height="${Math.max(1,y(b)-y(b+m))}" fill="${PAL[k%PAL.length]}"/>`;b+=m});
+    S.apps.forEach((a,k)=>{const m=(d.t[a.id]||0)/60000;if(m<=0)return;g+=`<rect x="${x}" width="${bw*.7}" y="${y(b+m)}" height="${Math.max(1,y(b)-y(b+m))}" fill="${appColor(a.id)}"/>`;b+=m});
     g+=`<text x="${x+bw*.35}" y="${H-9}" text-anchor="middle" font-size="9" fill="${i===days.length-1?'var(--ink)':'var(--muted)'}" ${i===days.length-1?'font-weight="700"':''}>${d.day.slice(8)}</text>`;
   });
   g+=`<line x1="${L}" x2="${W-R}" y1="${y(limit)}" y2="${y(limit)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('stats.aria'))}" direction="ltr">${g}</svg>
-  <div class="legend">${S.apps.map((a,k)=>`<span><i style="background:${PAL[k%PAL.length]}"></i>${esc(a.label)}</span>`).join('')}<span>${t('stats.legendlimit')}</span></div>`;
+  <div class="legend">${S.apps.map((a,k)=>`<span><i style="background:${appColor(a.id)}"></i>${esc(a.label)}</span>`).join('')}<span>${t('stats.legendlimit')}</span></div>`;
 }
 function weekly(){
   const w=S.days.slice(7),p=S.days.slice(0,7),tot=a=>a.reduce((x,d)=>x+sum(d),0),T=tot(w),P=tot(p);
