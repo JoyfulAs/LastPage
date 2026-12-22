@@ -64,6 +64,74 @@ nav button[aria-current]{border-color:var(--blue-line);background:var(--blue-was
 @media(max-width:360px){main{padding:14px 14px 21px}.qday-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.qtime-table{grid-template-columns:minmax(0,1fr) 84px}.qtime-hours{grid-template-columns:repeat(3,minmax(0,1fr))}.qtime-grid button{font-size:11.5px}nav{gap:2px;padding-inline:5px}nav button{font-size:10.5px;padding-inline:1px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+
+/* Last Page — utility editorial direction. No ornamental cards, pills, gradients or fake brand mark. */
+:root{--bg:#101214;--panel:#141719;--panel2:#1b2023;--field:#15191b;--text:#e5e5df;--muted:#a2a49e;--quiet:#747873;--rule:#2b302e;--rule2:#46504b;--blue:#9aafc6;--blue-line:#526d89;--blue-wash:#17232e;--red:#744149;--red-line:#8a535c;--green:#a0b1a0;--bad:#bc8b91;--r:6px;--r2:8px}
+html,body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;font-size:14px;line-height:1.55}
+button{min-height:42px;padding:9px 12px;border-radius:6px;font-size:13px;font-weight:560;transition:background-color .12s ease,border-color .12s ease}
+button:hover:not(:disabled){border-color:#65756e;background:#202724!important}
+button:active:not(:disabled){transform:translateY(1px)}
+button.primary{border-radius:6px;background:var(--red)!important;border-color:var(--red-line)!important;color:#f1e7e8}
+input,textarea{border-radius:5px;font-size:14px}
+main{padding:15px 20px 28px;max-width:620px;margin:0 auto;width:100%}
+h1{font-size:28px;font-weight:620;line-height:1.14;letter-spacing:-.045em;margin:0 0 8px}
+h2{margin:29px 0 10px;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+html[dir=rtl] h2{font-size:13px;letter-spacing:0;text-transform:none}
+p{line-height:1.6}
+.card{margin-top:12px;padding:0;border:0;border-radius:0;background:transparent}
+.top{margin-bottom:15px}
+.app-topbar{margin:0 0 25px;padding:9px 0 13px;border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{gap:0}.brand-mark{display:none}.brand-copy strong{font-size:15px;font-weight:720;letter-spacing:-.03em}.brand-copy small{margin-top:3px;font-size:9px;letter-spacing:.12em;color:var(--quiet)}
+.lang-trigger{border-radius:5px;min-height:31px}
+.screen{padding-bottom:16px}.screen>h1,.screen h1{font-size:28px;letter-spacing:-.045em;font-weight:620}
+.today-kicker{margin:0 0 7px;color:var(--blue);font-size:10px;font-weight:680;letter-spacing:.12em;text-transform:uppercase}
+html[dir=rtl] .today-kicker{letter-spacing:0;text-transform:none;font-size:12px}
+.today-hero{position:relative;margin:17px 0 22px;padding:20px 0 17px;border:0;border-top:1px solid var(--rule2);border-bottom:1px solid var(--rule);border-radius:0;background:transparent}
+.today-hero.over{border-color:var(--red-line);background:transparent}
+.today-hero h1{font-size:23px;font-weight:570;letter-spacing:-.035em;margin-bottom:14px}
+.today-hero .big{font-size:clamp(48px,14vw,64px);line-height:1;font-weight:650;letter-spacing:-.065em;color:var(--text);font-variant-numeric:tabular-nums}
+.today-hero.over .big{color:var(--bad)}
+.today-hero .usage-copy{display:flex;flex-wrap:wrap;gap:0 6px;margin:10px 0 0;color:var(--muted);font-size:12px}
+.today-hero .set-copy{margin:12px 0 0;color:var(--muted);font-size:11px}
+.segs{gap:3px;margin-top:18px}.seg{height:3px;border-radius:0;background:#303633}.seg b{border-radius:0;background:var(--blue)}.over .seg b{background:var(--bad)}
+.today-actions{gap:7px;margin:14px 0 20px}
+.today-actions button{width:100%;text-align:left;padding-inline:14px}
+html[dir=rtl] .today-actions button{text-align:right}
+.today-note{margin:9px 0 0;font-size:11px}
+.today-quests{margin-top:0!important;padding:0!important;border:0!important}
+.today-quests>div{padding:11px 0!important;border-bottom:1px solid var(--rule);font-size:14px!important;font-weight:480!important}
+.today-quests>div:first-child{font-size:15px!important;font-weight:620!important}
+.today-quests span[style]{color:var(--blue)!important;font-size:11px;font-weight:650}
+.row{padding:12px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.row:first-child{border-top:1px solid var(--rule)}
+.big{font-size:40px;color:var(--text);font-weight:650;letter-spacing:-.06em}
+.chart-card,.history-summary,.q-progress{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+.settings-section{margin:23px 0 0;padding:19px 0 0;border:0;border-top:1px solid var(--rule);border-radius:0;background:transparent}
+.settings-section h2{margin:0 0 8px;color:var(--text);font-size:14px;font-weight:620;letter-spacing:-.01em;text-transform:none}
+html[dir=rtl] .settings-section h2{font-size:15px}
+.permission-card{margin:0 0 24px;padding:15px;border:1px solid var(--rule2);border-radius:6px;background:#151a1b}
+.permission-card h2{font-size:13px}
+nav{gap:0;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--rule)}
+nav button{position:relative;min-height:48px;border:0;border-radius:0;background:transparent!important;font-size:11px;color:var(--quiet)}
+nav button[aria-current]{border:0;background:transparent!important;color:var(--text);font-weight:680}
+nav button[aria-current]::before{content:"";position:absolute;top:-6px;left:22%;right:22%;height:2px;background:var(--blue)}
+.chips{gap:6px}.chips button{border-radius:5px}
+.chips button[aria-current],.choice-pair>button[aria-current],.qtime-grid button[aria-current],.choice[aria-current]{background:#233342!important;border-color:var(--blue)!important}
+.stepper button{border-radius:5px}
+.q-planner{margin:18px 0 24px;padding:15px 0;border:0;border-top:1px solid var(--rule2);border-bottom:1px solid var(--rule);border-radius:0;background:transparent}
+.qday{border-radius:5px}.qtime-card{border:0;border-top:1px solid var(--rule);border-radius:0;background:transparent;padding:13px 0}
+.qtime-panel{border-top:1px solid var(--rule)}.qtime-grid button{border-radius:4px}
+.q-more{border-radius:5px}
+.q-progress{margin:17px 0 24px;padding:0 0 16px!important;border-bottom:1px solid var(--rule)!important}
+.q-chart-track{border-radius:0;background:#2c3330}.q-chart-bar{border-radius:0;background:var(--blue)!important}
+.q-group{margin-top:22px}.q-group h2{margin:0 0 7px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.qc{border-radius:50%}.qx{border-radius:4px}
+.welcome-screen{justify-content:center;min-height:100%;padding-top:30px}.welcome-mark{display:none}.welcome-screen h1{font-size:30px}
+.welcome-screen .choice{border-radius:5px}
+.update-panel{border:0;background:transparent}
+@media(max-width:360px){main{padding:13px 15px 22px}.today-hero .big{font-size:48px}.qday-grid{gap:4px}nav button{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
 </style>
 <div id="app"></div>
 <script>
@@ -238,7 +306,7 @@ function langButton(){return `<button id="lang" class="lang-trigger">${t('lang')
 function bindLang(){q('#lang').onclick=()=>{Android.setLang(lang==='ar'?'en':'ar');S=JSON.parse(Android.state());applyLang();render()}}
 function shell(html){
   stopUpd();
-  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">lp.</span><span class="brand-copy"><strong>Last Page</strong><small>FOCUS UTILITY</small></span></div>${langButton()}</header><div class="screen">${html}</div></main><nav aria-label="Primary navigation">${['today','stats','quests','settings','changes'].map(k=>`<button data-t="${k==='changes'?'history':k}" ${(k==='changes'?'history':k)===tab?'aria-current="page"':''}>${t('nav.'+k)}</button>`).join('')}</nav>`;
+  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><div class="brand-copy"><strong>Last Page</strong><small>ATTENTION / DAILY BUDGET</small></div></div>${langButton()}</header><div class="screen">${html}</div></main><nav aria-label="Primary navigation">${['today','stats','quests','settings','changes'].map(k=>`<button data-t="${k==='changes'?'history':k}" ${(k==='changes'?'history':k)===tab?'aria-current="page"':''}>${t('nav.'+k)}</button>`).join('')}</nav>`;
   bindLang();
   root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(document.activeElement)document.activeElement.blur();tab=b.dataset.t;picking=false;refresh();q('main').scrollTop=0});
 }
