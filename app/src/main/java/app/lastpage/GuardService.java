@@ -9,7 +9,6 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
-import android.app.usage.UsageStats;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
@@ -32,7 +31,6 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import java.util.List;
 
 /**
  * Uses UsageEvents and visible-app UsageStats to identify the open app, then covers locked apps after
@@ -42,12 +40,11 @@ public class GuardService extends Service {
     private static final String ACTION_MAIN_ACTIVITY_VISIBILITY = "app.lastpage.MAIN_ACTIVITY_VISIBILITY";
     private static final String EXTRA_MAIN_ACTIVITY_VISIBLE = "main_activity_visible";
     private static final long TICK = 500, USAGE_EVENT_OVERLAP = 60_000L;
-    private static final long FRONT_EVENT_STALE_MS = 1_000L, FRONT_STATS_CHECK_INTERVAL = 1_000L;
     private static final long EXIT_CONFIRM_MS = 350L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
-    private String front;
-    private long queriedUntil, frontEventTime, lastTick, lastUsageStatsCheck, pendingExitSince;
+    private final ForegroundTracker foregroundTracker = new ForegroundTracker();
+    private long queriedUntil, lastTick, pendingExitSince;
     private String pendingExitPackage;
     private String countingApp, coverKey, reasonPromptApp, firstCapApp;
     private boolean mainActivityVisible;
@@ -129,70 +126,33 @@ public class GuardService extends Service {
     }
 
     /**
-     * The package of the most recently resumed screen. UsageEvents is the primary signal.
-     * Some OEM builds delay or omit a resume event when returning to an already-open task,
-     * so recent visible-app UsageStats provide a second signal when the event stream goes stale.
+     * Resolve the foreground package from activity lifecycle transitions.
+     * Last-visible UsageStats are historical signals, not proof that an app is currently open.
      */
     private String frontPackage() {
         long now = System.currentTimeMillis();
         long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : now - USAGE_EVENT_OVERLAP;
         UsageEvents events = getSystemService(UsageStatsManager.class).queryEvents(from, now);
         UsageEvents.Event e = new UsageEvents.Event();
-        long newestTime = frontEventTime;
-        String newestPackage = front;
 
         while (events != null && events.hasNextEvent()) {
             events.getNextEvent(e);
             int type = e.getEventType();
             boolean resumed = type == UsageEvents.Event.MOVE_TO_FOREGROUND;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                    && type == UsageEvents.Event.ACTIVITY_RESUMED) resumed = true;
-            if (resumed && e.getPackageName() != null && e.getTimeStamp() >= newestTime) {
-                newestTime = e.getTimeStamp();
-                newestPackage = e.getPackageName();
+            boolean background = type == UsageEvents.Event.MOVE_TO_BACKGROUND;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                resumed = type == UsageEvents.Event.ACTIVITY_RESUMED;
+                background = background
+                        || type == UsageEvents.Event.ACTIVITY_PAUSED
+                        || type == UsageEvents.Event.ACTIVITY_STOPPED;
             }
-        }
-
-        if (newestPackage != null && newestTime >= frontEventTime) {
-            front = newestPackage;
-            frontEventTime = newestTime;
+            if (resumed || background) {
+                foregroundTracker.accept(e.getPackageName(), e.getClassName(),
+                        e.getTimeStamp(), resumed, background);
+            }
         }
         queriedUntil = now;
-
-        long elapsedNow = SystemClock.elapsedRealtime();
-        if ((frontEventTime == 0 || now - frontEventTime > FRONT_EVENT_STALE_MS)
-                && elapsedNow - lastUsageStatsCheck >= FRONT_STATS_CHECK_INTERVAL) {
-            lastUsageStatsCheck = elapsedNow;
-            refreshFrontFromUsageStats(now);
-        }
-        return front;
-    }
-
-    /** Fallback for OEMs that do not promptly deliver ACTIVITY_RESUMED on task re-entry. */
-    private void refreshFrontFromUsageStats(long now) {
-        try {
-            UsageStatsManager manager = getSystemService(UsageStatsManager.class);
-            List<UsageStats> stats = manager.queryUsageStats(
-                    UsageStatsManager.INTERVAL_DAILY, now - 6 * 60 * 60 * 1000L, now);
-            if (stats == null) return;
-
-            long newestTime = frontEventTime;
-            String newestPackage = front;
-            for (UsageStats stat : stats) {
-                long visibleAt = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                        ? stat.getLastTimeVisible() : stat.getLastTimeUsed();
-                if (visibleAt > newestTime && visibleAt <= now + 2_000L) {
-                    newestTime = visibleAt;
-                    newestPackage = stat.getPackageName();
-                }
-            }
-            if (newestPackage != null && newestTime > frontEventTime) {
-                front = newestPackage;
-                frontEventTime = newestTime;
-            }
-        } catch (RuntimeException ignored) {
-            // UsageEvents remains the primary source; a missing fallback must not stop the guard.
-        }
+        return foregroundTracker.packageName();
     }
 
     private void check() {
@@ -217,6 +177,7 @@ public class GuardService extends Service {
         }
         boolean screenOn = getSystemService(PowerManager.class).isInteractive()
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
+        if (!screenOn) foregroundTracker.clear();
         String pkg = screenOn ? frontPackage() : null;
         String app = pkg != null && store.locked().contains(pkg) ? Rules.idFor(pkg) : null;
         if (reasonPromptApp != null && !reasonPromptApp.equals(app)) {
@@ -296,7 +257,7 @@ public class GuardService extends Service {
         if (cover != null && key.equals(coverKey)) return;
         uncover();
         boolean ar = "ar".equals(store.lang());
-        int muted = 0xFFA9A9AD, blue = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
+        int muted = 0xFF98A2AD, blue = 0xFF7891AE, surface = 0xFF151C24, line = 0xFF2A3643, canvas = 0xFF0B0F14, choice = 0xFF111B27, confirm = 0xFF713941, confirmBorder = 0xFF8A5059;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_VERTICAL);
@@ -307,11 +268,11 @@ public class GuardService extends Service {
         box.addView(brand);
         box.addView(label(Texts.get(store, "why.title", store.label(app)), 28, Color.WHITE, true, 22));
         for (String r : new String[]{"bored", "stressed", "notification", "habit"})
-            box.addView(button(Texts.get(store, "why." + r), surface, Color.WHITE, line, v -> { store.answerReason(app, r); reasonPromptApp = null; uncover(); }));
+            box.addView(button(Texts.get(store, "why." + r), choice, Color.WHITE, blue, v -> { store.answerReason(app, r); reasonPromptApp = null; uncover(); }));
         box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, 0, v -> { store.answerReason(app, "skip"); reasonPromptApp = null; uncover(); }));
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Color.BLACK);
+        scroll.setBackgroundColor(canvas);
         scroll.addView(box, new android.widget.FrameLayout.LayoutParams(-1, -1));
         getSystemService(WindowManager.class).addView(scroll, new WindowManager.LayoutParams(-1, -1,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -415,7 +376,7 @@ public class GuardService extends Service {
         uncover();
 
         boolean ar = "ar".equals(store.lang());
-        int muted = 0xFFA9A9AD, blue = 0xFF25F4EE, surface = 0xFF161616, line = 0xFF2F2F33;
+        int muted = 0xFF98A2AD, blue = 0xFF7891AE, surface = 0xFF151C24, line = 0xFF2A3643, canvas = 0xFF0B0F14, choice = 0xFF111B27, confirm = 0xFF713941, confirmBorder = 0xFF8A5059;
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -492,8 +453,8 @@ public class GuardService extends Service {
             String time = cur.optString("time");
             card.addView(label(cur.optString("text"), 20, Color.WHITE, true, time.isEmpty() ? 12 : 2));
             if (!time.isEmpty()) card.addView(label(time, 14, blue, false, 8));
-            TextView done = label(Texts.get(store, "btn.quest.done"), 14, blue, true, 12);
-            done.setOnClickListener(v -> { store.setQuestDone(cur.optLong("id"), true); LastPageWidget.refresh(this); uncover(); });
+            Button done = button(Texts.get(store, "btn.quest.done"), confirm, Color.WHITE, confirmBorder, v -> { store.setQuestDone(cur.optLong("id"), true); LastPageWidget.refresh(this); uncover(); });
+            done.setTextSize(14);
             card.addView(done);
             if (quests.size() > 1) {
                 card.addView(label(Texts.get(store, "cover.quest.also"), 12, muted, true, 4));
@@ -506,7 +467,7 @@ public class GuardService extends Service {
         }
         box.addView(card);
 
-        box.addView(button(Texts.get(store, "btn.close"), 0xFF3978F6, Color.WHITE, 0, v -> {
+        box.addView(button(Texts.get(store, "btn.close"), choice, Color.WHITE, blue, v -> {
             if (first) finishFirstSession(app);
             uncover();
             startActivity(new Intent(Intent.ACTION_MAIN)
@@ -528,13 +489,13 @@ public class GuardService extends Service {
                     breath.setText(Texts.get(store, ((wait - s) / 4) % 2 == 0 ? "breath.in" : "breath.out"));
                 }
                 @Override public void onFinish() {
-                    plus.setText(Texts.get(store, "btn.plus")); plus.setTextColor(Color.WHITE); plus.setEnabled(true);
+                    plus.setText(Texts.get(store, "btn.plus")); plus.setTextColor(Color.WHITE); plus.setBackground(shape(confirm, 14, confirmBorder)); plus.setEnabled(true);
                     breath.setVisibility(View.GONE);
                 }
             }.start();
             box.addView(plus);
         }
-        box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? blue : muted, 0, v -> {
+        box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? blue : muted, blue, v -> {
             if (first) finishActiveFirstSession();
             uncover();
             startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
