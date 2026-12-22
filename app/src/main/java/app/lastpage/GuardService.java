@@ -262,17 +262,14 @@ public class GuardService extends Service {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.TOP | Gravity.START);
-        box.setPadding(dp(24), dp(44), dp(24), dp(28));
+        box.setPadding(dp(22), dp(38), dp(22), dp(30));
         box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-        box.addView(appIcon(18));
-        box.addView(label(Texts.get(store, "why.title", store.label(app)), 26, Color.WHITE, true, 20));
-        for (String r : new String[]{"bored", "stressed", "notification", "habit"})
-            box.addView(button(Texts.get(store, "why." + r), choice, Color.WHITE, blue, v -> { store.answerReason(app, r); reasonPromptApp = null; uncover(); }));
-        box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, 0, v -> { store.answerReason(app, "skip"); reasonPromptApp = null; uncover(); }));
-        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(canvas);
-        scroll.addView(box, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        addAppHeader(box, 30);
+        box.addView(label(Texts.get(store, "why.kicker"), 10, blue, true, 9));
+        box.addView(label(Texts.get(store, "why.title", store.label(app)), 26, Color.WHITE, true, 21));
+        addReasonGrid(box, app, choice, blue);
+        box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, blue, v -> { store.answerReason(app, "skip"); reasonPromptApp = null; uncover(); }));
+        android.widget.ScrollView scroll = popupScroll(box, canvas);
         getSystemService(WindowManager.class).addView(scroll, new WindowManager.LayoutParams(-1, -1,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE));
@@ -314,10 +311,75 @@ public class GuardService extends Service {
         icon.setImageResource(R.drawable.icon);
         icon.setContentDescription("Last Page");
         icon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(38), dp(38));
         lp.bottomMargin = dp(bottomDp);
         icon.setLayoutParams(lp);
         return icon;
+    }
+
+    private void addAppHeader(LinearLayout parent, int bottomDp) {
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setLayoutDirection(parent.getLayoutDirection());
+
+        android.widget.ImageView icon = appIcon(0);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(38), dp(38));
+        iconLp.setMarginEnd(dp(11));
+        header.addView(icon, iconLp);
+
+        LinearLayout copy = new LinearLayout(this);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        copy.setGravity(Gravity.CENTER_VERTICAL);
+        copy.setLayoutDirection(parent.getLayoutDirection());
+        copy.addView(label("LAST PAGE", 11, 0xFFA2A49E, true, 2));
+        copy.addView(label(Texts.get(store, "cover.brand.sub"), 10, 0xFF9AAFC6, false, 0));
+        header.addView(copy);
+
+        LinearLayout.LayoutParams headerLp = new LinearLayout.LayoutParams(-1, -2);
+        headerLp.bottomMargin = dp(bottomDp);
+        parent.addView(header, headerLp);
+    }
+
+    private android.widget.ScrollView popupScroll(LinearLayout content, int background) {
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(background);
+
+        android.widget.FrameLayout stage = new android.widget.FrameLayout(this);
+        stage.setMinimumHeight(getResources().getDisplayMetrics().heightPixels);
+        int available = getResources().getDisplayMetrics().widthPixels - dp(36);
+        int width = Math.max(dp(280), Math.min(dp(460), available));
+        android.widget.FrameLayout.LayoutParams contentLp =
+                new android.widget.FrameLayout.LayoutParams(width, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        stage.addView(content, contentLp);
+        scroll.addView(stage, new android.widget.FrameLayout.LayoutParams(-1, -2));
+        return scroll;
+    }
+
+    private void addReasonGrid(LinearLayout parent, String app, int choice, int blue) {
+        String[] reasons = {"bored", "stressed", "notification", "habit"};
+        for (int i = 0; i < reasons.length; i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setLayoutDirection(parent.getLayoutDirection());
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, -2);
+            rowLp.bottomMargin = dp(2);
+            parent.addView(row, rowLp);
+
+            for (int j = 0; j < 2; j++) {
+                String reason = reasons[i + j];
+                Button option = button(Texts.get(store, "why." + reason), choice, Color.WHITE, blue,
+                        v -> { store.answerReason(app, reason); reasonPromptApp = null; uncover(); });
+                option.setTextSize(13);
+                LinearLayout.LayoutParams optionLp = new LinearLayout.LayoutParams(0, dp(50), 1f);
+                optionLp.bottomMargin = dp(7);
+                if (j == 0) optionLp.setMarginEnd(dp(7));
+                option.setLayoutParams(optionLp);
+                row.addView(option);
+            }
+        }
     }
 
     private void divider(LinearLayout parent, int topDp, int bottomDp, int color) {
@@ -417,10 +479,11 @@ public class GuardService extends Service {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.TOP | Gravity.START);
-        box.setPadding(dp(24), dp(44), dp(24), dp(28));
+        box.setPadding(dp(22), dp(38), dp(22), dp(30));
         box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
-        box.addView(appIcon(18));
+        addAppHeader(box, 27);
+        box.addView(label(Texts.get(store, "cover.kicker"), 10, blue, true, 9));
 
         String title = "appLimit".equals(special) ? Texts.get(store, "cover.app.title", store.label(app))
                 : "bed".equals(special) ? Texts.get(store, "cover.bed.title")
@@ -515,10 +578,7 @@ public class GuardService extends Service {
             startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }));
 
-        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(canvas);
-        scroll.addView(box, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        android.widget.ScrollView scroll = popupScroll(box, canvas);
 
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(-1, -1,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
