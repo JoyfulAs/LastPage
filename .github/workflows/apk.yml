@@ -72,11 +72,11 @@ jobs:
         run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.45-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.44-GuardFix-apk
-          path: LastPageLite-v0.44-GuardFix.apk
+          name: LastPageLite-v0.45-GuardFix-apk
+          path: LastPageLite-v0.45-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-53" LastPageLite-v0.44-GuardFix.apk \
+          gh release create "guardfix-53" LastPageLite-v0.45-GuardFix.apk \
             --title "Last Page Lite v0.45 - Quiet Redesign" \
             --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.45 and versionCode 53. Fixes false foreground detection by removing the stale last-visible usage fallback, adds foreground transition regression tests, rebuilds the interface with a low-luminance editorial layout, stronger hierarchy, quieter navigation, blue-outlined choices, red-only confirmation actions, and a redesigned onboarding shell. Keeps the existing permission model and signing key." \
             --target "$GITHUB_SHA"
