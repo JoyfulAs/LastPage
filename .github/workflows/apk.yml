@@ -70,20 +70,20 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='58' versionName='0.50'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='59' versionName='0.51'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.50-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.51-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.50-GuardFix-apk
-          path: LastPageLite-v0.50-GuardFix.apk
+          name: LastPageLite-v0.51-GuardFix-apk
+          path: LastPageLite-v0.51-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-58" LastPageLite-v0.50-GuardFix.apk \
-            --title "Last Page Lite v0.50 - Kufi and Popup Polish" \
-            --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.50 and versionCode 58. Fixes false foreground detection by removing the stale last-visible usage fallback, adds foreground transition regression tests, rebuilds the interface with a low-luminance editorial layout, stronger hierarchy, quieter navigation, blue-outlined choices, red-only confirmation actions, a redesigned onboarding shell, and localized English/Arabic section labels, removes generic rounded dashboard cards and pill-like branding, replaces the fake app-mark with plain typographic identity, and moves to a restrained utility-editorial layout with line-separated sections, larger tabular time figures, a minimal active nav rule, and fewer decorative containers; fixes graph colors by app identity, hides the 30-day quest grid until More is pressed, uses the real launcher icon in the header and popup, bundles Noto Kufi Arabic for Arabic text, forces Western digits in Arabic date displays, and removes nested cards from the blocking popup. Reworks the intent prompt into a two-column choice grid with a centered reading width. Uses Noto Kufi Arabic in the main screen and native overlay, and keeps Western numerals in both languages. Keeps the existing permission model and signing key." \
+          gh release create "guardfix-59" LastPageLite-v0.51-GuardFix.apk \
+            --title "Last Page Lite v0.51 - Brand Color Graph" \
+            --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.51 and versionCode 59. Fixes false foreground detection by removing the stale last-visible usage fallback, adds foreground transition regression tests, rebuilds the interface with a low-luminance editorial layout, stronger hierarchy, quieter navigation, blue-outlined choices, red-only confirmation actions, a redesigned onboarding shell, and localized English/Arabic section labels, removes generic rounded dashboard cards and pill-like branding, replaces the fake app-mark with plain typographic identity, and moves to a restrained utility-editorial layout with line-separated sections, larger tabular time figures, a minimal active nav rule, and fewer decorative containers; fixes graph colors by app identity, hides the 30-day quest grid until More is pressed, uses the real launcher icon in the header and popup, bundles Noto Kufi Arabic for Arabic text, forces Western digits in Arabic date displays, and removes nested cards from the blocking popup. Reworks the intent prompt into a two-column choice grid with a centered reading width. Uses Noto Kufi Arabic in the main screen and native overlay, and keeps Western numerals in both languages. The usage chart now uses TikTok turquoise, Instagram magenta and YouTube red, with matching colors for bars and legend. Keeps the existing permission model and signing key." \
             --target "$GITHUB_SHA"
