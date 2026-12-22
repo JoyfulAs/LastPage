@@ -282,15 +282,10 @@ const westernDigits=value=>String(value).replace(/[٠-٩۰-۹]/g,ch=>{const code
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return westernDigits(s)};
 
 /* ---------- helpers ---------- */
-const APP_BRANDS={
- TIKTOK:{fill:'url(#brand-tiktok)',swatch:'linear-gradient(135deg,#25F4EE 0%,#25F4EE 46%,#FE2C55 54%,#FE2C55 100%)'},
- INSTAGRAM:{fill:'url(#brand-instagram)',swatch:'linear-gradient(135deg,#FEDA75 0%,#FA7E1E 30%,#D62976 66%,#962FBF 100%)'},
- YOUTUBE:{fill:'#FF0033',swatch:'#FF0033'}
-};
-const APP_PALETTE=['#9a8fa0','#8d9d92','#a68f84','#8298a8'];
-const appColor=id=>APP_BRANDS[String(id).toUpperCase()]?.fill||APP_PALETTE[Math.abs([...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0))%APP_PALETTE.length];
-const appSwatch=id=>APP_BRANDS[String(id).toUpperCase()]?.swatch||APP_PALETTE[Math.abs([...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0))%APP_PALETTE.length];
-const APP_GRAPH_DEFS='<defs><linearGradient id="brand-tiktok" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FE2C55"/><stop offset="48%" stop-color="#25F4EE"/><stop offset="100%" stop-color="#25F4EE"/></linearGradient><linearGradient id="brand-instagram" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#962FBF"/><stop offset="38%" stop-color="#D62976"/><stop offset="72%" stop-color="#FA7E1E"/><stop offset="100%" stop-color="#FEDA75"/></linearGradient></defs>';
+const APP_COLORS={TIKTOK:'#36C9C5',INSTAGRAM:'#D94683',YOUTUBE:'#F0444D'};
+const PAL=['#9a8fa0','#8d9d92','#a68f84','#8298a8'];
+const appColor=id=>APP_COLORS[String(id).toUpperCase()]||PAL[Math.abs([...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0))%PAL.length];
+const appSwatch=id=>appColor(id);
 let tab='today',S,sig='',lastUpd='',ticks=0,picking=false,installed=[];
 const root=document.getElementById('app');
 const q=x=>root.querySelector(x);
@@ -471,7 +466,7 @@ function chart(days,limit){
   const step=[10,15,20,30,60,120,180,240,360].find(s=>max/s<=4)||480;
   max=Math.ceil(max/step)*step;
   const y=v=>T+ph-v/max*ph,bw=pw/days.length;
-  let g=APP_GRAPH_DEFS;
+  let g='';
   for(let v=0;v<=max;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end" font-size="10" fill="var(--muted)">${hm(v)}</text>`;
   days.forEach((d,i)=>{
     let b=0;const x=L+i*bw+bw*.15;
