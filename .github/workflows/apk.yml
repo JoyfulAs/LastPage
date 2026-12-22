@@ -44,9 +44,9 @@ jobs:
           }
           const styleCount = (html.match(/<style>/g) || []).length;
           if (styleCount !== 1) throw new Error('Expected one consolidated design system');
-          if (!html.includes('--canvas:#0c1016') || html.includes('#25f4ee') || html.includes('--wine:')) throw new Error('Unexpected visual tokens');
-          if (!html.includes('button.primary{min-height:48px;background:var(--confirm)!important')) throw new Error('Confirm buttons must use the limited red token');
-          if (!html.includes('.choice-pair>button') || !html.includes('--blue-soft')) throw new Error('Choice controls must use blue outlines');
+          if (!html.includes('--bg:#111418') || html.includes('#25f4ee') || html.includes('linear-gradient')) throw new Error('Unexpected AI-style visual tokens');
+          if (!html.includes('button.primary{min-height:46px;background:var(--red)!important')) throw new Error('Confirm buttons must use the limited red token');
+          if (!html.includes('.choice-pair>button') || !html.includes('--blue-line')) throw new Error('Choice controls must use blue outlines');
           if (!html.includes('.app-topbar') || !html.includes('.today-hero') || !html.includes('.settings-section') || !html.includes('.q-planner') || !html.includes('class="wide action-outline" id="plus"')) throw new Error('Missing redesigned screen styling');
           const guard = fs.readFileSync('app/src/main/java/app/lastpage/GuardService.java', 'utf8');
           if (!guard.includes('foregroundTracker.accept') || guard.includes('getLastTimeVisible()') || guard.includes('refreshFrontFromUsageStats')) throw new Error('Unsafe stale foreground fallback detected');
