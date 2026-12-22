@@ -184,7 +184,6 @@ public class GuardService extends Service {
         // Only suspend the guard when no locked package is visible anywhere on screen.
         if (mainActivityVisible && screenOn && app == null) {
             finishActiveFirstSession();
-            skipPendingReasonPrompt();
             pendingExitPackage = null;
             pendingExitSince = 0;
             uncover();
@@ -195,13 +194,12 @@ public class GuardService extends Service {
             if (screenOn && cover != null && holdCoverForExit(pkg, now)) return;
             pendingExitPackage = null;
             pendingExitSince = 0;
-            if (screenOn) skipPendingReasonPrompt();
+            // Leaving the app is not an answer; keep the prompt pending.
             endSession();
             uncover();
             return;
         }
         if (reasonPromptApp != null && !reasonPromptApp.equals(app)) {
-            skipPendingReasonPrompt();
             uncover();
         }
         pendingExitPackage = null;
@@ -300,6 +298,7 @@ public class GuardService extends Service {
         getSystemService(WindowManager.class).addView(scroll, new WindowManager.LayoutParams(-1, -1,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE));
+        scroll.requestFocus();
         cover = scroll;
         coverKey = key;
         muteMedia();
@@ -316,12 +315,6 @@ public class GuardService extends Service {
         if (countingApp != null && !countingApp.equals(firstCapApp)) store.endSession(countingApp);
         countingApp = null;
         firstCapApp = null;
-    }
-
-    private void skipPendingReasonPrompt() {
-        if (reasonPromptApp == null) return;
-        store.answerReason(reasonPromptApp, "skip");
-        reasonPromptApp = null;
     }
 
     private void endSession() {
@@ -369,7 +362,15 @@ public class GuardService extends Service {
     }
 
     private android.widget.ScrollView popupScroll(LinearLayout content, int background) {
-        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this) {
+            @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+                // Back must not silently dismiss the blocking surface.
+                if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) return true;
+                return super.dispatchKeyEvent(event);
+            }
+        };
+        scroll.setFocusableInTouchMode(true);
+        scroll.setDescendantFocusability(android.view.ViewGroup.FOCUS_BEFORE_DESCENDANTS);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(background);
 
@@ -598,6 +599,7 @@ public class GuardService extends Service {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.OPAQUE);
         getSystemService(WindowManager.class).addView(scroll, params);
+        scroll.requestFocus();
         cover = scroll;
         coverKey = key;
 

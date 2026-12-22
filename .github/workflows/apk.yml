@@ -57,6 +57,8 @@ jobs:
           const tracker = fs.readFileSync('app/src/main/java/app/lastpage/ForegroundTracker.java', 'utf8');
           if (!tracker.includes('visibleActivities') || !tracker.includes('PAUSED deliberately does not remove')) throw new Error('Paused-but-visible activity handling is missing');
           if (!guard.includes('createFromAsset(getAssets(), "fonts/NotoKufiArabic.ttf")') || !guard.includes('private android.widget.ImageView appIcon') || !guard.includes('addReasonGrid(box, app, choice, blue)') || !guard.includes('popupScroll(box, canvas)') || guard.includes('LinearLayout card = new LinearLayout(this)')) throw new Error('Popup Kufi font, launcher icon, choice grid, or flat layout validation failed');
+          if (guard.includes('skipPendingReasonPrompt') || (guard.split('store.answerReason(').length - 1) !== 2 || !guard.includes('store.answerReason(app, "skip")')) throw new Error('Leaving an app must not auto-answer the first-open prompt');
+          if (!guard.includes('KEYCODE_BACK') || (guard.split('scroll.requestFocus()').length - 1) !== 2) throw new Error('Blocking overlay must retain focus for Back-key handling');
           const text = fs.readFileSync('app/src/main/java/app/lastpage/Texts.java', 'utf8');
           for (const key of ['cover.brand.sub','cover.kicker','why.kicker']) if (!text.includes('"' + key + '"')) throw new Error('Missing localized popup text: ' + key);
           fs.writeFileSync('/tmp/lastpage-webview.js', html.slice(start + 8, end));
@@ -72,20 +74,20 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='60' versionName='0.52'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='61' versionName='0.53'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.52-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.53-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.52-GuardFix-apk
-          path: LastPageLite-v0.52-GuardFix.apk
+          name: LastPageLite-v0.53-GuardFix-apk
+          path: LastPageLite-v0.53-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-60" LastPageLite-v0.52-GuardFix.apk \
-            --title "Last Page Lite v0.52 - Popup Guard Fix" \
-            --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.52 and versionCode 60. Improves popup persistence without adding permissions: tracks Android 10+ visible activities until ACTIVITY_STOPPED instead of treating ACTIVITY_PAUSED as invisible, so locked apps remain covered in split-screen and picture-in-picture; keeps the guard active if Last Page is visible beside a locked app; delays release across transient app/system-window switches; restores overlays detached by Android, including the first-opening reason prompt; and keeps first-opening prompts from being auto-skipped during brief transitions. Existing UI, app limits, package identity, and signing key are preserved. The Android manifest is unchanged." \
+          gh release create "guardfix-61" LastPageLite-v0.53-GuardFix.apk \
+            --title "Last Page Lite v0.53 - Prompt Persistence" \
+            --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.52 and versionCode 60. Fixes a confirmed first-opening prompt bypass without adding permissions. Switching away from a locked app, opening Last Page, or moving through a system transition no longer records an automatic Skip; the prompt remains pending until the user explicitly chooses a reason or presses the visible Skip button. The blocking overlay now retains focus and consumes the Back key, while the existing explicit close/open controls and Android system navigation remain available. Preserves the existing visible-activity tracker, split-screen and picture-in-picture handling, detached-overlay recovery, UI, graph colors, app limits, package identity, and signing key. The Android manifest is unchanged." \
             --target "$GITHUB_SHA"
