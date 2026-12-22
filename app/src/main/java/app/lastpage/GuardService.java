@@ -257,16 +257,14 @@ public class GuardService extends Service {
         if (cover != null && key.equals(coverKey)) return;
         uncover();
         boolean ar = "ar".equals(store.lang());
-        int muted = 0xFF98A2AD, blue = 0xFF7891AE, surface = 0xFF151C24, line = 0xFF2A3643, canvas = 0xFF0B0F14, choice = 0xFF111B27, confirm = 0xFF713941, confirmBorder = 0xFF8A5059;
+        int muted = 0xFFA2A49E, blue = 0xFF9AAFC6, surface = 0xFF141719, line = 0xFF2B302E, canvas = 0xFF101214, choice = 0xFF17232E, confirm = 0xFF744149, confirmBorder = 0xFF8A535C;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setPadding(dp(24), dp(40), dp(24), dp(32));
+        box.setGravity(Gravity.TOP | Gravity.START);
+        box.setPadding(dp(24), dp(44), dp(24), dp(28));
         box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-        TextView brand = label("LAST PAGE", 12, blue, true, 14);
-        brand.setLetterSpacing(0.25f);
-        box.addView(brand);
-        box.addView(label(Texts.get(store, "why.title", store.label(app)), 28, Color.WHITE, true, 22));
+        box.addView(appIcon(18));
+        box.addView(label(Texts.get(store, "why.title", store.label(app)), 26, Color.WHITE, true, 20));
         for (String r : new String[]{"bored", "stressed", "notification", "habit"})
             box.addView(button(Texts.get(store, "why." + r), choice, Color.WHITE, blue, v -> { store.answerReason(app, r); reasonPromptApp = null; uncover(); }));
         box.addView(button(Texts.get(store, "why.skip"), Color.TRANSPARENT, muted, 0, v -> { store.answerReason(app, "skip"); reasonPromptApp = null; uncover(); }));
@@ -310,6 +308,26 @@ public class GuardService extends Service {
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
+    private android.widget.ImageView appIcon(int bottomDp) {
+        android.widget.ImageView icon = new android.widget.ImageView(this);
+        icon.setImageResource(R.drawable.icon);
+        icon.setContentDescription("Last Page");
+        icon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        lp.bottomMargin = dp(bottomDp);
+        icon.setLayoutParams(lp);
+        return icon;
+    }
+
+    private void divider(LinearLayout parent, int topDp, int bottomDp, int color) {
+        View rule = new View(this);
+        rule.setBackgroundColor(color);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(1));
+        lp.topMargin = dp(topDp);
+        lp.bottomMargin = dp(bottomDp);
+        parent.addView(rule, lp);
+    }
+
     private android.graphics.drawable.GradientDrawable shape(int fill, int radiusDp, int strokeColor) {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
         g.setColor(fill);
@@ -322,14 +340,16 @@ public class GuardService extends Service {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(16);
-        b.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        b.setTextSize(14);
+        String buttonFace = "ar".equals(store.lang()) ? "Noto Kufi Arabic" : "sans-serif-medium";
+        b.setTypeface(android.graphics.Typeface.create(buttonFace, android.graphics.Typeface.NORMAL));
         b.setTextColor(fg);
-        b.setBackground(shape(bg, 14, stroke));
+        b.setPadding(dp(14), 0, dp(14), 0);
+        b.setBackground(shape(bg, 6, stroke));
         b.setStateListAnimator(null);
         b.setOnClickListener(click);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(54));
-        lp.bottomMargin = dp(10);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(48));
+        lp.bottomMargin = dp(7);
         b.setLayoutParams(lp);
         return b;
     }
@@ -340,7 +360,8 @@ public class GuardService extends Service {
         t.setTextSize(size);
         t.setTextColor(color);
         t.setGravity(Gravity.START);
-        t.setTypeface(android.graphics.Typeface.create(bold ? "sans-serif-medium" : "sans-serif", android.graphics.Typeface.NORMAL));
+        String textFace = "ar".equals(store.lang()) ? "Noto Kufi Arabic" : (bold ? "sans-serif-medium" : "sans-serif");
+        t.setTypeface(android.graphics.Typeface.create(textFace, android.graphics.Typeface.NORMAL));
         t.setLineSpacing(0, 1.15f);
         t.setPadding(0, 0, 0, dp(bottomDp));
         return t;
@@ -376,17 +397,15 @@ public class GuardService extends Service {
         uncover();
 
         boolean ar = "ar".equals(store.lang());
-        int muted = 0xFF98A2AD, blue = 0xFF7891AE, surface = 0xFF151C24, line = 0xFF2A3643, canvas = 0xFF0B0F14, choice = 0xFF111B27, confirm = 0xFF713941, confirmBorder = 0xFF8A5059;
+        int muted = 0xFFA2A49E, blue = 0xFF9AAFC6, surface = 0xFF141719, line = 0xFF2B302E, canvas = 0xFF101214, choice = 0xFF17232E, confirm = 0xFF744149, confirmBorder = 0xFF8A535C;
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setPadding(dp(24), dp(40), dp(24), dp(32));
+        box.setGravity(Gravity.TOP | Gravity.START);
+        box.setPadding(dp(24), dp(44), dp(24), dp(28));
         box.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
-        TextView brand = label("LAST PAGE", 12, blue, true, 14);
-        brand.setLetterSpacing(0.25f);
-        box.addView(brand);
+        box.addView(appIcon(18));
 
         String title = "appLimit".equals(special) ? Texts.get(store, "cover.app.title", store.label(app))
                 : "bed".equals(special) ? Texts.get(store, "cover.bed.title")
@@ -400,72 +419,53 @@ public class GuardService extends Service {
                 : first ? Texts.get(store, "cover.first.body")
                 : capped ? Texts.get(store, "cover.cap.body", unlocked)
                 : moreSets ? Texts.get(store, "cover.set.body", unlocked + 1) : Texts.get(store, "cover.done.body");
-        box.addView(label(title, 30, Color.WHITE, true, 10));
-        box.addView(label(body, 16, muted, false, 18));
+        box.addView(label(title, 27, Color.WHITE, true, 8));
+        box.addView(label(body, 15, muted, false, 16));
 
         // One calm line of numbers.
         String stat = first ? Texts.get(store, "cover.first.stat", Texts.dur(store, store.firstCap() * 60_000L))
                 : Texts.get(store, "cover.stat", Texts.dur(store, store.usedToday()),
                         Texts.dur(store, Rules.budgetMillis(store.limit(), sets, unlocked, store.bonus())));
         if (special == null) {
-            TextView pill = label(stat, 14, Color.WHITE, true, 0);
-            pill.setPadding(dp(14), dp(8), dp(14), dp(8));
-            pill.setBackground(shape(surface, 20, line));
-            LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(-2, -2);
-            pillLp.bottomMargin = dp(20);
-            pill.setLayoutParams(pillLp);
-            box.addView(pill);
+            divider(box, 2, 12, line);
+            box.addView(label(stat, 13, muted, false, 8));
         }
 
-        // The note you wrote to yourself.
+        // A personal reminder, shown as text rather than a nested card.
         if (!store.note().isEmpty()) {
-            LinearLayout nc = new LinearLayout(this);
-            nc.setOrientation(LinearLayout.VERTICAL);
-            nc.setPadding(dp(18), dp(14), dp(18), dp(6));
-            nc.setBackground(shape(surface, 16, line));
-            LinearLayout.LayoutParams ncLp = new LinearLayout.LayoutParams(-1, -2);
-            ncLp.bottomMargin = dp(14);
-            nc.setLayoutParams(ncLp);
-            TextView nh = label(Texts.get(store, "cover.note.h"), 11, blue, true, 8);
-            nh.setLetterSpacing(ar ? 0f : 0.18f);
-            nc.addView(nh);
-            TextView nt = label("\u201C" + store.note() + "\u201D", 17, Color.WHITE, false, 8);
-            nt.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.ITALIC));
-            nc.addView(nt);
-            box.addView(nc);
+            divider(box, 6, 12, line);
+            box.addView(label(Texts.get(store, "cover.note.h"), 11, blue, true, 5));
+            TextView noteText = label("\u201C" + store.note() + "\u201D", 15, Color.WHITE, false, 8);
+            noteText.setTypeface(android.graphics.Typeface.create("ar".equals(store.lang()) ? "Noto Kufi Arabic" : "sans-serif",
+                    android.graphics.Typeface.ITALIC));
+            box.addView(noteText);
         }
 
-        // Current quest: the unfinished quests for today.
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(18), dp(16), dp(18), dp(8));
-        card.setBackground(shape(surface, 16, line));
-        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
-        cardLp.bottomMargin = dp(24);
-        card.setLayoutParams(cardLp);
-        TextView qh = label(Texts.get(store, "cover.quest.h"), 11, blue, true, 8);
-        qh.setLetterSpacing(ar ? 0f : 0.18f);
-        card.addView(qh);
+        // Current quest: plain text with one clear completion action.
+        divider(box, 4, 12, line);
+        box.addView(label(Texts.get(store, "cover.quest.h"), 11, blue, true, 7));
         if (quests.isEmpty()) {
-            card.addView(label(Texts.get(store, "cover.quest.none"), 15, muted, false, 8));
+            box.addView(label(Texts.get(store, "cover.quest.none"), 14, muted, false, 8));
         } else {
             org.json.JSONObject cur = quests.get(0);
             String time = cur.optString("time");
-            card.addView(label(cur.optString("text"), 20, Color.WHITE, true, time.isEmpty() ? 12 : 2));
-            if (!time.isEmpty()) card.addView(label(time, 14, blue, false, 8));
-            Button done = button(Texts.get(store, "btn.quest.done"), confirm, Color.WHITE, confirmBorder, v -> { store.setQuestDone(cur.optLong("id"), true); LastPageWidget.refresh(this); uncover(); });
-            done.setTextSize(14);
-            card.addView(done);
+            box.addView(label(cur.optString("text"), 18, Color.WHITE, true, time.isEmpty() ? 10 : 2));
+            if (!time.isEmpty()) box.addView(label(time, 13, blue, false, 8));
+            Button done = button(Texts.get(store, "btn.quest.done"), confirm, Color.WHITE, confirmBorder,
+                    v -> { store.setQuestDone(cur.optLong("id"), true); LastPageWidget.refresh(this); uncover(); });
+            done.setTextSize(13);
+            box.addView(done);
             if (quests.size() > 1) {
-                card.addView(label(Texts.get(store, "cover.quest.also"), 12, muted, true, 4));
+                box.addView(label(Texts.get(store, "cover.quest.also"), 11, muted, true, 5));
                 for (int i = 1; i < Math.min(4, quests.size()); i++) {
                     String t = quests.get(i).optString("time");
-                    card.addView(label((t.isEmpty() ? "" : t + "  ") + quests.get(i).optString("text"), 15, Color.WHITE, false, 4));
+                    box.addView(label((t.isEmpty() ? "" : t + "  ") + quests.get(i).optString("text"),
+                            13, Color.WHITE, false, 4));
                 }
-                if (quests.size() > 4) card.addView(label(Texts.get(store, "cover.quest.more", quests.size() - 4), 13, muted, false, 4));
+                if (quests.size() > 4) box.addView(label(
+                        Texts.get(store, "cover.quest.more", quests.size() - 4), 12, muted, false, 4));
             }
         }
-        box.addView(card);
 
         box.addView(button(Texts.get(store, "btn.close"), choice, Color.WHITE, blue, v -> {
             if (first) finishFirstSession(app);
@@ -489,7 +489,7 @@ public class GuardService extends Service {
                     breath.setText(Texts.get(store, ((wait - s) / 4) % 2 == 0 ? "breath.in" : "breath.out"));
                 }
                 @Override public void onFinish() {
-                    plus.setText(Texts.get(store, "btn.plus")); plus.setTextColor(Color.WHITE); plus.setBackground(shape(confirm, 14, confirmBorder)); plus.setEnabled(true);
+                    plus.setText(Texts.get(store, "btn.plus")); plus.setTextColor(Color.WHITE); plus.setBackground(shape(confirm, 6, confirmBorder)); plus.setEnabled(true);
                     breath.setVisibility(View.GONE);
                 }
             }.start();
@@ -503,7 +503,7 @@ public class GuardService extends Service {
 
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Color.BLACK);
+        scroll.setBackgroundColor(canvas);
         scroll.addView(box, new android.widget.FrameLayout.LayoutParams(-1, -1));
 
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(-1, -1,
