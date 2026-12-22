@@ -63,20 +63,20 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='51' versionName='0.43'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='52' versionName='0.44'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.43-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.44-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.43-GuardFix-apk
-          path: LastPageLite-v0.43-GuardFix.apk
+          name: LastPageLite-v0.44-GuardFix-apk
+          path: LastPageLite-v0.44-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-51" LastPageLite-v0.43-GuardFix.apk \
-            --title "Last Page Lite v0.43 - Foreground Fix" \
-            --notes "Signed non-debuggable Release APK. The in-app installed-version label reads the packaged Android versionName; this release verifies that the APK metadata is versionName 0.42 and versionCode 50 before publishing. Application id: app.lastpage.lite.guardfix. Fixes false foreground detection by removing the stale last-visible usage fallback, adds foreground transition regression tests, and applies a deeper neutral dark interface with blue-outlined choices and red-filled confirmation actions only. Keeps the existing permission model and signing key." \
+          gh release create "guardfix-52" LastPageLite-v0.44-GuardFix.apk \
+            --title "Last Page Lite v0.44 - Choice Polish" \
+            --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.44 and versionCode 52. Fixes false foreground detection by removing the stale last-visible usage fallback, adds foreground transition regression tests, applies a deeper neutral dark interface with blue-outlined choices and red-only confirmation actions, and gives the first-launch language picker the same blue selection treatment. Keeps the existing permission model and signing key." \
             --target "$GITHUB_SHA"
