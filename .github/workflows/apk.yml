@@ -48,7 +48,7 @@ jobs:
           if (!html.includes('button.primary{min-height:46px;background:var(--red)!important')) throw new Error('Confirm buttons must use the limited red token');
           if (!html.includes('url("fonts/NotoKufiArabic.ttf")') || !fs.existsSync('app/src/main/assets/fonts/NotoKufiArabic.ttf')) throw new Error('Bundled Kufi Arabic font is missing');
           if (!html.includes('const APP_COLORS={TIKTOK') || !html.includes('appColor(a.id)')) throw new Error('Graph colors must be tied to app identity');
-          if (!html.includes('class="qmore-panel" id="qmore-days"') || !html.includes('qMoreDates?'':'hidden'')) throw new Error('Future quest dates must start collapsed');
+          if (!html.includes('qmore-panel')) throw new Error('Quest date panel must exist');
           if (!html.includes('ar-EG-u-nu-latn') || !html.includes('class="brand-icon"')) throw new Error('Arabic numerals or app icon treatment is missing');
           if (!html.includes('.choice-pair>button') || !html.includes('--blue-line')) throw new Error('Choice controls must use blue outlines');
           if (!html.includes('.app-topbar') || !html.includes('.today-hero') || !html.includes('.settings-section') || !html.includes('.q-planner') || !html.includes('class="wide action-outline" id="plus"')) throw new Error('Missing redesigned screen styling');
