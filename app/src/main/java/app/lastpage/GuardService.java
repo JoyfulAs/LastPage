@@ -53,6 +53,7 @@ public class GuardService extends Service {
     private long lastReminderCheck, lastWidget;
     private AudioFocusRequest focus;
     private boolean mutedByUs;
+    private android.graphics.Typeface kufiTypeface;
 
     static boolean hasUsageAccess(Context c) {
         AppOpsManager ops = (AppOpsManager) c.getSystemService(APP_OPS_SERVICE);
@@ -336,13 +337,28 @@ public class GuardService extends Service {
         return g;
     }
 
+    private android.graphics.Typeface textTypeface(boolean bold, boolean italic) {
+        int style = italic ? android.graphics.Typeface.ITALIC
+                : bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL;
+        if ("ar".equals(store.lang())) {
+            try {
+                if (kufiTypeface == null)
+                    kufiTypeface = android.graphics.Typeface.createFromAsset(getAssets(), "fonts/NotoKufiArabic.ttf");
+                return android.graphics.Typeface.create(kufiTypeface, style);
+            } catch (RuntimeException ignored) {
+                // Fall back to the platform Arabic font if the bundled asset cannot be loaded.
+            }
+        }
+        String family = italic ? "sans-serif" : (bold ? "sans-serif-medium" : "sans-serif");
+        return android.graphics.Typeface.create(family, style);
+    }
+
     private Button button(String label, int bg, int fg, int stroke, View.OnClickListener click) {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
         b.setTextSize(14);
-        String buttonFace = "ar".equals(store.lang()) ? "Noto Kufi Arabic" : "sans-serif-medium";
-        b.setTypeface(android.graphics.Typeface.create(buttonFace, android.graphics.Typeface.NORMAL));
+        b.setTypeface(textTypeface(true, false));
         b.setTextColor(fg);
         b.setPadding(dp(14), 0, dp(14), 0);
         b.setBackground(shape(bg, 6, stroke));
@@ -360,8 +376,7 @@ public class GuardService extends Service {
         t.setTextSize(size);
         t.setTextColor(color);
         t.setGravity(Gravity.START);
-        String textFace = "ar".equals(store.lang()) ? "Noto Kufi Arabic" : (bold ? "sans-serif-medium" : "sans-serif");
-        t.setTypeface(android.graphics.Typeface.create(textFace, android.graphics.Typeface.NORMAL));
+        t.setTypeface(textTypeface(bold, false));
         t.setLineSpacing(0, 1.15f);
         t.setPadding(0, 0, 0, dp(bottomDp));
         return t;
@@ -436,8 +451,7 @@ public class GuardService extends Service {
             divider(box, 6, 12, line);
             box.addView(label(Texts.get(store, "cover.note.h"), 11, blue, true, 5));
             TextView noteText = label("\u201C" + store.note() + "\u201D", 15, Color.WHITE, false, 8);
-            noteText.setTypeface(android.graphics.Typeface.create("ar".equals(store.lang()) ? "Noto Kufi Arabic" : "sans-serif",
-                    android.graphics.Typeface.ITALIC));
+            noteText.setTypeface(textTypeface(false, true));
             box.addView(noteText);
         }
 
