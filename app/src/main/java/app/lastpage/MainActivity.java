@@ -1,6 +1,10 @@
 package app.lastpage;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.util.Base64;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -9,6 +13,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -52,6 +57,24 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface public String appIconDataUri() {
+            Bitmap bitmap = null;
+            try {
+                Drawable icon = getPackageManager().getApplicationIcon(getPackageName());
+                int size = 96;
+                bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(bitmap);
+                icon.setBounds(0, 0, size, size);
+                icon.draw(canvas);
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) return "";
+                return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception ignored) {
+                return "";
+            } finally {
+                if (bitmap != null) bitmap.recycle();
+            }
+        }
         @JavascriptInterface public String state() {
             try {
                 JSONObject o = new JSONObject(store.stateJson(GuardService.hasUsageAccess(MainActivity.this),
