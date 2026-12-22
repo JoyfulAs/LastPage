@@ -19,10 +19,12 @@ final class OverlayHandoff {
 
     boolean shouldSuppress(String currentAppId, long now) {
         if (appId == null) return false;
-        if (now >= expiresAt || !appId.equals(currentAppId)) {
+        if (now >= expiresAt || (currentAppId != null && !appId.equals(currentAppId))) {
             clear();
             return false;
         }
+        // A null app during an Activity/launcher transition is not proof that
+        // the user returned to the protected app; keep the handoff grace active.
         return true;
     }
 

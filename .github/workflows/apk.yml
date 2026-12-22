@@ -62,7 +62,7 @@ jobs:
           if (!guard.includes('overlayHandoff.shouldSuppress(app, now)') || (guard.split('overlayHandoff.begin(app, SystemClock.elapsedRealtime(), OVERLAY_HANDOFF_GRACE_MS)').length - 1) !== 2 || !guard.includes('removeViewImmediate(oldCover)')) throw new Error('Close/Open handoff must remove the overlay immediately without a redraw');
           const handoff = fs.readFileSync('app/src/main/java/app/lastpage/OverlayHandoff.java', 'utf8');
           if (!handoff.includes('now >= expiresAt') || !handoff.includes('appId.equals(currentAppId)')) throw new Error('Overlay handoff grace period must end on app change or timeout');
-          if (!html.includes("const APP_COLORS={TIKTOK:'#2DD4BF',INSTAGRAM:'#B56DFF',YOUTUBE:'#FF3B30'};")) throw new Error('Chart brand colors must remain clearly distinguishable');
+          if (!html.includes("const APP_COLORS={TIKTOK:'#2DD4BF',INSTAGRAM:'#C026D3',YOUTUBE:'#FF3B30'};")) throw new Error('Chart brand colors must remain clearly distinguishable');
           if (!html.includes('Array.from({length:60},(_,i)=>') || !html.includes('.choice-pair>button:not([aria-current])') || !html.includes('.qday:not([aria-current])') || !html.includes('.qtime-grid button:not([aria-current])') || !html.includes('.qtime-minutes{grid-template-columns:repeat(5')) throw new Error('Planner minute or neutral selection styling is missing');
           const text = fs.readFileSync('app/src/main/java/app/lastpage/Texts.java', 'utf8');
           for (const key of ['cover.brand.sub','cover.kicker','why.kicker']) if (!text.includes('"' + key + '"')) throw new Error('Missing localized popup text: ' + key);
