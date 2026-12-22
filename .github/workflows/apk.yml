@@ -63,20 +63,20 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='54' versionName='0.46'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='55' versionName='0.47'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.46-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.47-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.46-GuardFix-apk
-          path: LastPageLite-v0.46-GuardFix.apk
+          name: LastPageLite-v0.47-GuardFix-apk
+          path: LastPageLite-v0.47-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-54" LastPageLite-v0.46-GuardFix.apk \
-            --title "Last Page Lite v0.46 - Bilingual Quiet Redesign" \
-            --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.46 and versionCode 54. Fixes false foreground detection by removing the stale last-visible usage fallback, adds foreground transition regression tests, rebuilds the interface with a low-luminance editorial layout, stronger hierarchy, quieter navigation, blue-outlined choices, red-only confirmation actions, a redesigned onboarding shell, and localized English/Arabic section labels. Keeps the existing permission model and signing key." \
+          gh release create "guardfix-55" LastPageLite-v0.47-GuardFix.apk \
+            --title "Last Page Lite v0.47 - Unslopped Editorial Redesign" \
+            --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.47 and versionCode 55. Fixes false foreground detection by removing the stale last-visible usage fallback, adds foreground transition regression tests, rebuilds the interface with a low-luminance editorial layout, stronger hierarchy, quieter navigation, blue-outlined choices, red-only confirmation actions, a redesigned onboarding shell, and localized English/Arabic section labels, removes generic rounded dashboard cards and pill-like branding, and introduces a typography-led focus-instrument layout with compact line-based sections. Keeps the existing permission model and signing key." \
             --target "$GITHUB_SHA"
