@@ -5,22 +5,22 @@
 <style>
 :root{
  color-scheme:dark;
- --canvas:#101216;--surface:#171b20;--surface-raised:#1d2229;--surface-inset:#12161b;
- --ink:#e8e6e2;--muted:#a0a2a3;--subtle:#747d86;--line:#2b323b;--line-strong:#39434e;
- --wine:#4b3037;--wine-raised:#573840;--wine-border:#76545b;
- --blue:#71859b;--blue-soft:#3a4a5c;--blue-wash:#222d39;--cyan:#87959a;
- --good:#879887;--bad:#b27e81;--field:#12171c;
- --radius-sm:9px;--radius-md:13px;--radius-lg:17px;
+ --canvas:#0b0f14;--surface:#131a22;--surface-raised:#19222c;--surface-inset:#10161d;
+ --ink:#d8dde3;--muted:#96a0ab;--subtle:#6e7b89;--line:#273441;--line-strong:#394b5d;
+ --confirm:#713941;--confirm-raised:#82464f;--confirm-border:#8a5059;
+ --blue:#7890ad;--blue-soft:#3b5067;--blue-wash:#172331;--cyan:#8d9b9d;
+ --good:#829687;--bad:#b27e84;--field:#10161d;
+ --radius-sm:10px;--radius-md:14px;--radius-lg:18px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--canvas);color:var(--ink);font:15px/1.52 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,textarea{font:inherit}
-button{appearance:none;min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--wine-border);border-radius:var(--radius-sm);background:var(--wine)!important;color:#eee7e5;font-weight:600;letter-spacing:.005em;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);transition:background-color .14s ease,border-color .14s ease,filter .14s ease,transform .14s ease;-webkit-tap-highlight-color:transparent}
-button:hover:not(:disabled){background:var(--wine-raised)!important}
-button:active:not(:disabled){transform:translateY(1px);filter:brightness(1.04)}
+button{appearance:none;min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface-raised)!important;color:var(--ink);font-weight:580;letter-spacing:0;box-shadow:none;transition:background-color .14s ease,border-color .14s ease,transform .14s ease;-webkit-tap-highlight-color:transparent}
+button:hover:not(:disabled){background:#202b37!important;border-color:#52677e}
+button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.42;filter:saturate(.45);box-shadow:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-button.primary{min-height:48px;background:var(--wine-raised)!important;border-color:var(--wine-border);color:#f2ecea;font-size:15px;font-weight:700}
+button.primary{min-height:48px;background:var(--confirm)!important;border-color:var(--confirm-border)!important;color:#f1e9e9;font-size:15px;font-weight:680}
 button.wide{width:100%}
 input,textarea{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--field);color:var(--ink);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
 input::placeholder,textarea::placeholder{color:var(--subtle);opacity:1}
@@ -38,7 +38,7 @@ p{margin:0 0 10px;line-height:1.55}.muted{color:var(--muted)}.small{font-size:12
 .top{display:flex;justify-content:flex-end;align-items:center;margin:0 0 12px}
 .top button{min-height:34px;padding:5px 12px;border-color:var(--line);border-radius:999px;background:var(--surface-raised)!important;color:var(--muted);font-size:12px;font-weight:550;box-shadow:none}
 .card{margin-top:12px;padding:15px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);box-shadow:0 5px 16px rgba(0,0,0,.12)}
-.warn{border-color:#554147;background:#1c191d}
+.warn{border-color:var(--line-strong);background:var(--surface)}
 .big{color:var(--cyan);font-size:34px;line-height:1.05;font-weight:680;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
 .over .big{color:var(--bad)}
 .segs{display:flex;gap:5px;margin-top:14px}
@@ -57,8 +57,8 @@ html[dir=rtl] .pair.limit-pair label{direction:rtl;text-align:right}html[dir=ltr
 .chips.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
 .chips.three{grid-template-columns:repeat(3,minmax(0,1fr));direction:ltr}
 .chips button{min-width:0;padding:9px 7px;font-size:13px}
-.choice-pair>button{border:1.5px solid var(--blue)!important;background:#382b31!important;color:#eae6e3}
-.choice-pair>button[aria-current]{border-color:#91a2b5!important;background:#44343b!important;box-shadow:inset 0 0 0 1px rgba(145,162,181,.12)}
+.choice-pair>button{border:1.5px solid var(--blue-soft)!important;background:var(--blue-wash)!important;color:var(--ink)}
+.choice-pair>button[aria-current]{border-color:var(--blue)!important;background:#223246!important;box-shadow:inset 0 0 0 1px rgba(120,144,173,.13)}
 .stepper{display:flex;direction:ltr;gap:8px;margin:13px 0}.stepper input{flex:1;width:100%;font-size:26px;text-align:center;-moz-appearance:textfield}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .stepper button{width:52px;padding:0;font-size:21px}
@@ -69,22 +69,22 @@ svg{display:block;width:100%;height:auto}
 .hrsl{display:flex;justify-content:space-between;direction:ltr;margin-top:5px;color:var(--subtle);font-size:10px}
 .pick{width:100%;margin-top:6px;text-align:start;background:var(--surface-raised)!important;border-color:var(--line);color:var(--ink);font-weight:500}
 #q{width:100%;margin-top:10px}.update-panel{margin-top:10px}.update-panel p:last-child{margin-bottom:0}
-nav{display:grid;flex:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#14181d}
-nav button{min-width:0;min-height:48px;padding:8px 3px;border:1px solid transparent;border-radius:10px;background:#211c21!important;color:var(--muted);font-size:11.5px;font-weight:550;letter-spacing:0;box-shadow:none;white-space:nowrap}
-nav button[aria-current]{border-color:#46576a;background:#242932!important;color:var(--ink);box-shadow:inset 0 1px 0 rgba(145,162,181,.08);font-weight:700}
+nav{display:grid;flex:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#0e1319}
+nav button{min-width:0;min-height:48px;padding:8px 3px;border:1px solid transparent;border-radius:10px;background:transparent!important;color:var(--muted);font-size:11.5px;font-weight:550;letter-spacing:0;box-shadow:none;white-space:nowrap}
+nav button[aria-current]{border-color:var(--blue-soft);background:#182432!important;color:var(--ink);box-shadow:inset 0 1px 0 rgba(120,144,173,.08);font-weight:680}
 .q{justify-content:flex-start}.q .qt{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}.qd .qt{text-decoration:line-through;color:var(--subtle)}
-.qc{flex:none;width:34px;min-height:34px;padding:0;border:1.5px solid var(--blue);border-radius:50%;background:#352a30!important;color:#fff}
+.qc{flex:none;width:36px;min-height:36px;padding:0;border:1.5px solid var(--blue-soft);border-radius:50%;background:var(--blue-wash)!important;color:var(--ink)}
 .qd .qc{background:#435045!important;border-color:#778b7a;color:#eef0eb}
-.qx{flex:none;min-height:34px!important;padding:0 8px!important;border-color:#65484e;background:#3d2a30!important;color:#d9cacc;font-size:21px!important;line-height:1}
+.qx{flex:none;min-height:34px!important;padding:0 9px!important;border:1px solid #544048!important;background:transparent!important;color:var(--bad);font-size:20px!important;line-height:1}
 .q-planner{margin:14px 0 20px;padding:15px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
 .q-planner>input{min-height:48px;background:var(--field);font-size:15px}
 .q-section-label{margin:16px 0 7px;color:var(--muted);font-size:12px;font-weight:700}
 .qday-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0}
 .qday-grid[hidden],.qtime-panel[hidden]{display:none!important}
-.qday{display:flex;min-width:0;min-height:58px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:7px 4px;background:#382b31!important;border:1.5px solid #59434b;color:var(--ink)}
+.qday{display:flex;min-width:0;min-height:58px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:7px 4px;background:var(--blue-wash)!important;border:1.5px solid var(--blue-soft);color:var(--ink)}
 .qday-name{font-size:10.5px;color:var(--muted)}.qday-date{font-size:15px;font-weight:700}
-.qday[aria-current]{border-color:#91a2b5;background:#3d343a!important;box-shadow:inset 0 0 0 1px rgba(145,162,181,.1)}
-.q-more{width:100%;margin:2px 0 9px;background:#30252b!important;border-color:#5a4148;font-size:12.5px}
+.qday[aria-current]{border-color:var(--blue);background:#223246!important;box-shadow:inset 0 0 0 1px rgba(120,144,173,.12)}
+.q-more{width:100%;margin:2px 0 9px;background:var(--blue-wash)!important;border:1.5px solid var(--blue-soft);font-size:12.5px}
 .qtime-card{margin:13px 0 11px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-inset)}
 .qtime-summary{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .qtime-value{direction:ltr;text-align:start;color:var(--ink);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -94,7 +94,7 @@ nav button[aria-current]{border-color:#46576a;background:#242932!important;color
 .qtime-label{margin-bottom:7px;color:var(--muted);font-size:11.5px;font-weight:650}
 .qtime-grid{display:grid;gap:5px}.qtime-hours{grid-template-columns:repeat(4,minmax(0,1fr))}.qtime-minutes{grid-template-columns:repeat(2,minmax(0,1fr))}
 .qtime-grid button{min-width:0;min-height:35px;padding:5px 2px;font-size:12px;font-variant-numeric:tabular-nums}
-.qtime-grid button[aria-current]{border-color:#91a2b5;background:#4a3940!important;box-shadow:inset 0 0 0 1px rgba(145,162,181,.12)}
+.qtime-grid button[aria-current]{border-color:var(--blue);background:#223246!important;box-shadow:inset 0 0 0 1px rgba(120,144,173,.12)}
 .qtime-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}.qtime-actions button{padding:8px 5px;font-size:12px}
 .q-progress{margin:13px 0 18px;padding:14px}.q-progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .q-progress-head p{margin:2px 0 0}.q-progress-total{color:var(--blue);font-size:22px;font-variant-numeric:tabular-nums}
@@ -105,8 +105,8 @@ nav button[aria-current]{border-color:#46576a;background:#242932!important;color
 .q-chart-bar{width:100%;min-height:2px;border-radius:4px 4px 0 0;background:var(--blue)!important}
 .q-chart-day{color:var(--muted);font-size:10px;line-height:1.2;white-space:nowrap}
 .q-group{margin-top:15px}.q-group h2{margin:18px 0 4px}
-.today-hero{margin:8px 0 18px;padding:18px 16px 16px;border:1px solid var(--line);border-radius:var(--radius-lg);background:linear-gradient(145deg,#1c2026 0%,#171a1f 78%)}
-.today-hero.over{border-color:#59434a;background:linear-gradient(145deg,#211d21 0%,#191a1e 78%)}
+.today-hero{margin:8px 0 18px;padding:19px 17px 17px;border:1px solid var(--line);border-radius:var(--radius-lg);background:linear-gradient(145deg,#171e27 0%,#131a22 78%)}
+.today-hero.over{border-color:var(--line-strong);background:linear-gradient(145deg,#151b22 0%,#131a22 78%)}
 .today-kicker{margin:0 0 7px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .today-hero h1{margin:0 0 13px;font-size:20px}.today-hero .big{font-size:38px}
 .today-hero .usage-copy{margin:9px 0 0;color:var(--muted);font-size:13px}
@@ -117,7 +117,7 @@ nav button[aria-current]{border-color:#46576a;background:#242932!important;color
 .today-quests{margin-top:0}.today-quests>div{padding:8px 0!important;font-size:14px!important;font-weight:500!important;line-height:1.45}
 .today-quests>div:first-child{font-size:15px!important;font-weight:650!important}
 .today-quests span[style]{color:var(--blue)!important;font-size:12px;font-weight:700}
-.settings-section{margin:18px 0 0;padding:14px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.settings-section{margin:16px 0 0;padding:15px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
 .settings-section h2{margin:0 0 8px}.settings-section>p:last-child{margin-bottom:0}
 .settings-section .chips:last-child{margin-bottom:0}.settings-section .pair:last-child{margin-bottom:0}
 .permission-actions{display:grid;gap:8px}.permission-hint{margin-top:12px}
@@ -137,6 +137,15 @@ nav button[aria-current]{border-color:#46576a;background:#242932!important;color
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Explicit control roles: choices stay blue-outlined; confirmations alone get a red fill. */
+.chips:not(.two) button,.qtime-grid button,.stepper button,.pick,.q-more,#qtime-toggle,.permission-actions button{
+ border:1.5px solid var(--blue-soft)!important;background:var(--blue-wash)!important;color:var(--ink)
+}
+.chips:not(.two) button[aria-current],.qtime-grid button[aria-current]{
+ border-color:var(--blue)!important;background:#223246!important
+}
+.settings-section h2{margin:0 0 9px;color:var(--ink);font-size:14px;font-weight:670;letter-spacing:0;text-transform:none}
 </style>
 <div id="app"></div>
 <script>
@@ -326,7 +335,7 @@ function bindPicker(){
 function langScreen(){
   document.documentElement.dir='ltr';
   root.innerHTML=`<main><h1>Choose your language<br>اختر لغتك</h1><p class="muted">You can change it later in Settings.<br>يمكنك تغييرها لاحقًا من الإعدادات.</p>
-  <button class="primary" id="pickEn" style="margin-top:18px">English</button><button class="primary" id="pickAr" style="margin-top:12px">العربية</button></main>`;
+  <button class="choice" id="pickEn" style="margin-top:18px">English</button><button class="choice" id="pickAr" style="margin-top:12px">العربية</button></main>`;
   q('#pickEn').onclick=()=>{Android.setLang('en');refresh()};
   q('#pickAr').onclick=()=>{Android.setLang('ar');refresh()};
 }
@@ -378,7 +387,7 @@ function quests(){
  '<div class="qtime-card"><div class="qtime-summary"><div><div class="qtime-value" id="qtime-value">'+esc(qTime||t('q.anyTime'))+'</div><p class="muted small">'+t('q.time')+'</p></div><button type="button" id="qtime-toggle" aria-expanded="'+qTimeOpen+'">'+t('q.chooseTime')+'</button></div>'+
  '<div class="qtime-panel" id="qtime-panel" '+(qTimeOpen?'':'hidden')+'><p class="muted small">'+t('q.pickTime')+'</p><div class="qtime-table"><div><div class="qtime-label">'+t('q.hour')+'</div><div class="qtime-grid qtime-hours">'+hours+'</div></div>'+
  '<div><div class="qtime-label">'+t('q.minute')+'</div><div class="qtime-grid qtime-minutes">'+minutes+'</div></div></div>'+
- '<div class="qtime-actions"><button type="button" id="qtime-clear">'+t('q.clearTime')+'</button><button type="button" id="qtime-apply">'+t('q.useTime')+'</button></div></div></div>'+
+ '<div class="qtime-actions"><button type="button" id="qtime-clear">'+t('q.clearTime')+'</button><button type="button" class="primary" id="qtime-apply">'+t('q.useTime')+'</button></div></div></div>'+
  '<button type="button" class="primary q-add" id="qadd">'+t('q.add')+'</button><p id="qerr" class="up" role="alert"></p></section>';
  shell('<h1>'+t('q.h')+'</h1><p class="muted small">'+t('q.body')+'</p>'+qDoneChart()+planner+'<h2>'+t('q.upcoming')+'</h2>'+(groups.length?groups.join(''):'<p class="muted">'+t('q.empty')+'</p>'));
  root.querySelectorAll('[data-qday]').forEach(b=>b.onclick=()=>{qDay=Number(b.dataset.qday);paintQuestDates()});
@@ -405,13 +414,13 @@ function today(){
   const d=S.days[13],u=used(),over=isOver(),ready=S.usage&&S.overlay,rows=rowList(d);
   sig=signature();
   const head=over?(moreSets()?t('today.setdone',{n:S.unlocked}):t('today.timeup')):t('nav.today');
-  shell(`${ready?'':`<div class="card warn permission-card"><h2>${t('setup.title')}</h2><p>${t('setup.body')}</p><div class="permission-actions"><button class="primary" id="use" ${S.usage?'disabled':''}>${S.usage?t('usage.done'):t('setup.usage')}</button><button class="primary" id="over" ${S.overlay?'disabled':''}>${S.overlay?t('overlay.done'):t('setup.overlay')}</button></div><p class="small muted permission-hint">${t('setup.hint')}</p><button class="wide" id="info">${t('appinfo')}</button></div>`}
+  shell(`${ready?'':`<div class="card warn permission-card"><h2>${t('setup.title')}</h2><p>${t('setup.body')}</p><div class="permission-actions"><button id="use" ${S.usage?'disabled':''}>${S.usage?t('usage.done'):t('setup.usage')}</button><button id="over" ${S.overlay?'disabled':''}>${S.overlay?t('overlay.done'):t('setup.overlay')}</button></div><p class="small muted permission-hint">${t('setup.hint')}</p><button class="wide" id="info">${t('appinfo')}</button></div>`}
   <section class="today-hero ${over?'over':''}"><p class="today-kicker">${t('nav.today')}</p><h1>${head}</h1><div class="big" id="big">${dur(u)}</div>
   <p class="usage-copy">${t('today.of',{total:hm(S.limit+S.bonus)})}${S.bonus?t('today.bonus',{limit:hm(S.limit),extra:hm(S.bonus)}):''}<span id="left">${leftText(u)}</span></p>
   <div class="segs">${segs(u)}</div>
   ${S.sets>1?`<p class="set-copy">${t('sets.short',{w:plural('sets',S.sets),size:dur(S.limit*60000/S.sets)})}</p>`:''}</section>
   <div class="today-actions">${over&&moreSets()?`<button class="primary" id="startset" style="margin-top:14px">${t(S.cap>0?'today.contset':'today.startset',{n:S.cap>0?S.unlocked:S.unlocked+1,total:S.sets,size:dur(S.limit*60000/S.sets)})}</button>`:''}
-  <button class="wide" id="plus">${t('today.plus')}</button></div>
+  <button class="wide primary" id="plus">${t('today.plus')}</button></div>
   ${S.extras?`<p class="muted small" style="margin-top:8px">${t('today.extended',{w:plural('times',S.extras),extra:hm(S.bonus)})}</p>`:''}
   ${S.breakNow?`<p class="muted small">${t('brk.active',{t:clock(S.breakUntil)})}</p>`:''}${S.bedNow?`<p class="muted small">${t('today.bed',{t:S.bedEnd})}</p>`:''}
   <p class="muted small" style="margin-top:8px">${S.streak>0?t('streak.line',{w:plural('days',S.streak),bw:plural('days',S.best)}):t('streak.none')}</p>
@@ -536,26 +545,26 @@ function settings(){
   <div class="chips three">${[1,3,5].map(v=>`<button data-sv="${v}" ${v<S.minSets?'disabled':''}>${v}</button>`).join('')}</div>
   ${S.minSets>1?`<p class="muted small">${t('sets.raiseonly',{n:S.minSets})}</p>`:''}
   <p class="muted small">${t('sets.each',{w:plural('sets',S.sets),size:hm(Math.round(S.limit/S.sets))})}</p>
-  <button class="wide" id="savesets">${t('sets.save')}</button><p id="serr" class="up" role="alert"></p></section>
+  <button class="wide primary" id="savesets">${t('sets.save')}</button><p id="serr" class="up" role="alert"></p></section>
   <section class="settings-section"><h2>${t('first.h')}</h2><p class="muted small">${t('first.body',{limit:hm(S.limit)})}</p>
   ${S.firstMax<1?`<p class="muted small">${t('first.small')}</p>`:`<div class="pair"><label>${t('first.label')}<input id="fc" type="number" inputmode="numeric" min="0" max="${S.firstMax}" value="${S.firstCap}"></label></div>
   <p class="muted small">${t('first.max',{max:S.firstMax})}. ${S.firstCap?t('first.now',{m:hm(S.firstCap)}):t('first.off')}</p>
-  <button class="wide" id="savefc">${t('first.save')}</button><p id="ferr" class="up" role="alert"></p>`}</section>
+  <button class="wide primary" id="savefc">${t('first.save')}</button><p id="ferr" class="up" role="alert"></p>`}</section>
   <section class="settings-section"><h2>${t('bed.h')}</h2><p class="muted small">${t('bed.body')}</p>
   <div class="chips two choice-pair"><button data-bed="1" ${S.bedNow?'disabled':''}>${t('bed.on')}</button><button data-bed="0" ${S.bedNow?'disabled':''}>${t('bed.off')}</button></div>
   <div class="pair limit-pair"><label>${t('bed.start')}<input id="bs" type="time" value="${S.bedStart}" ${S.bedNow?'disabled':''}></label><label>${t('bed.end')}<input id="be" type="time" value="${S.bedEnd}" ${S.bedNow?'disabled':''}></label></div>
-  ${S.bedNow?`<p class="muted small">${t('bed.locked')}</p>`:`<button class="wide" id="savebed">${t('bed.save')}</button>`}</section>
+  ${S.bedNow?`<p class="muted small">${t('bed.locked')}</p>`:`<button class="wide primary" id="savebed">${t('bed.save')}</button>`}</section>
   <section class="settings-section"><h2>${t('brk.h')}</h2><p class="muted small">${t('brk.body')}</p>${S.breakNow?`<p>${t('brk.active',{t:clock(S.breakUntil)})}</p>`:''}
-  <div class="chips three">${[1,3,8].map(h=>`<button data-brk="${h}">${brkAsk===h?t('brk.confirm'):h+t('u.h')}</button>`).join('')}</div></section>
-  <section class="settings-section"><h2>${t('note.h')}</h2><p class="muted small">${t('note.body')}</p><textarea id="note" rows="3" maxlength="140" placeholder="${esc(t('note.ph'))}">${esc(S.note||'')}</textarea><button class="wide" id="savenote">${t('note.save')}</button></section>
+  <div class="chips three">${[1,3,8].map(h=>`<button data-brk="${h}" ${brkAsk===h?'class="primary" aria-current="true"':''}>${brkAsk===h?t('brk.confirm'):h+t('u.h')}</button>`).join('')}</div></section>
+  <section class="settings-section"><h2>${t('note.h')}</h2><p class="muted small">${t('note.body')}</p><textarea id="note" rows="3" maxlength="140" placeholder="${esc(t('note.ph'))}">${esc(S.note||'')}</textarea><button class="wide primary" id="savenote">${t('note.save')}</button></section>
   <section class="settings-section"><h2>${t('why.h')}</h2><p class="muted small">${t('why.body')}</p>
   <div class="chips two choice-pair"><button data-why="1" ${S.askWhy?'aria-current="true"':''}>${t('why.on')}</button><button data-why="0" ${S.askWhy?'':'aria-current="true"'}>${t('why.off')}</button></div></section>
-  <section class="settings-section"><h2>${t('appcap.h')}</h2><p class="muted small">${t('appcap.body')}</p>${appRows.map(a=>`<div class="row"><span>${esc(a.label)}<br><small class="muted">${t('appcap.used')}: ${hm(Math.floor((a.used||0)/60000))}</small></span><input type="number" min="0" max="1440" value="${a.appLimit||0}" data-applimit-value="${esc(a.id)}" style="width:76px;text-align:center"><button data-applimit-save="${esc(a.id)}">${t('appcap.save')}</button></div>`).join('')}<h2>${t('apps.h')}</h2><p class="muted small">${t('apps.body')}</p>
+  <section class="settings-section"><h2>${t('appcap.h')}</h2><p class="muted small">${t('appcap.body')}</p>${appRows.map(a=>`<div class="row"><span>${esc(a.label)}<br><small class="muted">${t('appcap.used')}: ${hm(Math.floor((a.used||0)/60000))}</small></span><input type="number" min="0" max="1440" value="${a.appLimit||0}" data-applimit-value="${esc(a.id)}" style="width:76px;text-align:center"><button class="primary" data-applimit-save="${esc(a.id)}">${t('appcap.save')}</button></div>`).join('')}<h2>${t('apps.h')}</h2><p class="muted small">${t('apps.body')}</p>
   <p class="muted small">${t('apps.fixednote')}</p>
   ${names.map(n=>`<div class="row"><span>${esc(n)}</span>${fixed.has(n)?`<span class="muted small">${t('apps.fixed')}</span>`:`<button data-un="${esc(n)}">${t('apps.remove')}</button>`}</div>`).join('')}
   <button class="wide" id="addapp">${picking?t('apps.close'):t('apps.add')}</button>
   ${picking?`<input id="q" type="text" placeholder="${esc(t('apps.search'))}" aria-label="${esc(t('apps.search'))}"><div id="pl"></div>`:''}</section>
-  <section class="settings-section"><h2>${t('lang.h')}</h2><div class="chips two choice-pair">${['en','ar'].map(l=>`<button data-lg="${l}" ${lang===l?'aria-current="true" class="primary"':''}>${t('lang.'+l)}</button>`).join('')}</div>
+  <section class="settings-section"><h2>${t('lang.h')}</h2><div class="chips two choice-pair">${['en','ar'].map(l=>`<button data-lg="${l}" ${lang===l?'aria-current="true"':''}>${t('lang.'+l)}</button>`).join('')}</div>
   </section><section class="settings-section"><h2>${t('bk.h')}</h2><p class="muted small">${t('bk.body')}</p><button class="wide" id="bkexp">${t('bk.export')}</button><div id="bkout"></div>
   </section><section class="settings-section"><h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:('v'+S.versionName)})}</p><div id="upd"></div></section>`);
   bindPicker();
