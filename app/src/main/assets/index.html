@@ -283,7 +283,7 @@ const westernDigits=value=>String(value).replace(/[٠-٩۰-۹]/g,ch=>{const code
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return westernDigits(s)};
 
 /* ---------- helpers ---------- */
-const APP_COLORS={TIKTOK:'#2DD4BF',INSTAGRAM:'#B56DFF',YOUTUBE:'#FF3B30'};
+const APP_COLORS={TIKTOK:'#2DD4BF',INSTAGRAM:'#C026D3',YOUTUBE:'#FF3B30'};
 const PAL=['#9a8fa0','#8d9d92','#a68f84','#8298a8'];
 const appColor=id=>APP_COLORS[String(id).toUpperCase()]||PAL[Math.abs([...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0))%PAL.length];
 const appSwatch=id=>appColor(id);
