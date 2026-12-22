@@ -138,6 +138,15 @@ nav button[aria-current]::before{content:"";position:absolute;top:-6px;left:22%;
 html[dir="rtl"] body,html[dir="rtl"] button,html[dir="rtl"] input,html[dir="rtl"] textarea,html[dir="rtl"] select{font-family:"Noto Kufi Arabic",system-ui,sans-serif}
 .brand{display:flex;align-items:center;gap:10px}.brand-icon{display:block;width:38px;height:38px;flex:none}
 #qmore-days[hidden]{display:none!important}
+
+html[lang="ar"] body,html[lang="ar"] button,html[lang="ar"] input,html[lang="ar"] textarea,html[lang="ar"] select{font-family:"Noto Kufi Arabic",system-ui,sans-serif}
+html[dir="rtl"] .screen,html[dir="rtl"] .settings-section,html[dir="rtl"] .q-planner,html[dir="rtl"] .q-group{font-family:"Noto Kufi Arabic",system-ui,sans-serif}
+.brand-icon{display:block;width:38px;height:38px;flex:none;object-fit:contain;border-radius:7px}
+.brand{display:flex;align-items:center;gap:10px}
+html[lang="ar"] .brand-copy small{letter-spacing:0}
+.numeric,.big,.qday-date,.q-chart-count,.q-progress-total,.qtime-value,.qtime-grid button{font-variant-numeric:lining-nums tabular-nums}
+.qmore-panel[hidden]{display:none!important}
+
 </style>
 <div id="app"></div>
 <script>
@@ -235,8 +244,8 @@ Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body
 'q.ph':'المهمة','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت (اختياري)','q.add':'إضافة','q.empty':'لا توجد مهام.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
 'q.none':'لا توجد مهام مفتوحة لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'أدخل المهمة.'});
 
-Object.assign(LANGS.en,{'q.date':'Choose a day','q.moreDates':'More dates','q.lessDates':'Fewer dates','q.planAhead':'Plan ahead · up to 30 days','q.chooseTime':'Choose time','q.anyTime':'Any time','q.pickTime':'Choose an hour, then choose the minutes.','q.hour':'Hour','q.minute':'Minute','q.useTime':'Use selected time','q.clearTime':'No time','q.doneChart':'Quests completed','q.chartSub':'Completed each day · last 7 days','q.noDone':'No quests completed yet','q.upcoming':'Upcoming quests'});
-Object.assign(LANGS.ar,{'q.date':'اختر اليوم','q.moreDates':'مواعيد أخرى','q.lessDates':'عرض أقل','q.planAhead':'خطّط مسبقًا · حتى 30 يومًا','q.chooseTime':'اختيار الوقت','q.anyTime':'أي وقت','q.pickTime':'اختر الساعة، ثم اختر الدقائق.','q.hour':'الساعة','q.minute':'الدقائق','q.useTime':'اعتماد الوقت المحدد','q.clearTime':'بلا وقت محدد','q.doneChart':'المهام المنجزة','q.chartSub':'الإنجاز اليومي · آخر 7 أيام','q.noDone':'لم تُنجز أي مهمة بعد','q.upcoming':'المهام القادمة'});
+Object.assign(LANGS.en,{'q.date':'Choose a day','q.moreDates':'More days','q.lessDates':'Fewer dates','q.planAhead':'Plan ahead · up to 30 days','q.chooseTime':'Choose time','q.anyTime':'Any time','q.pickTime':'Choose an hour, then choose the minutes.','q.hour':'Hour','q.minute':'Minute','q.useTime':'Use selected time','q.clearTime':'No time','q.doneChart':'Quests completed','q.chartSub':'Completed each day · last 7 days','q.noDone':'No quests completed yet','q.upcoming':'Upcoming quests'});
+Object.assign(LANGS.ar,{'q.date':'اختر اليوم','q.moreDates':'مواعيد أكثر','q.lessDates':'عرض أقل','q.planAhead':'خطّط مسبقًا · حتى 30 يومًا','q.chooseTime':'اختيار الوقت','q.anyTime':'أي وقت','q.pickTime':'اختر الساعة، ثم اختر الدقائق.','q.hour':'الساعة','q.minute':'الدقائق','q.useTime':'اعتماد الوقت المحدد','q.clearTime':'بلا وقت محدد','q.doneChart':'المهام المنجزة','q.chartSub':'الإنجاز اليومي · آخر 7 أيام','q.noDone':'لم تُنجز أي مهمة بعد','q.upcoming':'المهام القادمة'});
 Object.assign(LANGS.en,{'guard.h':'Protection health','guard.ok':'Protection is responding.','guard.stale':'Protection has not checked in recently.','guard.need':'Enable both permissions to turn protection on.','guard.repair':'Restart protection','appcap.h':'Per-app limits','appcap.body':'Optional daily caps for each app. Set 0 to use only the shared daily limit.','appcap.save':'Save','appcap.used':'Used today'});
 Object.assign(LANGS.ar,{'guard.h':'حالة الحماية','guard.ok':'الحماية تعمل وتستجيب.','guard.stale':'لم ترسل الحماية إشارة حديثة.','guard.need':'فعّل الإذنين لتشغيل الحماية.','guard.repair':'إعادة تشغيل الحماية','appcap.h':'حدود كل تطبيق','appcap.body':'حدود يومية اختيارية لكل تطبيق. اجعلها 0 لاستخدام الحد اليومي المشترك فقط.','appcap.save':'حفظ','appcap.used':'المستخدم اليوم'});
 
@@ -269,12 +278,13 @@ LANGS.en['stats.kicker']='PAST 14 DAYS';LANGS.ar['stats.kicker']='آخر 14 يو
 LANGS.en['settings.kicker']='YOUR CONTROLS';LANGS.ar['settings.kicker']='عناصر التحكم';
 LANGS.en['quests.kicker']='PLAN WITH INTENT';LANGS.ar['quests.kicker']='خطط بوعي';
 LANGS.en['history.kicker']='YOUR ACTIVITY';LANGS.ar['history.kicker']='نشاطك';
-const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const westernDigits=value=>String(value).replace(/[٠-٩۰-۹]/g,ch=>{const code=ch.charCodeAt(0);return String(code-(code>=1776?1776:1632))});
+const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return westernDigits(s)};
 
 /* ---------- helpers ---------- */
-const APP_COLORS={TIKTOK:'#91a7ae',INSTAGRAM:'#b2a38d',YOUTUBE:'#8f9f8f'};
+const APP_COLORS={TIKTOK:'#8BA8B4',INSTAGRAM:'#B9A37D',YOUTUBE:'#8D9F89'};
 const PAL=['#9a8fa0','#8d9d92','#a68f84','#8298a8'];
-const appColor=id=>APP_COLORS[id]||PAL[Math.abs([...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0))%PAL.length];
+const appColor=id=>APP_COLORS[String(id).toUpperCase()]||PAL[Math.abs([...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0))%PAL.length];
 let tab='today',S,sig='',lastUpd='',ticks=0,picking=false,installed=[];
 const root=document.getElementById('app');
 const q=x=>root.querySelector(x);
@@ -314,7 +324,7 @@ function langButton(){return `<button id="lang" class="lang-trigger">${t('lang')
 function bindLang(){q('#lang').onclick=()=>{Android.setLang(lang==='ar'?'en':'ar');S=JSON.parse(Android.state());applyLang();render()}}
 function shell(html){
   stopUpd();
-  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><svg class="brand-icon" viewBox="0 0 48 48" role="img" aria-label="Last Page app icon"><path fill="#000000" d="M0 0h48v48H0z"/><path fill="#25F4EE" d="M12 10h18l6 6v20H12z"/><path fill="#FE2C55" d="M16 14h18l6 6v20H16z"/><path fill="#FFFFFF" d="M14 12h18l6 6v20H14z"/></svg><div class="brand-copy"><strong>Last Page</strong><small>ATTENTION / DAILY BUDGET</small></div></div>${langButton()}</header><div class="screen">${html}</div></main><nav aria-label="Primary navigation">${['today','stats','quests','settings','changes'].map(k=>`<button data-t="${k==='changes'?'history':k}" ${(k==='changes'?'history':k)===tab?'aria-current="page"':''}>${t('nav.'+k)}</button>`).join('')}</nav>`;
+  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><img class="brand-icon" src="${Android.appIconDataUri()}" alt="Last Page app icon"><div class="brand-copy"><strong>Last Page</strong><small>ATTENTION / DAILY BUDGET</small></div></div>${langButton()}</header><div class="screen">${html}</div></main><nav aria-label="Primary navigation">${['today','stats','quests','settings','changes'].map(k=>`<button data-t="${k==='changes'?'history':k}" ${(k==='changes'?'history':k)===tab?'aria-current="page"':''}>${t('nav.'+k)}</button>`).join('')}</nav>`;
   bindLang();
   root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(document.activeElement)document.activeElement.blur();tab=b.dataset.t;picking=false;qMoreDates=false;refresh();q('main').scrollTop=0});
 }
@@ -340,7 +350,7 @@ function langScreen(){
   q('#pickAr').onclick=()=>{Android.setLang('ar');refresh()};
 }
 function onboard(){
-  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><svg class="brand-icon" viewBox="0 0 48 48" role="img" aria-label="Last Page app icon"><path fill="#000000" d="M0 0h48v48H0z"/><path fill="#25F4EE" d="M12 10h18l6 6v20H12z"/><path fill="#FE2C55" d="M16 14h18l6 6v20H16z"/><path fill="#FFFFFF" d="M14 12h18l6 6v20H14z"/></svg><span class="brand-copy"><strong>Last Page</strong><small>ATTENTION / DAILY BUDGET</small></span></div>${langButton()}</header><div class="screen"><h1>${t('onb.title')}</h1><p class="muted">${t('onb.body')}</p>${picker(0)}
+  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><img class="brand-icon" src="${Android.appIconDataUri()}" alt="Last Page app icon"><span class="brand-copy"><strong>Last Page</strong><small>ATTENTION / DAILY BUDGET</small></span></div>${langButton()}</header><div class="screen"><h1>${t('onb.title')}</h1><p class="muted">${t('onb.body')}</p>${picker(0)}
   <button class="wide action-outline" id="restore" style="margin-top:22px">${t('bk.restore')}</button><div id="rbox"></div></div></main>`;
   bindLang();bindPicker();
   q('#restore').onclick=()=>{q('#rbox').innerHTML=`<textarea id="rtext" rows="4" placeholder="${esc(t('bk.paste'))}"></textarea><button class="primary" id="rdo" style="margin-top:10px">${t('bk.do')}</button><p id="rerr" class="up" role="alert"></p>`;
@@ -354,7 +364,7 @@ function qRow(x){return `<div class="row q ${x.done?'qd':''}"><button class="qc"
 let qDay=1,qMoreDates=false,qTime='',qTimeOpen=false,qHour=9,qMinute=0;
 function qDateObject(offset){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d}
 function qDateParts(offset){const d=qDateObject(offset),locale=lang==='ar'?'ar-EG-u-nu-latn':'en-US';return{weekday:d.toLocaleDateString(locale,{weekday:'short'}),date:d.toLocaleDateString(locale,{day:'numeric',month:'numeric'})}}
-function qDateLabel(iso){const a=String(iso||'').split('-').map(Number);if(a.length!==3||a.some(Number.isNaN))return iso;return new Date(a[0],a[1]-1,a[2],12).toLocaleDateString(lang==='ar'?'ar-EG':'en-US',{weekday:'long',day:'numeric',month:'short'})}
+function qDateLabel(iso){const a=String(iso||'').split('-').map(Number);if(a.length!==3||a.some(Number.isNaN))return iso;return westernDigits(new Date(a[0],a[1]-1,a[2],12).toLocaleDateString(lang==='ar'?'ar-EG-u-nu-latn':'en-US',{weekday:'long',day:'numeric',month:'short'}))}
 function qDateButton(offset){const p=qDateParts(offset),name=offset===0?t('q.today'):offset===1?t('q.tomorrow'):p.weekday;return'<button type="button" class="qday" data-qday="'+offset+'" '+(qDay===offset?'aria-current="true"':'')+'><span class="qday-name">'+esc(name)+'</span><span class="qday-date">'+esc(p.date)+'</span></button>'}
 function qDoneChart(){
  const values=Array.isArray(S.questsDone)?S.questsDone.slice(-7):[];while(values.length<7)values.unshift(0);
