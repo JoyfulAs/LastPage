@@ -79,20 +79,20 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='62' versionName='0.54'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='63' versionName='0.55'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.54-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.55-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.54-GuardFix-apk
-          path: LastPageLite-v0.54-GuardFix.apk
+          name: LastPageLite-v0.55-GuardFix-apk
+          path: LastPageLite-v0.55-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-62" LastPageLite-v0.54-GuardFix.apk \
-            --title "Last Page Lite v0.54 - Planner and Popup Handoff" \
-            --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.54 and versionCode 62. Close and Open Last Page remove the blocking window immediately and use a short app-specific handoff guard so the old cover is not redrawn while Android switches tasks. No new permissions. In the quest planner, unselected Today, Tomorrow, future dates, hours and minutes use quiet neutral borders; only the active choice uses the blue selection border. The time picker exposes all 60 minute values from 00 through 59 in a compact scrollable five-column grid. Graph colors are TikTok teal, Instagram violet, and YouTube red for clearer distinction. Preserves existing blocker behavior, visible-activity tracking, UI, app limits, package identity, Kufi font, Western numerals, and signing key. AndroidManifest.xml is unchanged." \
+          gh release create "guardfix-63" LastPageLite-v0.55-GuardFix.apk \
+            --title "Last Page Lite v0.55 - Family Share" \
+            --notes "Signed non-debuggable family-share APK. Verified application id app.lastpage.lite.guardfix, versionName 0.55 and versionCode 63. Explicit Close/Open actions remove the blocker window immediately and suppress redraw during the short app handoff; no permission changes. Quest planner dates and times use neutral ordinary borders until selected, when the blue selection border appears. All 60 minute values (02éÝyø§yÓ59) are available in a compact scrollable grid. Chart colors are clearly separated: TikTok teal, Instagram violet, YouTube red. Keeps the existing blocker and permissions, split-screen/picture-in-picture handling, Kufi Arabic, Western numerals, app identity, and signing configuration. AndroidManifest.xml is unchanged." \
             --target "$GITHUB_SHA"
