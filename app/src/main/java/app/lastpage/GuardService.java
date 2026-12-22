@@ -44,6 +44,8 @@ public class GuardService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
     private final ForegroundTracker foregroundTracker = new ForegroundTracker();
+    private final OverlayHandoff overlayHandoff = new OverlayHandoff();
+    private static final long OVERLAY_HANDOFF_GRACE_MS = 3_000L;
     private long queriedUntil, lastTick, pendingExitSince;
     private String pendingExitPackage;
     private String countingApp, coverKey, reasonPromptApp, firstCapApp;
@@ -179,6 +181,14 @@ public class GuardService extends Service {
         java.util.Set<String> lockedPackages = store.locked();
         String lockedPkg = screenOn ? foregroundTracker.lockedPackage(lockedPackages) : null;
         String app = lockedPkg == null ? null : Rules.idFor(lockedPkg);
+
+        // An explicit Close/Open press removes the overlay immediately and gives Android
+        // a short handoff window before the foreground usage event catches up.
+        if (overlayHandoff.shouldSuppress(app, now)) {
+            endSession();
+            uncover();
+            return;
+        }
 
         // Last Page may be open in split-screen while a locked app remains visible.
         // Only suspend the guard when no locked package is visible anywhere on screen.
@@ -561,6 +571,7 @@ public class GuardService extends Service {
 
         box.addView(button(Texts.get(store, "btn.close"), choice, Color.WHITE, blue, v -> {
             if (first) finishFirstSession(app);
+            overlayHandoff.begin(app, SystemClock.elapsedRealtime(), OVERLAY_HANDOFF_GRACE_MS);
             uncover();
             startActivity(new Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -589,6 +600,7 @@ public class GuardService extends Service {
         }
         box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? blue : muted, blue, v -> {
             if (first) finishActiveFirstSession();
+            overlayHandoff.begin(app, SystemClock.elapsedRealtime(), OVERLAY_HANDOFF_GRACE_MS);
             uncover();
             startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }));
@@ -642,7 +654,7 @@ public class GuardService extends Service {
         coverKey = null;
         if (oldCover != null && oldCover.isAttachedToWindow()) {
             try {
-                getSystemService(WindowManager.class).removeView(oldCover);
+                getSystemService(WindowManager.class).removeViewImmediate(oldCover);
             } catch (IllegalArgumentException ignored) {
                 // Android may already have detached the window during a task transition.
             }
