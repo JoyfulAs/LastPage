@@ -53,7 +53,9 @@ jobs:
           if (!html.includes('.choice-pair>button') || !html.includes('--blue-line')) throw new Error('Choice controls must use blue outlines');
           if (!html.includes('.app-topbar') || !html.includes('.today-hero') || !html.includes('.settings-section') || !html.includes('.q-planner') || !html.includes('class="wide action-outline" id="plus"')) throw new Error('Missing redesigned screen styling');
           const guard = fs.readFileSync('app/src/main/java/app/lastpage/GuardService.java', 'utf8');
-          if (!guard.includes('foregroundTracker.accept') || guard.includes('getLastTimeVisible()') || guard.includes('refreshFrontFromUsageStats')) throw new Error('Unsafe stale foreground fallback detected');
+          if (!guard.includes('foregroundTracker.accept') || !guard.includes('UsageEvents.Event.ACTIVITY_STOPPED') || !guard.includes('foregroundTracker.lockedPackage') || guard.includes('getLastTimeVisible()') || guard.includes('refreshFrontFromUsageStats')) throw new Error('Visible-activity guard or stale foreground fallback validation failed');
+          const tracker = fs.readFileSync('app/src/main/java/app/lastpage/ForegroundTracker.java', 'utf8');
+          if (!tracker.includes('visibleActivities') || !tracker.includes('PAUSED deliberately does not remove')) throw new Error('Paused-but-visible activity handling is missing');
           if (!guard.includes('createFromAsset(getAssets(), "fonts/NotoKufiArabic.ttf")') || !guard.includes('private android.widget.ImageView appIcon') || !guard.includes('addReasonGrid(box, app, choice, blue)') || !guard.includes('popupScroll(box, canvas)') || guard.includes('LinearLayout card = new LinearLayout(this)')) throw new Error('Popup Kufi font, launcher icon, choice grid, or flat layout validation failed');
           const text = fs.readFileSync('app/src/main/java/app/lastpage/Texts.java', 'utf8');
           for (const key of ['cover.brand.sub','cover.kicker','why.kicker']) if (!text.includes('"' + key + '"')) throw new Error('Missing localized popup text: ' + key);
@@ -70,20 +72,20 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='59' versionName='0.51'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='60' versionName='0.52'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.51-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.52-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.51-GuardFix-apk
-          path: LastPageLite-v0.51-GuardFix.apk
+          name: LastPageLite-v0.52-GuardFix-apk
+          path: LastPageLite-v0.52-GuardFix.apk
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-59" LastPageLite-v0.51-GuardFix.apk \
-            --title "Last Page Lite v0.51 - Brand Color Graph" \
-            --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.51 and versionCode 59. Fixes false foreground detection by removing the stale last-visible usage fallback, adds foreground transition regression tests, rebuilds the interface with a low-luminance editorial layout, stronger hierarchy, quieter navigation, blue-outlined choices, red-only confirmation actions, a redesigned onboarding shell, and localized English/Arabic section labels, removes generic rounded dashboard cards and pill-like branding, replaces the fake app-mark with plain typographic identity, and moves to a restrained utility-editorial layout with line-separated sections, larger tabular time figures, a minimal active nav rule, and fewer decorative containers; fixes graph colors by app identity, hides the 30-day quest grid until More is pressed, uses the real launcher icon in the header and popup, bundles Noto Kufi Arabic for Arabic text, forces Western digits in Arabic date displays, and removes nested cards from the blocking popup. Reworks the intent prompt into a two-column choice grid with a centered reading width. Uses Noto Kufi Arabic in the main screen and native overlay, and keeps Western numerals in both languages. The usage chart now uses TikTok turquoise, Instagram magenta and YouTube red, with matching colors for bars and legend. Keeps the existing permission model and signing key." \
+          gh release create "guardfix-60" LastPageLite-v0.52-GuardFix.apk \
+            --title "Last Page Lite v0.52 - Popup Guard Fix" \
+            --notes "Signed non-debuggable APK. Verified application id app.lastpage.lite.guardfix, versionName 0.52 and versionCode 60. Improves popup persistence without adding permissions: tracks Android 10+ visible activities until ACTIVITY_STOPPED instead of treating ACTIVITY_PAUSED as invisible, so locked apps remain covered in split-screen and picture-in-picture; keeps the guard active if Last Page is visible beside a locked app; delays release across transient app/system-window switches; restores overlays detached by Android, including the first-opening reason prompt; and keeps first-opening prompts from being auto-skipped during brief transitions. Existing UI, app limits, package identity, and signing key are preserved. The Android manifest is unchanged." \
             --target "$GITHUB_SHA"

@@ -40,7 +40,7 @@ public class GuardService extends Service {
     private static final String ACTION_MAIN_ACTIVITY_VISIBILITY = "app.lastpage.MAIN_ACTIVITY_VISIBILITY";
     private static final String EXTRA_MAIN_ACTIVITY_VISIBLE = "main_activity_visible";
     private static final long TICK = 500, USAGE_EVENT_OVERLAP = 60_000L;
-    private static final long EXIT_CONFIRM_MS = 350L;
+    private static final long EXIT_CONFIRM_MS = 1_200L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
     private final ForegroundTracker foregroundTracker = new ForegroundTracker();
@@ -109,11 +109,10 @@ public class GuardService extends Service {
         if (intent != null && ACTION_MAIN_ACTIVITY_VISIBILITY.equals(intent.getAction())) {
             mainActivityVisible = intent.getBooleanExtra(EXTRA_MAIN_ACTIVITY_VISIBLE, false);
             if (mainActivityVisible) {
-                finishActiveFirstSession();
-                skipPendingReasonPrompt();
+                // The activity can be visible beside a locked app in split-screen.
+                // The regular guard tick decides whether it is safe to uncover.
                 pendingExitPackage = null;
                 pendingExitSince = 0;
-                uncover();
             }
         }
         return START_STICKY;
@@ -127,8 +126,9 @@ public class GuardService extends Service {
     }
 
     /**
-     * Resolve the foreground package from activity lifecycle transitions.
-     * Last-visible UsageStats are historical signals, not proof that an app is currently open.
+     * Read activity visibility transitions. On Android 10+, PAUSED is not proof that
+     * an activity is invisible (for example, it may remain visible in split-screen or PiP).
+     * Keep it in the visible set until ACTIVITY_STOPPED confirms it is no longer visible.
      */
     private String frontPackage() {
         long now = System.currentTimeMillis();
@@ -139,17 +139,21 @@ public class GuardService extends Service {
         while (events != null && events.hasNextEvent()) {
             events.getNextEvent(e);
             int type = e.getEventType();
-            boolean resumed = type == UsageEvents.Event.MOVE_TO_FOREGROUND;
-            boolean background = type == UsageEvents.Event.MOVE_TO_BACKGROUND;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                resumed = type == UsageEvents.Event.ACTIVITY_RESUMED;
-                background = background
-                        || type == UsageEvents.Event.ACTIVITY_PAUSED
-                        || type == UsageEvents.Event.ACTIVITY_STOPPED;
-            }
-            if (resumed || background) {
-                foregroundTracker.accept(e.getPackageName(), e.getClassName(),
-                        e.getTimeStamp(), resumed, background);
+                boolean resumed = type == UsageEvents.Event.ACTIVITY_RESUMED;
+                boolean paused = type == UsageEvents.Event.ACTIVITY_PAUSED;
+                boolean stopped = type == UsageEvents.Event.ACTIVITY_STOPPED;
+                if (resumed || paused || stopped) {
+                    foregroundTracker.accept(e.getPackageName(), e.getClassName(),
+                            e.getTimeStamp(), resumed, paused, stopped, false);
+                }
+            } else {
+                boolean resumed = type == UsageEvents.Event.MOVE_TO_FOREGROUND;
+                boolean background = type == UsageEvents.Event.MOVE_TO_BACKGROUND;
+                if (resumed || background) {
+                    foregroundTracker.accept(e.getPackageName(), e.getClassName(),
+                            e.getTimeStamp(), resumed, false, false, background);
+                }
             }
         }
         queriedUntil = now;
@@ -168,7 +172,17 @@ public class GuardService extends Service {
         }
         if (now - lastReminderCheck > 10_000) { lastReminderCheck = now; remind(); }
         if (now - lastWidget > 30_000) { lastWidget = now; LastPageWidget.refresh(this); }
-        if (mainActivityVisible) {
+        boolean screenOn = getSystemService(PowerManager.class).isInteractive()
+                && !getSystemService(KeyguardManager.class).isKeyguardLocked();
+        if (!screenOn) foregroundTracker.clear();
+        String pkg = screenOn ? frontPackage() : null;
+        java.util.Set<String> lockedPackages = store.locked();
+        String lockedPkg = screenOn ? foregroundTracker.lockedPackage(lockedPackages) : null;
+        String app = lockedPkg == null ? null : Rules.idFor(lockedPkg);
+
+        // Last Page may be open in split-screen while a locked app remains visible.
+        // Only suspend the guard when no locked package is visible anywhere on screen.
+        if (mainActivityVisible && screenOn && app == null) {
             finishActiveFirstSession();
             skipPendingReasonPrompt();
             pendingExitPackage = null;
@@ -176,23 +190,19 @@ public class GuardService extends Service {
             uncover();
             return;
         }
-        boolean screenOn = getSystemService(PowerManager.class).isInteractive()
-                && !getSystemService(KeyguardManager.class).isKeyguardLocked();
-        if (!screenOn) foregroundTracker.clear();
-        String pkg = screenOn ? frontPackage() : null;
-        String app = pkg != null && store.locked().contains(pkg) ? Rules.idFor(pkg) : null;
-        if (reasonPromptApp != null && !reasonPromptApp.equals(app)) {
-            skipPendingReasonPrompt();
-            uncover();
-        }
         if (app == null) {
-            // Do not drop an active cover on a single stale/transition foreground sample.
+            // Keep an existing cover through transient launcher/system-window transitions.
             if (screenOn && cover != null && holdCoverForExit(pkg, now)) return;
             pendingExitPackage = null;
             pendingExitSince = 0;
+            if (screenOn) skipPendingReasonPrompt();
             endSession();
             uncover();
             return;
+        }
+        if (reasonPromptApp != null && !reasonPromptApp.equals(app)) {
+            skipPendingReasonPrompt();
+            uncover();
         }
         pendingExitPackage = null;
         pendingExitSince = 0;
@@ -251,10 +261,27 @@ public class GuardService extends Service {
         }
     }
 
+    /** Drop stale references when Android detaches an application-overlay window. */
+    private void discardDetachedCover() {
+        if (cover == null || (cover.isAttachedToWindow() && cover.isShown())) return;
+        if (waitTimer != null) { waitTimer.cancel(); waitTimer = null; }
+        View staleCover = cover;
+        cover = null;
+        coverKey = null;
+        if (staleCover.isAttachedToWindow()) {
+            try {
+                getSystemService(WindowManager.class).removeView(staleCover);
+            } catch (IllegalArgumentException ignored) {
+                // The system may detach it between the visibility check and removal.
+            }
+        }
+    }
+
     /** A small question on the first opening of each app each day. Answers are only counted. */
     private void coverReason(String app) {
         reasonPromptApp = app;
         String key = "reason|" + app + "|" + store.lang();
+        discardDetachedCover();
         if (cover != null && key.equals(coverKey)) return;
         uncover();
         boolean ar = "ar".equals(store.lang());
@@ -453,20 +480,7 @@ public class GuardService extends Service {
         boolean capped = special == null && !first && store.capped();
         String key = app + "|" + capped + "|" + unlocked + "/" + sets + "|" + store.lang() + "|" + first + "|" + special + "|" + store.note() + "|" + qkey;
         // Android can detach an application-overlay window during task transitions.
-        // Never trust a stale View reference as proof that the lock screen is still visible.
-        if (cover != null && (!cover.isAttachedToWindow() || !cover.isShown())) {
-            if (waitTimer != null) { waitTimer.cancel(); waitTimer = null; }
-            View staleCover = cover;
-            cover = null;
-            coverKey = null;
-            if (staleCover.isAttachedToWindow()) {
-                try {
-                    getSystemService(WindowManager.class).removeView(staleCover);
-                } catch (IllegalArgumentException ignored) {
-                    // The system may have detached it between the visibility check and removal.
-                }
-            }
-        }
+        discardDetachedCover();
         if (cover != null && key.equals(coverKey)) {
             muteMedia();
             return;
