@@ -450,6 +450,7 @@ const dateText=ms=>new Date(ms).toLocaleString(lang==='ar'?'ar-EG-u-nu-latn':und
 
 function render(){
   if(!S.langChosen)langScreen();
+  else if(guideOpen)tutorial(guideFromSettings);
   else if(!S.tutorialSeen)tutorial(false);
   else if(!S.limit)onboard();
   else({today,stats,quests,settings,history,about})[tab]();
@@ -697,7 +698,7 @@ function renderPicks(){
   box.innerHTML=list.length?list.map(a=>`<button class="pick" data-pk="${esc(a.pkg)}" data-lb="${esc(a.label)}">${esc(a.label)}</button>`).join(''):`<p class="muted">${t('apps.none')}</p>`;
   box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{Android.lock(b.dataset.pk,b.dataset.lb);picking=false;refresh()});
 }
-let guideStep=0,guideFromSettings=false;
+let guideStep=0,guideFromSettings=false,guideOpen=false;
 function about(){
   shell(`<div class="about-page">
     <p class="today-kicker">${t('about.eyebrow')}</p>
@@ -741,13 +742,14 @@ function guideVisual(step){
 }
 function finishGuide(){
   const returnToSettings=guideFromSettings;
-  guideStep=0;guideFromSettings=false;
+  guideStep=0;guideFromSettings=false;guideOpen=false;
   Android.markTutorialSeen();
   S=JSON.parse(Android.state());applyLang();
   if(returnToSettings)tab='settings';
   render();
 }
 function tutorial(fromSettings){
+  guideOpen=true;
   if(typeof fromSettings==='boolean')guideFromSettings=fromSettings;
   const total=5,index=guideStep;
   shell(`<section class="guide-screen">
