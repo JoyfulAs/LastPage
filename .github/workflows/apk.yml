@@ -1,7 +1,7 @@
 name: Build and Release APK
 on:
   push:
-    branches: ['fix/limit']
+    branches: ['fix/accessibility-foreground-guard']
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,11 +16,15 @@ jobs:
         with: { gradle-version: '8.9' }
       # A branch-specific signing key keeps successive guard-test APKs installable as updates.
       - uses: actions/cache@v4
+        id: signing-cache
         with:
           path: ~/lastpage-signing
           key: lastpage-signing-v1-${{ github.ref_name }}
-          restore-keys: |
-            lastpage-signing-v1-fix/accessibility-foreground-guard
+      - name: Require the original v0.55 signing-key cache
+        if: steps.signing-cache.outputs.cache-hit != 'true'
+        run: |
+          echo "Original v0.55 signing-key cache was not restored; refusing to generate a new key." >&2
+          exit 1
       - name: Create or restore signing key
         run: |
           mkdir -p ~/lastpage-signing
@@ -104,16 +108,30 @@ jobs:
             echo "Release APK must not be debuggable" >&2
             exit 1
           fi
+      - name: Verify original v0.55 signing certificate
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          SIGNATURE_OUTPUT="$("$APKSIGNER" verify --verbose --print-certs "$APK")"
+          echo "$SIGNATURE_OUTPUT"
+          ACTUAL="$(printf '%s\n' "$SIGNATURE_OUTPUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          EXPECTED=bf590f8d69ef7b8adfcccef26148c65a26752942397208c2e03c6a0046212eb4
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "Signing certificate mismatch: expected original v0.55 key, got $ACTUAL" >&2
+            exit 1
+          fi
       - name: Prepare APK
         run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.57-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
           name: LastPageLite-v0.57-GuardFix-apk
           path: LastPageLite-v0.57-GuardFix.apk
-      - name: Publish GitHub release
+      - name: Replace published v0.57 APK after signature verification
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-65" LastPageLite-v0.57-GuardFix.apk \
+          gh release upload "guardfix-65" LastPageLite-v0.57-GuardFix.apk --clobber
+          gh release edit "guardfix-65" --title "Last Page Lite v0.57" --notes "LastPage Lite v0.57. Includes the 3-hour daily usage limit, inline limit saving, updated graphs, non-sticky header, About screen, and replayable visual tutorial. CI tests, source checks, package identity, and the original v0.55 signing certificate were verified. Physical-device testing has not yet been completed."
             --title "Last Page Lite v0.57" \
             --notes "LastPage Lite v0.57. Includes the 3-hour daily usage limit, inline limit saving, updated graphs, non-sticky header, About screen, and replayable visual tutorial. CI unit tests, source checks, signed APK build, and package identity verification passed. Physical-device testing has not yet been completed; behavior may vary across Android devices." \
             --target "$GITHUB_SHA"
