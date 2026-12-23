@@ -94,14 +94,14 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='64' versionName='0.56'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='65' versionName='0.57'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.56-QA.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.57-QA.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.56-QA-apk
-          path: LastPageLite-v0.56-QA.apk
+          name: LastPageLite-v0.57-QA-apk
+          path: LastPageLite-v0.57-QA.apk
