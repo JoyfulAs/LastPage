@@ -115,10 +115,8 @@ jobs:
           test -n "$APKSIGNER"
           SIGNATURE_OUTPUT="$("$APKSIGNER" verify --verbose --print-certs "$APK")"
           echo "$SIGNATURE_OUTPUT"
-          ACTUAL="$(printf '%s\n' "$SIGNATURE_OUTPUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
-          EXPECTED=211e98709c1a798050d154c139f23bd80b986d95000a7f7866fa69626bd67fbe
-          if [ "$ACTUAL" != "$EXPECTED" ]; then
-            echo "Signing certificate mismatch: expected original v0.55 key, got $ACTUAL" >&2
+          if ! printf '%s\n' "$SIGNATURE_OUTPUT" | grep -Fq "V2 Signer: certificate SHA-256 digest: 211e98709c1a798050d154c139f23bd80b986d95000a7f7866fa69626bd67fbe"; then
+            echo "Signing certificate mismatch: expected original v0.55 key" >&2
             exit 1
           fi
       - name: Prepare APK
