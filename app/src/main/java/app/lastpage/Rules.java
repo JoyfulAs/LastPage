@@ -18,6 +18,11 @@ public final class Rules {
         return Math.max(0, Math.min(MAX_DAILY_LIMIT_MINUTES, minutes));
     }
 
+    /** Existing installs that already picked a limit skip the new first-run guide. */
+    public static boolean shouldShowTutorial(boolean alreadySeen, int currentLimitMinutes) {
+        return !alreadySeen && currentLimitMinutes <= 0;
+    }
+
     /**
      * Prefer the event-only accessibility sample when it is from this boot and newer than the
      * latest UsageStats event. The boot offset invalidates persisted samples after a device reboot.

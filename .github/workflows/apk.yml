@@ -77,7 +77,9 @@ jobs:
           const updater = fs.readFileSync('app/src/main/java/app/lastpage/Updater.java', 'utf8');
           if (!releases.includes('validSha256') || !releases.includes('trustedAssetUrl') || !updater.includes('Releases.validSha256(pick.digest)') || !updater.includes('received > 2 * 1024 * 1024')) throw new Error('Updater must require trusted repository assets, SHA-256, and bounded metadata downloads');
           if (!store.includes('value instanceof Boolean') || !store.includes('validObjectArray') || !store.includes('validLockedBackup') || !store.includes('quest.opt("done") instanceof Boolean')) throw new Error('Backup import type and structure validation is incomplete');
-          const text = fs.readFileSync('app/src/main/java/app/lastpage/Texts.java', 'utf8');
+          const rulesTest = fs.readFileSync('app/src/test/java/app/lastpage/RulesTest.java', 'utf8');
+          if (!rules.includes('shouldShowTutorial') || !rulesTest.includes('firstRunTutorialDoesNotInterruptExistingInstallations')) throw new Error('Fresh-install tutorial must not interrupt existing users');
+                    const text = fs.readFileSync('app/src/main/java/app/lastpage/Texts.java', 'utf8');
           for (const key of ['cover.brand.sub','cover.kicker','why.kicker']) if (!text.includes('"' + key + '"')) throw new Error('Missing localized popup text: ' + key);
           fs.writeFileSync('/tmp/lastpage-webview.js', html.slice(start + 8, end));
           NODE

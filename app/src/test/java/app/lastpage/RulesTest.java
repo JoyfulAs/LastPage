@@ -7,6 +7,13 @@ import org.junit.Test;
 public class RulesTest {
     private static final long MIN = 60_000L;
 
+    @Test public void firstRunTutorialDoesNotInterruptExistingInstallations() {
+        assertTrue(shouldShowTutorial(false, 0));
+        assertFalse(shouldShowTutorial(true, 0));
+        assertFalse(shouldShowTutorial(false, 30));
+        assertFalse(shouldShowTutorial(true, 180));
+    }
+
     @Test public void dailyLimitCannotExceedThreeHours() {
         assertTrue(validDailyLimit(1));
         assertTrue(validDailyLimit(180));

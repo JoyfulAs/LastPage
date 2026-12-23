@@ -29,6 +29,21 @@ final class Store {
     boolean langChosen() { return p.contains("lang"); }
     void setLang(String l) { if ("ar".equals(l) || "en".equals(l)) p.edit().putString("lang", l).apply(); }
 
+    /**
+     * Existing installations with a saved limit have already completed setup; do not interrupt
+     * them with the new first-run guide. Fresh installs see it once after language selection.
+     */
+    boolean tutorialSeen() {
+        if (p.contains("tutorialSeen")) return p.getBoolean("tutorialSeen", false);
+        if (Rules.shouldShowTutorial(false, limit())) return false;
+        p.edit().putBoolean("tutorialSeen", true).apply();
+        return true;
+    }
+
+    void markTutorialSeen() {
+        p.edit().putBoolean("tutorialSeen", true).apply();
+    }
+
     /** 0 means the user has not chosen a limit yet, so nothing is blocked. */
     int limit() {
         String pendingDay = p.getString("pendingDay", null);
@@ -675,7 +690,7 @@ final class Store {
             JSONObject out = new JSONObject().put("limit", limit()).put("firstCap", firstCap())
                     .put("quests", purge()).put("questsDone", questsDoneSince(13)).put("today", today()).put("tomorrow", dayOffset(1))
                     .put("firstMax", Rules.maxFirstCapMinutes(limit())).put("first", first)
-                    .put("langChosen", langChosen()).put("firstLimit", p.getInt("firstLimit", 0))
+                    .put("langChosen", langChosen()).put("tutorialSeen", tutorialSeen()).put("firstLimit", p.getInt("firstLimit", 0))
                     .put("bonus", bonus()).put("extras", extras())
                     .put("sets", sets()).put("minSets", Rules.minSetsToday(usedToday(), sets())).put("unlocked", unlocked()).put("cap", capped() ? cap() : 0).put("spent", totalSpent()).put("lang", lang())
                     .put("usage", usage).put("overlay", overlay)
