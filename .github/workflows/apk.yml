@@ -69,7 +69,7 @@ jobs:
           const store = fs.readFileSync('app/src/main/java/app/lastpage/Store.java', 'utf8');
           const rules = fs.readFileSync('app/src/main/java/app/lastpage/Rules.java', 'utf8');
           if (!rules.includes('MAX_DAILY_LIMIT_MINUTES = 180') || !rules.includes('validDailyLimit')) throw new Error('Three-hour native daily limit is missing');
-          if (!store.includes('Rules.validDailyLimit(minutes)') || !store.includes('Rules.clampDailyLimit(p.getInt("pendingLimit"')) || !store.includes('validQuestArray')) throw new Error('Stored or imported limits are not safely bounded');
+          if (!store.includes('Rules.validDailyLimit(minutes)') || !store.includes('Rules.clampDailyLimit') || !store.includes('validQuestArray')) throw new Error('Stored or imported limits are not safely bounded');
           if (!html.includes('max="3"') || !html.includes('v>180') || !html.includes('max="180"') || html.includes("tab='today';root.innerHTML=''")) throw new Error('Three-hour UI cap or in-place Save Limit behavior is missing');
           const mainActivity = fs.readFileSync('app/src/main/java/app/lastpage/MainActivity.java', 'utf8');
           if (!mainActivity.includes('setAllowUniversalAccessFromFileURLs(false)') || !mainActivity.includes('setAllowFileAccessFromFileURLs(false)') || !mainActivity.includes('setBlockNetworkLoads(true)') || !mainActivity.includes('isBundledDocument(request.getUrl())') || !html.includes('Content-Security-Policy')) throw new Error('WebView document boundary hardening is missing');

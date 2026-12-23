@@ -593,7 +593,9 @@ final class Store {
             JSONArray array = new JSONArray(json);
             if (array.length() > 200) return false;
             for (int i = 0; i < array.length(); i++) {
-                String pkg = array.getString(i);
+                Object value = array.get(i);
+                if (!(value instanceof String)) return false;
+                String pkg = (String) value;
                 if (pkg.length() > 255 || !pkg.matches("[A-Za-z0-9_.]+")) return false;
             }
             return true;
