@@ -48,7 +48,7 @@ public class ReleasesTest {
         Releases.Pick pick = Releases.pick(releases.toString(), 32, false);
         assertNotNull(pick);
         assertEquals(34, pick.version);
-        assertEquals("https://example.test/34.apk", pick.apkUrl);
+        assertEquals("https://github.com/JoyfulAs/LastPage/releases/download/lite-34/LastPageLite.apk", pick.apkUrl);
     }
 
     @Test public void refusesAnUpdateWithoutASha256Digest() throws Exception {
