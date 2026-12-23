@@ -2,6 +2,8 @@ name: Build and Release APK
 on:
   push:
     branches: ['fix/accessibility-foreground-guard']
+    paths-ignore:
+      - '.github/workflows/apk.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -130,6 +132,3 @@ jobs:
         run: |
           gh release upload "guardfix-65" LastPageLite-v0.57-GuardFix.apk --clobber
           gh release edit "guardfix-65" --title "Last Page Lite v0.57" --notes "LastPage Lite v0.57. Includes the 3-hour daily usage limit, inline limit saving, updated graphs, non-sticky header, About screen, and replayable visual tutorial. CI tests, source checks, package identity, and the original v0.55 signing certificate were verified. Physical-device testing has not yet been completed."
-            --title "Last Page Lite v0.57" \
-            --notes "LastPage Lite v0.57. Includes the 3-hour daily usage limit, inline limit saving, updated graphs, non-sticky header, About screen, and replayable visual tutorial. CI unit tests, source checks, signed APK build, and package identity verification passed. Physical-device testing has not yet been completed; behavior may vary across Android devices." \
-            --target "$GITHUB_SHA"
