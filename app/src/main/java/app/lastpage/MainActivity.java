@@ -115,11 +115,11 @@ public class MainActivity extends Activity {
             } catch (Exception e) { throw new IllegalStateException(e); }
         }
         @JavascriptInterface public void setLimit(int minutes) { store.setLimit(minutes); }
+        @JavascriptInterface public void markTutorialSeen() { store.markTutorialSeen(); }
         @JavascriptInterface public void setAppLimit(String id, int minutes) { store.setAppLimit(id, minutes); }
         @JavascriptInterface public void restartGuard() { GuardService.startIfAllowed(MainActivity.this); }
         @JavascriptInterface public void extend() { store.extend(null); }
         @JavascriptInterface public void setLang(String lang) { store.setLang(lang); }
-        @JavascriptInterface public void markTutorialSeen() { store.markTutorialSeen(); }
         @JavascriptInterface public void setSets(int n) { store.setSets(n); }
         @JavascriptInterface public void setBedtime(boolean on, String start, String end) { store.setBedtime(on, start, end); }
         @JavascriptInterface public void startBreak(int hours) { store.startBreak(hours); }

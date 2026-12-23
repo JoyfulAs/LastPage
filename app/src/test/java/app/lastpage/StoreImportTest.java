@@ -31,6 +31,13 @@ public class StoreImportTest {
         assertFalse(Store.validImportedValue("locked", "[\"com.example.app\", 4]"));
     }
 
+
+    @Test public void tutorialSeenBackupFieldMustBeBoolean() {
+        assertTrue(Store.validImportedValue("tutorialSeen", Boolean.TRUE));
+        assertFalse(Store.validImportedValue("tutorialSeen", "true"));
+        assertFalse(Store.validImportedValue("tutorialSeen", 1));
+    }
+
     @Test public void questDoneMustBeBoolean() {
         String valid = "[{\"id\":1,\"text\":\"Read\",\"day\":\"2026-12-23\",\"time\":\"09:30\",\"done\":false,\"doneAt\":0}]";
         String invalid = "[{\"id\":1,\"text\":\"Read\",\"day\":\"2026-12-23\",\"time\":\"09:30\",\"done\":\"false\",\"doneAt\":0}]";

@@ -67,6 +67,13 @@ jobs:
           if (!html.includes("const APP_COLORS={TIKTOK:'#36C8CE',INSTAGRAM:'#A78BFA',YOUTUBE:'#F05B62'};") || !html.includes('--chart-hours:#79A9CC') || !html.includes('--chart-quests:#82B59A')) throw new Error('Graph colors must use the differentiated platform and activity palettes');
           if (!html.includes('Array.from({length:60},(_,i)=>') || !html.includes('.choice-pair>button:not([aria-current])') || !html.includes('.qday:not([aria-current])') || !html.includes('.qtime-grid button:not([aria-current])') || !html.includes('.qtime-minutes{grid-template-columns:repeat(5')) throw new Error('Planner minute or neutral selection styling is missing');
           const store = fs.readFileSync('app/src/main/java/app/lastpage/Store.java', 'utf8');
+          if (!html.includes('.app-topbar{position:static') || html.includes('position:sticky')) throw new Error('Header must scroll normally and must not stay fixed');
+          if (!html.includes('function about()') || !html.includes('AlSayed Azzam') || !html.includes('about.description') || !html.includes('about.privacy')) throw new Error('About page or creator credit is missing');
+          if (!html.includes('function tutorial()') || !html.includes('tutorialVisual(step)') || !html.includes('id="replaytutorial"') || !html.includes('id="tourskip"') || !html.includes('if(firstSetup&&!S.tutorialSeen)')) throw new Error('Visual tutorial, replay action, or first-run flow is missing');
+          if ((html.match(/'about.description':/g) || []).length !== 2 || (html.match(/'tour.1.body':/g) || []).length !== 2) throw new Error('English and Arabic About/Tutorial copy is required');
+          const activity = fs.readFileSync('app/src/main/java/app/lastpage/MainActivity.java', 'utf8');
+          if (!activity.includes('store.markTutorialSeen()') || !store.includes('boolean tutorialSeen()') || !store.includes('put("tutorialSeen", tutorialSeen())')) throw new Error('Tutorial completion must be stored natively');
+
           const rules = fs.readFileSync('app/src/main/java/app/lastpage/Rules.java', 'utf8');
           if (!rules.includes('MAX_DAILY_LIMIT_MINUTES = 180') || !rules.includes('validDailyLimit')) throw new Error('Three-hour native daily limit is missing');
           if (!store.includes('Rules.validDailyLimit(minutes)') || !store.includes('Rules.clampDailyLimit') || !store.includes('validQuestArray')) throw new Error('Stored or imported limits are not safely bounded');
@@ -77,9 +84,7 @@ jobs:
           const updater = fs.readFileSync('app/src/main/java/app/lastpage/Updater.java', 'utf8');
           if (!releases.includes('validSha256') || !releases.includes('trustedAssetUrl') || !updater.includes('Releases.validSha256(pick.digest)') || !updater.includes('received > 2 * 1024 * 1024')) throw new Error('Updater must require trusted repository assets, SHA-256, and bounded metadata downloads');
           if (!store.includes('value instanceof Boolean') || !store.includes('validObjectArray') || !store.includes('validLockedBackup') || !store.includes('quest.opt("done") instanceof Boolean')) throw new Error('Backup import type and structure validation is incomplete');
-          const rulesTest = fs.readFileSync('app/src/test/java/app/lastpage/RulesTest.java', 'utf8');
-          if (!rules.includes('shouldShowTutorial') || !rulesTest.includes('firstRunTutorialDoesNotInterruptExistingInstallations')) throw new Error('Fresh-install tutorial must not interrupt existing users');
-                    const text = fs.readFileSync('app/src/main/java/app/lastpage/Texts.java', 'utf8');
+          const text = fs.readFileSync('app/src/main/java/app/lastpage/Texts.java', 'utf8');
           for (const key of ['cover.brand.sub','cover.kicker','why.kicker']) if (!text.includes('"' + key + '"')) throw new Error('Missing localized popup text: ' + key);
           fs.writeFileSync('/tmp/lastpage-webview.js', html.slice(start + 8, end));
           NODE

@@ -29,20 +29,8 @@ final class Store {
     boolean langChosen() { return p.contains("lang"); }
     void setLang(String l) { if ("ar".equals(l) || "en".equals(l)) p.edit().putString("lang", l).apply(); }
 
-    /**
-     * Existing installations with a saved limit have already completed setup; do not interrupt
-     * them with the new first-run guide. Fresh installs see it once after language selection.
-     */
-    boolean tutorialSeen() {
-        if (p.contains("tutorialSeen")) return p.getBoolean("tutorialSeen", false);
-        if (Rules.shouldShowTutorial(false, limit())) return false;
-        p.edit().putBoolean("tutorialSeen", true).apply();
-        return true;
-    }
-
-    void markTutorialSeen() {
-        p.edit().putBoolean("tutorialSeen", true).apply();
-    }
+    boolean tutorialSeen() { return p.getBoolean("tutorialSeen", false); }
+    void markTutorialSeen() { p.edit().putBoolean("tutorialSeen", true).apply(); }
 
     /** 0 means the user has not chosen a limit yet, so nothing is blocked. */
     int limit() {
@@ -506,7 +494,7 @@ final class Store {
         for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "msg.", "qd.", "notified.", "label.", "appLimit."})
             if (k.startsWith(x)) return true;
         return Arrays.asList("limit", "firstLimit", "sets", "firstCap", "lang", "locked", "changes", "events", "quests", "note",
-                "bedOn", "bedStart", "bedEnd", "firstDay", "best", "askWhy").contains(k);
+                "bedOn", "bedStart", "bedEnd", "firstDay", "best", "askWhy", "tutorialSeen").contains(k);
     }
 
     /** Restores a backup. Only a fresh install accepts one, so it cannot be used to wipe today's use. Returns ok, notfresh or invalid. */
@@ -587,7 +575,7 @@ final class Store {
             if (key.equals("changes") || key.equals("events")) return validObjectArray(v, 2_000);
             if (key.equals("quests")) return validQuestArray(v);
         }
-        if (key.equals("bedOn") || key.equals("askWhy")) return value instanceof Boolean;
+        if (key.equals("bedOn") || key.equals("askWhy") || key.equals("tutorialSeen")) return value instanceof Boolean;
         return false;
     }
 

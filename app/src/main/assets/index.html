@@ -85,7 +85,7 @@ html[dir=rtl] h2{font-size:13px;letter-spacing:0;text-transform:none}
 p{line-height:1.6}
 .card{margin-top:12px;padding:0;border:0;border-radius:0;background:transparent}
 .top{margin-bottom:15px}
-.app-topbar{margin:0 0 25px;padding:9px 0 13px;border-bottom:1px solid var(--rule);background:var(--bg)}
+.app-topbar{position:static;top:auto;z-index:auto;margin:0 0 25px;padding:9px 0 13px;border-bottom:1px solid var(--rule);background:var(--bg)}
 .brand{gap:0}.brand-mark{display:none}.brand-copy strong{font-size:15px;font-weight:720;letter-spacing:-.03em}.brand-copy small{margin-top:3px;font-size:9px;letter-spacing:.12em;color:var(--quiet)}
 .lang-trigger{border-radius:5px;min-height:31px}
 .screen{padding-bottom:16px}.screen>h1,.screen h1{font-size:28px;letter-spacing:-.045em;font-weight:620}
@@ -149,75 +149,66 @@ html[lang="ar"] .brand-copy small{letter-spacing:0}
 .numeric,.big,.qday-date,.q-chart-count,.q-progress-total,.qtime-value,.qtime-grid button{font-variant-numeric:lining-nums tabular-nums}
 .qmore-panel[hidden]{display:none!important}
 
- 
-/* About and guided tour */
-.about-hero{display:flex;align-items:center;gap:14px;margin:18px 0 22px;padding:18px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.about-hero img{width:58px;height:58px;object-fit:contain;border-radius:11px}
-.about-hero-copy{min-width:0}.about-hero-copy strong{display:block;font-size:24px;line-height:1.15;font-weight:690;letter-spacing:-.04em}.about-hero-copy span{display:block;margin-top:5px;color:var(--muted);font-size:11px;letter-spacing:.09em}
-.about-description{max-width:48ch;color:var(--muted);font-size:14px;line-height:1.75}
-.about-features{margin:22px 0;border-top:1px solid var(--rule)}
-.about-feature{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule);font-size:13px;line-height:1.55}
-.about-feature-mark{display:grid;place-items:center;flex:none;width:22px;height:22px;border:1px solid var(--blue-line);border-radius:50%;color:var(--blue);font-size:11px;font-weight:700}
-.about-credit{margin-top:25px;padding:17px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.about-credit small{display:block;color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
-.about-credit strong{display:block;margin-top:5px;font-size:17px;font-weight:670}
-.about-meta{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--muted);font-size:12px}
-.guide-screen{padding:2px 0 20px}
-.guide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
-.guide-head>span{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.12em}
-.guide-head button{min-height:34px;padding:5px 10px;border-color:var(--rule);background:transparent!important;color:var(--muted);font-size:12px}
-.guide-progress{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 17px}
-.guide-progress i{height:3px;background:var(--rule2)}
-.guide-progress i.done{background:var(--blue)}
-.guide-art{display:grid;place-items:center;min-height:224px;margin:7px 0 22px;padding:19px;border:1px solid var(--rule);background:#14191c}
-.guide-demo{width:100%;max-width:310px}
-.demo-caption{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em}
-.demo-caption strong{color:var(--text);font-size:12px;letter-spacing:0}
-.demo-budget{padding:16px;border:1px solid var(--rule2);background:#171e23}
-.demo-budget-value{font-size:36px;font-weight:680;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
-.demo-budget-sub{color:var(--muted);font-size:11px}
-.demo-track{height:7px;margin:13px 0 9px;background:#30383d}
-.demo-track i{display:block;width:38%;height:100%;background:var(--blue)}
-.demo-presets{display:flex;gap:6px;margin-top:15px}
-.demo-presets i{flex:1;padding:7px 3px;border:1px solid var(--blue-line);background:var(--blue-wash);color:var(--text);font-size:10px;text-align:center;font-style:normal}
-.demo-apps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.demo-app{padding:11px 4px;border:1px solid var(--rule2);background:#1a2024;text-align:center}
-.demo-app i{display:block;width:9px;height:9px;margin:0 auto 8px;border-radius:50%}
-.demo-app b{font-size:10px;font-weight:650}
-.demo-block{margin-top:12px;padding:13px;border:1px solid var(--rule2);background:#111719;text-align:center}
-.demo-block small{display:block;color:var(--muted);font-size:10px}
-.demo-block strong{display:block;margin:4px 0 11px;font-size:17px}
-.demo-block-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.demo-block-actions i{padding:8px 4px;border:1px solid var(--rule2);background:var(--field);font-size:10px;font-style:normal}
-.demo-block-actions i:last-child{border-color:var(--red-line);background:#392328}
-.demo-sets{display:grid;gap:9px}
-.demo-set-row{display:grid;grid-template-columns:32px 1fr 58px;gap:9px;align-items:center}
-.demo-set-row>span{color:var(--muted);font-size:11px}
-.demo-set-bar{height:11px;background:#30383d}
-.demo-set-bar i{display:block;height:100%;background:var(--blue)}
-.demo-set-row em{color:var(--text);font-size:10px;text-align:end;font-style:normal}
-.demo-quest{padding:12px;border:1px solid var(--rule2);background:#171e23}
-.demo-quest-title{margin-bottom:12px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.08em}
-.demo-days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.demo-days i{padding:9px 2px;border:1px solid var(--rule2);background:#14191c;color:var(--muted);font-size:9px;text-align:center;font-style:normal}
-.demo-days i.active{border-color:var(--blue);background:var(--blue-wash);color:var(--text)}
-.demo-time{display:flex;justify-content:center;gap:7px;margin-top:12px}
-.demo-time i{min-width:45px;padding:8px 6px;border:1px solid var(--rule);color:var(--text);font-size:13px;text-align:center;font-style:normal}
-.demo-time i.active{border-color:var(--blue);background:var(--blue-wash)}
-.demo-chart{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;height:132px;padding:0 10px 20px;border-bottom:1px solid var(--rule2)}
-.demo-chart-col{display:flex;height:100%;flex:1;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
-.demo-chart-stack{display:flex;width:100%;max-width:33px;height:100%;flex-direction:column;justify-content:flex-end;gap:2px}
-.demo-chart-stack i{display:block;min-height:3px}
-.demo-chart-col small{color:var(--muted);font-size:9px}
-.guide-kicker{margin:0 0 6px;color:var(--blue);font-size:10px;font-weight:700;letter-spacing:.12em}
-.guide-screen h1{margin:0 0 10px;font-size:27px;letter-spacing:-.04em}
-.guide-copy{max-width:48ch;color:var(--muted);font-size:14px;line-height:1.75}
-.guide-actions{display:grid;grid-template-columns:1fr 1.35fr;gap:8px;margin-top:23px}
-.guide-actions button:disabled{opacity:.28}
-.guide-actions .primary{min-height:48px}
-.guide-footnote{margin-top:13px;color:var(--quiet);font-size:11px;text-align:center}
-@media(max-width:360px){.guide-art{min-height:205px;padding:14px}.guide-screen h1{font-size:24px}.demo-budget-value{font-size:32px}}
 
+/* About and visual walkthrough */
+.about-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.about-actions button{min-height:44px;border:1px solid var(--blue-line);background:var(--blue-wash)!important}
+.about-mark{display:flex;align-items:center;gap:13px;margin:16px 0 22px}
+.about-mark img{width:52px;height:52px;object-fit:contain;border-radius:10px}
+.about-mark strong{display:block;font-size:20px;letter-spacing:-.03em}
+.about-mark small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+.about-description{max-width:48ch;color:var(--muted);font-size:14px;line-height:1.75}
+.about-feature{padding:12px 0;border-top:1px solid var(--rule);font-size:13px;line-height:1.55}
+.about-feature strong{display:block;margin-bottom:3px;color:var(--text);font-size:13px;font-weight:650}
+.about-privacy{margin:17px 0;padding:12px 13px;border-left:2px solid var(--blue-line);background:var(--panel);color:var(--muted);font-size:12px}
+html[dir=rtl] .about-privacy{border-left:0;border-right:2px solid var(--blue-line)}
+.about-credit{margin:22px 0 15px;padding-top:16px;border-top:1px solid var(--rule)}
+.about-credit small{display:block;color:var(--muted);font-size:11px}
+.about-credit strong{display:block;margin-top:3px;font-size:17px;font-weight:680}
+.tour-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 12px}
+.tour-count{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.tour-track{height:3px;margin:0 0 18px;background:var(--rule);overflow:hidden}
+.tour-track span{display:block;height:100%;background:var(--blue);transition:width .18s ease}
+.tour-visual{display:flex;align-items:center;justify-content:center;min-height:220px;margin:10px 0 20px;padding:16px;border:1px solid var(--rule);background:#14191d}
+.tour-device{width:min(100%,270px);padding:14px;border:1px solid #43505a;border-radius:8px;background:#101418;box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.tour-device-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:9px;border-bottom:1px solid #303941;color:#e4e7e8;font-size:12px;font-weight:650}
+.tour-device-top small{color:#8b99a5;font-size:9px;letter-spacing:.08em}
+.tour-label{margin:13px 0 3px;color:#9aa8b3;font-size:9px;font-weight:700;letter-spacing:.1em}
+.tour-number{font-size:34px;line-height:1.15;font-weight:680;letter-spacing:-.05em;color:#e5e7e5;font-variant-numeric:tabular-nums}
+.tour-trackbar{height:5px;margin:11px 0 12px;background:#343b40}
+.tour-trackbar i{display:block;width:62%;height:100%;background:#8ba4bb}
+.tour-apps{display:flex;gap:6px;flex-wrap:wrap}
+.tour-apps span{padding:5px 7px;border:1px solid #3b474f;border-radius:4px;color:#c8d0d5;font-size:10px}
+.tour-apps span:nth-child(1){border-color:#36C8CE;color:#8bdde0}
+.tour-apps span:nth-child(2){border-color:#A78BFA;color:#c6b6fa}
+.tour-apps span:nth-child(3){border-color:#F05B62;color:#f2a2a7}
+.tour-lock{width:min(100%,280px);padding:17px 14px;border:1px solid #3b454d;background:#101418;text-align:center}
+.tour-lock-mark{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 12px;border:1px solid #526d89;color:#a6bad0;font-size:11px;font-weight:750}
+.tour-lock strong{display:block;font-size:16px}
+.tour-lock p{margin:6px 0 13px;color:#9ba4aa;font-size:11px}
+.tour-lock-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tour-lock-actions span{padding:8px 4px;border:1px solid #526d89;background:#17232e;color:#dce3e9;font-size:10px}
+.tour-lock-actions span:last-child{border-color:#8a535c;background:#744149}
+.tour-plan{width:min(100%,280px);padding:13px;border:1px solid #3b454d;background:#101418}
+.tour-plan-days{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
+.tour-plan-days span{padding:8px 4px;border:1px solid #526d89;background:#17232e;color:#dce3e9;text-align:center;font-size:10px}
+.tour-task{display:flex;align-items:center;gap:9px;padding:11px 8px;border-top:1px solid #343c43;color:#e0e4e5;font-size:11px}
+.tour-check{width:16px;height:16px;border:1px solid #8ba4bb;border-radius:3px}
+.tour-plan-add{margin-top:8px;padding:8px;border:1px solid #8a535c;background:#744149;color:#f0e5e6;text-align:center;font-size:10px;font-weight:650}
+.tour-settings{width:min(100%,280px);padding:10px 13px;border:1px solid #3b454d;background:#101418}
+.tour-setting{display:flex;justify-content:space-between;gap:9px;padding:11px 0;border-bottom:1px solid #343c43;color:#e0e4e5;font-size:11px}
+.tour-setting:last-child{border-bottom:0}
+.tour-setting b{color:#b4c5d6;font-size:11px;font-variant-numeric:tabular-nums}
+.tour-copy{margin-bottom:18px}
+.tour-copy h2{margin:0 0 7px;color:var(--text);font-size:19px;letter-spacing:-.02em;text-transform:none}
+.tour-copy p{color:var(--muted);font-size:13px;line-height:1.7}
+.tour-actions{display:grid;grid-template-columns:auto 1fr 1fr;gap:7px;margin:15px 0 4px}
+.tour-actions button{min-height:43px;padding:8px 10px}
+.tour-actions .tour-skip{border-color:var(--rule);background:transparent!important;color:var(--muted)}
+.tour-actions .tour-next{grid-column:3}
+.tour-actions .tour-prev{grid-column:2}
+.tour-actions .tour-prev[disabled]{opacity:.35}
+@media(max-width:360px){.tour-visual{min-height:200px;padding:11px}.tour-actions{grid-template-columns:1fr 1fr}.tour-actions .tour-skip{grid-column:1}.tour-actions .tour-prev{grid-column:2}.tour-actions .tour-next{grid-column:1 / -1}}
 </style>
 <div id="app"></div>
 <script>
@@ -345,68 +336,88 @@ Object.assign(LANGS.ar,{
 Object.assign(LANGS.en,{'limit.max':'Maximum: 3 hours.','appcap.err':'Enter 0 or a whole number from 1 to 180 minutes.'});
 Object.assign(LANGS.ar,{'limit.max':'الحد الأقصى: 3 ساعات.','appcap.err':'أدخل 0 أو رقمًا صحيحًا من 1 إلى 180 دقيقة.'});
 Object.assign(LANGS.en,{
-  'about.section':'About',
-  'about.button':'About Last Page',
-  'about.back':'Back to settings',
-  'about.eyebrow':'ABOUT THE APP',
-  'about.title':'Last Page',
-  'about.description':'A daily attention budget for the apps that tend to take more of your time. Last Page tracks usage in the apps you choose and covers them when your budget runs out.',
-  'about.feature.limit':'Set a shared daily limit of up to three hours.',
-  'about.feature.guard':'Protect TikTok, Instagram, YouTube and other apps you add.',
-  'about.feature.sets':'Split your time into smaller sets and unlock them one at a time.',
-  'about.feature.plan':'Plan tasks with the built-in 30-day quest planner.',
-  'about.feature.stats':'Review usage, trends and limit changes in your statistics.',
+  'about.title':'About Last Page',
+  'about.kicker':'THE IDEA',
+  'about.summary':'A practical tool for taking control of your scrolling time.',
+  'about.description':'Last Page helps you set a daily budget for TikTok, Instagram and YouTube. It tracks your use and blocks protected apps when your budget is reached. Sets, bedtime lock and quests help you build a routine around that limit.',
+  'about.features':'What it does',
+  'about.budget':'Daily budget · Set one shared limit, up to three hours.',
+  'about.protection':'App protection · A blocking screen appears when the budget is used.',
+  'about.planning':'Planning · Split your time into sets and plan tasks with quests.',
+  'about.privacy':'Your usage history and settings are stored locally on your device. Internet access is used to check for app updates.',
   'about.creator':'Created by',
-  'about.version':'Version',
-  'guide.replay':'Replay visual tutorial',
-  'guide.label':'QUICK TOUR',
-  'guide.skip':'Skip',
-  'guide.back':'Back',
-  'guide.next':'Next',
-  'guide.finish':'Finish',
-  'guide.step':'STEP {n} OF {total}',
-  'guide.1.title':'Choose a daily budget',
-  'guide.1.body':'Set one shared limit for your protected apps. The maximum is three hours, and lowering your limit takes effect straight away.',
-  'guide.2.title':'Let the guard do its job',
-  'guide.2.body':'Your selected apps are monitored while you use them. When the available time is used, the blocking screen helps you leave instead of scrolling on.',
-  'guide.3.title':'Unlock time in sets',
-  'guide.3.body':'Divide your daily budget into smaller parts. When one set runs out, open Last Page to deliberately start the next one.',
-  'guide.4.title':'Plan beyond the scroll',
-  'guide.4.body':'Use Quests to write down what you want to do, choose a day up to 30 days ahead, and add a time if it helps.',
-  'guide.5.title':'Notice your patterns',
-  'guide.5.body':'Statistics show your usage by app and over time. Settings let you adjust protection, app limits and routines whenever you need.'
+  'about.back':'Back to Settings',
+  'about.open':'About',
+  'tutorial.open':'Replay visual tutorial',
+  'tour.title':'A quick tour',
+  'tour.subtitle':'The essentials, in four simple steps.',
+  'tour.step':'Step {n} of 4',
+  'tour.1.title':'Your daily budget',
+  'tour.1.body':'Choose a daily limit for the apps you want to use less. The Today screen shows your remaining time and how it is being used.',
+  'tour.2.title':'Protection when time is up',
+  'tour.2.body':'When the shared budget runs out, protected apps show the Last Page blocking screen. Use Close to leave, or Open Last Page to review your day.',
+  'tour.3.title':'Plan your day',
+  'tour.3.body':'Add a quest, choose today or a future date, and set an optional time. Tick it off when it is done.',
+  'tour.4.title':'Make it work your way',
+  'tour.4.body':'In Settings, adjust your limit, divide it into sets, set a bedtime lock, and manage the apps you protect.',
+  'tour.today':'TODAY',
+  'tour.remaining':'TIME LEFT',
+  'tour.apps':'PROTECTED APPS',
+  'tour.reached':'Daily budget reached',
+  'tour.close':'Close',
+  'tour.openApp':'Open Last Page',
+  'tour.dates':'TODAY · TOMORROW',
+  'tour.task':'Read for 20 minutes',
+  'tour.add':'ADD QUEST',
+  'tour.limit':'DAILY LIMIT',
+  'tour.sets':'TIME SETS',
+  'tour.bed':'BEDTIME LOCK',
+  'tour.skip':'Skip tour',
+  'tour.back':'Back',
+  'tour.next':'Next',
+  'tour.finish':'Finish'
 });
 Object.assign(LANGS.ar,{
-  'about.section':'حول التطبيق',
-  'about.button':'حول Last Page',
+  'about.title':'عن Last Page',
+  'about.kicker':'الفكرة',
+  'about.summary':'أداة عملية للتحكم في وقت التصفح.',
+  'about.description':'يساعدك Last Page على تحديد ميزانية يومية لتيك توك وإنستغرام ويوتيوب. يتابع استخدامك ويحجب التطبيقات المحمية عند استهلاك الميزانية. وتساعدك المجموعات وقفل وقت النوم والمهام على بناء روتين يناسب هذا الحد.',
+  'about.features':'ماذا يفعل التطبيق؟',
+  'about.budget':'ميزانية يومية · حد مشترك تختاره، بحد أقصى ثلاث ساعات.',
+  'about.protection':'حماية التطبيقات · تظهر شاشة الحجب عند استهلاك الميزانية.',
+  'about.planning':'التخطيط · قسّم وقتك إلى مجموعات وخطّط لمهامك.',
+  'about.privacy':'يُخزّن سجل الاستخدام والإعدادات على جهازك. يُستخدم الاتصال بالإنترنت للتحقق من تحديثات التطبيق.',
+  'about.creator':'المُنشئ',
   'about.back':'العودة إلى الإعدادات',
-  'about.eyebrow':'نبذة عن التطبيق',
-  'about.title':'Last Page',
-  'about.description':'ميزانية يومية لوقتك وانتباهك في التطبيقات التي قد تستهلك وقتًا طويلًا. يتابع Last Page استخدام التطبيقات التي تختارها ويحجبها عند انتهاء وقتك المحدد.',
-  'about.feature.limit':'حدّد ميزانية يومية مشتركة بحد أقصى ثلاث ساعات.',
-  'about.feature.guard':'احمِ تيك توك وإنستغرام ويوتيوب والتطبيقات الأخرى التي تضيفها.',
-  'about.feature.sets':'قسّم وقتك إلى فترات أصغر وافتحها واحدة تلو الأخرى.',
-  'about.feature.plan':'خطّط لمهامك باستخدام مخطط المهام حتى 30 يومًا.',
-  'about.feature.stats':'راجع استخدامك واتجاهاته وسجل تغييرات الحد في الإحصاءات.',
-  'about.creator':'المطوّر',
-  'about.version':'الإصدار',
-  'guide.replay':'إعادة الشرح المرئي',
-  'guide.label':'جولة سريعة',
-  'guide.skip':'تخطّي',
-  'guide.back':'السابق',
-  'guide.next':'التالي',
-  'guide.finish':'إنهاء',
-  'guide.step':'الخطوة {n} من {total}',
-  'guide.1.title':'اختر ميزانيتك اليومية',
-  'guide.1.body':'حدّد وقتًا مشتركًا للتطبيقات المحمية. الحد الأقصى ثلاث ساعات، وخفض الحد يسري فورًا.',
-  'guide.2.title':'دع الحماية تقوم بدورها',
-  'guide.2.body':'يتابع التطبيق استخدام التطبيقات التي اخترتها. وعند استهلاك الوقت المتاح، تساعدك شاشة الحجب على المغادرة بدلًا من مواصلة التصفح.',
-  'guide.3.title':'افتح وقتك على فترات',
-  'guide.3.body':'قسّم ميزانيتك اليومية إلى فترات أصغر. عند انتهاء فترة، افتح Last Page لبدء الفترة التالية بقرار منك.',
-  'guide.4.title':'خطّط لما هو أبعد من التصفح',
-  'guide.4.body':'استخدم المهام لكتابة ما تريد إنجازه، واختر يومًا حتى 30 يومًا مقدمًا، وحدّد وقتًا إن كان ذلك مفيدًا.',
-  'guide.5.title':'لاحظ أنماط استخدامك',
-  'guide.5.body':'تعرض الإحصاءات استخدامك حسب التطبيق وبمرور الوقت. ويمكنك تعديل الحماية وحدود التطبيقات وروتينك من الإعدادات.'
+  'about.open':'عن التطبيق',
+  'tutorial.open':'إعادة الدليل المرئي',
+  'tour.title':'جولة سريعة',
+  'tour.subtitle':'أهم الأساسيات في أربع خطوات.',
+  'tour.step':'الخطوة {n} من 4',
+  'tour.1.title':'ميزانيتك اليومية',
+  'tour.1.body':'اختر حدًا يوميًا للتطبيقات التي تريد تقليل استخدامها. تعرض شاشة اليوم الوقت المتبقي وكيفية استخدامه.',
+  'tour.2.title':'الحماية عند انتهاء الوقت',
+  'tour.2.body':'عند استهلاك الميزانية المشتركة، تظهر شاشة Last Page على التطبيقات المحمية. استخدم إغلاق للمغادرة أو فتح Last Page لمراجعة يومك.',
+  'tour.3.title':'خطّط ليومك',
+  'tour.3.body':'أضف مهمة، واختر اليوم أو تاريخًا لاحقًا، وحدد وقتًا اختياريًا. علّم عليها عند إنجازها.',
+  'tour.4.title':'اضبطه كما يناسبك',
+  'tour.4.body':'من الإعدادات يمكنك تعديل الحد وتقسيمه إلى مجموعات وتفعيل قفل وقت النوم وإدارة التطبيقات المحمية.',
+  'tour.today':'اليوم',
+  'tour.remaining':'الوقت المتبقي',
+  'tour.apps':'التطبيقات المحمية',
+  'tour.reached':'تم استهلاك الميزانية اليومية',
+  'tour.close':'إغلاق',
+  'tour.openApp':'فتح Last Page',
+  'tour.dates':'اليوم · غدًا',
+  'tour.task':'القراءة لمدة 20 دقيقة',
+  'tour.add':'إضافة مهمة',
+  'tour.limit':'الحد اليومي',
+  'tour.sets':'مجموعات الوقت',
+  'tour.bed':'قفل وقت النوم',
+  'tour.skip':'تخطي الجولة',
+  'tour.back':'السابق',
+  'tour.next':'التالي',
+  'tour.finish':'إنهاء'
 });
 let lang='en';
 LANGS.en['today.kicker']='DAILY FOCUS';LANGS.ar['today.kicker']='تركيزك اليومي';
@@ -424,6 +435,7 @@ const PAL=['#E6B655','#68B6D8','#75B58D','#D58A67','#A69BCB','#91A7B5'];
 const appColor=id=>APP_COLORS[String(id).toUpperCase()]||PAL[Math.abs([...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0))%PAL.length];
 const appSwatch=id=>appColor(id);
 let tab='today',S,sig='',lastUpd='',ticks=0,picking=false,installed=[];
+let tutorialStep=0,tutorialReturn='today';
 const root=document.getElementById('app');
 const q=x=>root.querySelector(x);
 const hm=m=>{const h=Math.floor(m/60),r=m%60,H=t('u.h'),M=t('u.m');return h?(r?`${h}${H} ${r}${M}`:`${h}${H}`):`${r}${M}`};
@@ -448,13 +460,49 @@ const labelOf=id=>{const a=S.apps.find(x=>x.id===id);return a?a.label:''};
 function applyLang(){lang=S.lang==='ar'?'ar':'en';document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.lang=lang}
 const dateText=ms=>new Date(ms).toLocaleString(lang==='ar'?'ar-EG-u-nu-latn':undefined);
 
-function render(){
-  if(!S.langChosen)langScreen();
-  else if(guideOpen)tutorial(guideFromSettings);
-  else if(!S.tutorialSeen)tutorial(false);
-  else if(!S.limit)onboard();
-  else({today,stats,quests,settings,history,about})[tab]();
+
+function about(){
+  shell(`<p class="today-kicker">${t('about.kicker')}</p><h1>${t('about.title')}</h1>
+  <div class="about-mark"><img src="${Android.appIconDataUri()}" alt="Last Page app icon"><div><strong>Last Page Lite</strong><small>DAILY BUDGET / FOCUS</small></div></div>
+  <p class="about-description">${t('about.description')}</p>
+  <h2>${t('about.features')}</h2>
+  <div class="about-feature"><strong>${t('about.budget').split(' · ')[0]}</strong>${t('about.budget').split(' · ').slice(1).join(' · ')}</div>
+  <div class="about-feature"><strong>${t('about.protection').split(' · ')[0]}</strong>${t('about.protection').split(' · ').slice(1).join(' · ')}</div>
+  <div class="about-feature"><strong>${t('about.planning').split(' · ')[0]}</strong>${t('about.planning').split(' · ').slice(1).join(' · ')}</div>
+  <p class="about-privacy">${t('about.privacy')}</p>
+  <div class="about-credit"><small>${t('about.creator')}</small><strong>AlSayed Azzam</strong></div>
+  <button class="wide" id="aboutback">${t('about.back')}</button>`);
+  q('#aboutback').onclick=()=>{tab='settings';refresh()};
 }
+function tutorialVisual(step){
+  if(step===0)return `<div class="tour-device"><div class="tour-device-top"><span>Last Page</span><small>${t('tour.today')}</small></div><div class="tour-label">${t('tour.remaining')}</div><div class="tour-number">— —</div><div class="tour-trackbar"><i></i></div><div class="tour-label">${t('tour.apps')}</div><div class="tour-apps"><span>TikTok</span><span>Instagram</span><span>YouTube</span></div></div>`;
+  if(step===1)return `<div class="tour-lock"><div class="tour-lock-mark">LP</div><strong>${t('tour.reached')}</strong><p>Last Page</p><div class="tour-lock-actions"><span>${t('tour.close')}</span><span>${t('tour.openApp')}</span></div></div>`;
+  if(step===2)return `<div class="tour-plan"><div class="tour-plan-days"><span>${t('tour.dates').split(' · ')[0]}</span><span>${t('tour.dates').split(' · ')[1]}</span></div><div class="tour-task"><i class="tour-check"></i><span>${t('tour.task')}</span></div><div class="tour-plan-add">${t('tour.add')}</div></div>`;
+  return `<div class="tour-settings"><div class="tour-setting"><span>${t('tour.limit')}</span><b>3h max</b></div><div class="tour-setting"><span>${t('tour.sets')}</span><b>1 / 3 / 5</b></div><div class="tour-setting"><span>${t('tour.bed')}</span><b>ON / OFF</b></div></div>`;
+}
+function finishTutorial(){
+  Android.markTutorialSeen();
+  tab=tutorialReturn;
+  tutorialStep=0;
+  refresh();
+}
+function tutorial(){
+  const n=tutorialStep+1;
+  shell(`<p class="today-kicker">${t('tour.title')}</p><h1>${t('tour.title')}</h1><p class="muted small">${t('tour.subtitle')}</p>
+  <div class="tour-head"><span class="tour-count">${t('tour.step',{n})}</span><span class="tour-count">0${n} / 04</span></div>
+  <div class="tour-track"><span style="width:${n/4*100}%"></span></div>
+  <div class="tour-visual" aria-label="${t('tour.step',{n})}">${tutorialVisual(tutorialStep)}</div>
+  <div class="tour-copy"><h2>${t('tour.'+n+'.title')}</h2><p>${t('tour.'+n+'.body')}</p></div>
+  <div class="tour-actions">
+    <button class="tour-skip" id="tourskip">${t('tour.skip')}</button>
+    <button class="tour-prev" id="tourprev" ${tutorialStep===0?'disabled':''}>${t('tour.back')}</button>
+    <button class="primary tour-next" id="tournext">${tutorialStep===3?t('tour.finish'):t('tour.next')}</button>
+  </div>`);
+  q('#tourskip').onclick=finishTutorial;
+  q('#tourprev').onclick=()=>{if(tutorialStep>0){tutorialStep--;tutorial()}};
+  q('#tournext').onclick=()=>{if(tutorialStep<3){tutorialStep++;tutorial()}else finishTutorial()};
+}
+function render(){if(!S.langChosen)langScreen();else if(!S.limit)onboard();else({today,stats,quests,settings,history,about,tutorial})[tab]()}
 function refresh(){
   S=JSON.parse(Android.state());applyLang();
   if(typing())return;
@@ -464,11 +512,11 @@ function refresh(){
   render();
   q('main').scrollTop=y;
 }
-function langButton(){return `<button id="lang" class="lang-trigger" type="button">${t('lang')}</button>`}
+function langButton(){return `<button id="lang" class="lang-trigger">${t('lang')}</button>`}
 function bindLang(){q('#lang').onclick=()=>{Android.setLang(lang==='ar'?'en':'ar');S=JSON.parse(Android.state());applyLang();render()}}
 function shell(html){
   stopUpd();
-  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><img class="brand-icon" src="${Android.appIconDataUri()}" alt="Last Page app icon"><div class="brand-copy"><strong>Last Page</strong><small>ATTENTION / DAILY BUDGET</small></div></div>${langButton()}</header><div class="screen">${html}</div></main><nav aria-label="Primary navigation">${['today','stats','quests','settings','changes'].map(k=>`<button type="button" data-t="${k==='changes'?'history':k}" ${(k==='changes'?'history':k)===(tab==='about'?'settings':tab)?'aria-current="page"':''}>${t('nav.'+k)}</button>`).join('')}</nav>`;
+  root.innerHTML=`<main><header class="app-topbar"><div class="brand"><img class="brand-icon" src="${Android.appIconDataUri()}" alt="Last Page app icon"><div class="brand-copy"><strong>Last Page</strong><small>ATTENTION / DAILY BUDGET</small></div></div>${langButton()}</header><div class="screen">${html}</div></main><nav aria-label="Primary navigation">${['today','stats','quests','settings','changes'].map(k=>`<button data-t="${k==='changes'?'history':k}" ${(k==='changes'?'history':k)===tab?'aria-current="page"':''}>${t('nav.'+k)}</button>`).join('')}</nav>`;
   bindLang();
   root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(document.activeElement)document.activeElement.blur();tab=b.dataset.t;picking=false;qMoreDates=false;refresh();q('main').scrollTop=0});
 }
@@ -490,8 +538,10 @@ function bindPicker(){
     }
     h.removeAttribute('aria-invalid');m.removeAttribute('aria-invalid');
     document.activeElement.blur();
+    const firstSetup=!S.limit;
     Android.setLimit(v);
-    // Keep the current screen. On first setup, tab already defaults to Today.
+    if(firstSetup&&!S.tutorialSeen){tutorialReturn='today';tutorialStep=0;tab='tutorial'}
+    // Keep the current screen; new installs get the short tour once after setup.
     refresh();
   };
 }
@@ -698,75 +748,6 @@ function renderPicks(){
   box.innerHTML=list.length?list.map(a=>`<button class="pick" data-pk="${esc(a.pkg)}" data-lb="${esc(a.label)}">${esc(a.label)}</button>`).join(''):`<p class="muted">${t('apps.none')}</p>`;
   box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{Android.lock(b.dataset.pk,b.dataset.lb);picking=false;refresh()});
 }
-let guideStep=0,guideFromSettings=false,guideOpen=false;
-function about(){
-  shell(`<div class="about-page">
-    <p class="today-kicker">${t('about.eyebrow')}</p>
-    <div class="about-hero"><img src="${Android.appIconDataUri()}" alt="Last Page app icon"><div class="about-hero-copy"><strong>${t('about.title')}</strong><span>ATTENTION / DAILY BUDGET</span></div></div>
-    <p class="about-description">${t('about.description')}</p>
-    <div class="about-features">
-      ${['limit','guard','sets','plan','stats'].map((key,i)=>`<div class="about-feature"><span class="about-feature-mark">${i+1}</span><span>${t('about.feature.'+key)}</span></div>`).join('')}
-    </div>
-    <div class="about-credit"><small>${t('about.creator')}</small><strong>AlSayed Azzam</strong></div>
-    <div class="about-meta"><span>${t('about.version')}</span><b>${esc('v'+S.versionName)}</b></div>
-    <button type="button" class="wide" id="aboutback" style="margin-top:22px">${t('about.back')}</button>
-  </div>`);
-  q('#aboutback').onclick=()=>{tab='settings';refresh()};
-}
-function guideVisual(step){
-  if(step===0)return `<div class="guide-demo"><div class="demo-budget">
-    <div class="demo-caption"><span>DAILY BUDGET</span><strong>2h 00m</strong></div>
-    <div class="demo-budget-value">40m</div><div class="demo-budget-sub">Used today · example</div>
-    <div class="demo-track"><i></i></div><div class="demo-budget-sub">1h 20m available</div>
-    <div class="demo-presets"><i>30m</i><i>1h</i><i>2h</i><i>3h max</i></div>
-  </div></div>`;
-  if(step===1)return `<div class="guide-demo">
-    <div class="demo-caption"><span>PROTECTED APPS</span><strong>3 active</strong></div>
-    <div class="demo-apps"><div class="demo-app"><i style="background:#36C8CE"></i><b>TikTok</b></div><div class="demo-app"><i style="background:#A78BFA"></i><b>Instagram</b></div><div class="demo-app"><i style="background:#F05B62"></i><b>YouTube</b></div></div>
-    <div class="demo-block"><small>DAILY BUDGET USED</small><strong>Time to step away</strong><div class="demo-block-actions"><i>Close</i><i>Open Last Page</i></div></div>
-  </div>`;
-  if(step===2)return `<div class="guide-demo"><div class="demo-caption"><span>YOUR DAILY SETS</span><strong>1 of 3 open</strong></div><div class="demo-sets">
-    <div class="demo-set-row"><span>01</span><div class="demo-set-bar"><i style="width:100%"></i></div><em>40 min</em></div>
-    <div class="demo-set-row"><span>02</span><div class="demo-set-bar"><i style="width:0"></i></div><em>40 min</em></div>
-    <div class="demo-set-row"><span>03</span><div class="demo-set-bar"><i style="width:0"></i></div><em>40 min</em></div>
-  </div><div class="demo-caption" style="margin-top:19px"><span>FINISH A SET</span><strong>Then choose to continue</strong></div></div>`;
-  if(step===3)return `<div class="guide-demo"><div class="demo-quest"><div class="demo-quest-title">PLAN YOUR NEXT ACTION</div><div class="demo-days"><i>Today</i><i class="active">Tomorrow</i><i>Sat 26</i><i>Sun 27</i></div><div class="demo-time"><i class="active">09</i><i>:</i><i class="active">30</i></div></div></div>`;
-  return `<div class="guide-demo"><div class="demo-caption"><span>LAST 7 DAYS</span><strong>Usage by app</strong></div><div class="demo-chart">
-    <div class="demo-chart-col"><div class="demo-chart-stack"><i style="height:30%;background:#36C8CE"></i><i style="height:19%;background:#A78BFA"></i><i style="height:16%;background:#F05B62"></i></div><small>M</small></div>
-    <div class="demo-chart-col"><div class="demo-chart-stack"><i style="height:38%;background:#36C8CE"></i><i style="height:24%;background:#A78BFA"></i><i style="height:13%;background:#F05B62"></i></div><small>T</small></div>
-    <div class="demo-chart-col"><div class="demo-chart-stack"><i style="height:23%;background:#36C8CE"></i><i style="height:29%;background:#A78BFA"></i><i style="height:19%;background:#F05B62"></i></div><small>W</small></div>
-    <div class="demo-chart-col"><div class="demo-chart-stack"><i style="height:33%;background:#36C8CE"></i><i style="height:17%;background:#A78BFA"></i><i style="height:20%;background:#F05B62"></i></div><small>T</small></div>
-    <div class="demo-chart-col"><div class="demo-chart-stack"><i style="height:20%;background:#36C8CE"></i><i style="height:22%;background:#A78BFA"></i><i style="height:28%;background:#F05B62"></i></div><small>F</small></div>
-    <div class="demo-chart-col"><div class="demo-chart-stack"><i style="height:29%;background:#36C8CE"></i><i style="height:18%;background:#A78BFA"></i><i style="height:16%;background:#F05B62"></i></div><small>S</small></div>
-  </div></div>`;
-}
-function finishGuide(){
-  const returnToSettings=guideFromSettings;
-  guideStep=0;guideFromSettings=false;guideOpen=false;
-  Android.markTutorialSeen();
-  S=JSON.parse(Android.state());applyLang();
-  if(returnToSettings)tab='settings';
-  render();
-}
-function tutorial(fromSettings){
-  guideOpen=true;
-  if(typeof fromSettings==='boolean')guideFromSettings=fromSettings;
-  const total=5,index=guideStep;
-  shell(`<section class="guide-screen">
-    <div class="guide-head"><span>${t('guide.label')}</span><button type="button" id="guide-skip">${t('guide.skip')}</button></div>
-    <div class="guide-progress">${Array.from({length:total},(_,i)=>`<i class="${i<=index?'done':''}"></i>`).join('')}</div>
-    <div class="guide-art" aria-hidden="true">${guideVisual(index)}</div>
-    <p class="guide-kicker">${t('guide.step',{n:index+1,total})}</p>
-    <h1>${t('guide.'+(index+1)+'.title')}</h1>
-    <p class="guide-copy">${t('guide.'+(index+1)+'.body')}</p>
-    <div class="guide-actions"><button type="button" id="guide-back" ${index===0?'disabled':''}>${t('guide.back')}</button><button type="button" class="primary" id="guide-next">${index===total-1?t('guide.finish'):t('guide.next')}</button></div>
-    <p class="guide-footnote">Last Page · ${index+1} / ${total}</p>
-  </section>`);
-  q('#guide-skip').onclick=finishGuide;
-  q('#guide-back').onclick=()=>{if(guideStep>0){guideStep--;tutorial(guideFromSettings)}};
-  q('#guide-next').onclick=()=>{if(guideStep<total-1){guideStep++;tutorial(guideFromSettings)}else finishGuide()};
-}
-
 function settings(){
   const fixed=new Set(S.apps.filter(a=>a.fixed).map(a=>a.label));
   const names=[];S.locked.forEach(a=>{if(!names.includes(a.label))names.push(a.label)});
@@ -796,16 +777,14 @@ function settings(){
   ${names.map(n=>`<div class="row"><span>${esc(n)}</span>${fixed.has(n)?`<span class="muted small">${t('apps.fixed')}</span>`:`<button data-un="${esc(n)}">${t('apps.remove')}</button>`}</div>`).join('')}
   <button class="wide" id="addapp">${picking?t('apps.close'):t('apps.add')}</button>
   ${picking?`<input id="q" type="text" placeholder="${esc(t('apps.search'))}" aria-label="${esc(t('apps.search'))}"><div id="pl"></div>`:''}</section>
+  <section class="settings-section about-settings"><h2>${t('about.title')}</h2><p class="muted small">${t('about.summary')}</p><div class="about-actions"><button id="replaytutorial">${t('tutorial.open')}</button><button id="openabout">${t('about.open')}</button></div></section>
   <section class="settings-section"><h2>${t('lang.h')}</h2><div class="chips two choice-pair">${['en','ar'].map(l=>`<button data-lg="${l}" ${lang===l?'aria-current="true"':''}>${t('lang.'+l)}</button>`).join('')}</div>
   </section><section class="settings-section"><h2>${t('bk.h')}</h2><p class="muted small">${t('bk.body')}</p><button class="wide" id="bkexp">${t('bk.export')}</button><div id="bkout"></div>
-  </section><section class="settings-section"><h2>${t('about.section')}</h2><p class="muted small">${t('about.description')}</p>
-  <button type="button" class="wide" id="aboutopen">${t('about.button')}</button>
-  <button type="button" class="wide" id="guidereplay" style="margin-top:8px">${t('guide.replay')}</button>
   </section><section class="settings-section"><h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:('v'+S.versionName)})}</p><div id="upd"></div></section>`);
   bindPicker();
-  q('#aboutopen').onclick=()=>{tab='about';about()};
-  q('#guidereplay').onclick=()=>{guideStep=0;tutorial(true)};
   q('#guardrepair').onclick=()=>{Android.restartGuard();setTimeout(()=>refresh(),800)};
+  q('#openabout').onclick=()=>{tab='about';refresh()};
+  q('#replaytutorial').onclick=()=>{tutorialReturn='settings';tutorialStep=0;tab='tutorial';refresh()};
   root.querySelectorAll('[data-applimit-save]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.applimitSave;
     const input=[...root.querySelectorAll('[data-applimit-value]')].find(x=>x.dataset.applimitValue===id);
