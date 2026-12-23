@@ -73,15 +73,23 @@ final class Updater {
         waitingForPermission = false;
         set("checking", "checking", "");
         new Thread(() -> {
+            HttpURLConnection h = null;
             try {
-                HttpURLConnection h = open(API);
+                h = open(API);
                 int code = h.getResponseCode();
                 if (code == 404) { set("error", "private", ""); return; }
                 if (code != 200) { set("error", "http", String.valueOf(code)); return; }
+                long declared = h.getContentLengthLong();
+                if (declared > 2L * 1024 * 1024) throw new java.io.IOException("Release listing too large");
                 StringBuilder body = new StringBuilder();
+                int received = 0;
                 try (InputStream in = h.getInputStream()) {
                     byte[] buf = new byte[8192];
-                    for (int n; (n = in.read(buf)) > 0; ) body.append(new String(buf, 0, n, "UTF-8"));
+                    for (int n; (n = in.read(buf)) > 0; ) {
+                        received += n;
+                        if (received > 2 * 1024 * 1024) throw new java.io.IOException("Release listing too large");
+                        body.append(new String(buf, 0, n, "UTF-8"));
+                    }
                 }
                 long current = currentCode(c);
                 Releases.Pick pick = Releases.pick(body.toString(), current, c.getPackageName().endsWith(".guardfix"));
@@ -90,6 +98,8 @@ final class Updater {
                 set("found", "", "");
             } catch (Exception e) {
                 set("error", "nonet", "");
+            } finally {
+                if (h != null) h.disconnect();
             }
         }).start();
     }
@@ -98,6 +108,7 @@ final class Updater {
     static void install(Context context) {
         Releases.Pick pick = found;
         if (pick == null || busy()) return;
+        if (!Releases.validSha256(pick.digest)) { set("error", "checksum", ""); return; }
         waitingForPermission = false;
         Context c = context.getApplicationContext();
         set("downloading", "downloading", "");
@@ -123,10 +134,11 @@ final class Updater {
                     h.disconnect();
                 }
                 if (received == 0 || (declared > 0 && received != declared)) throw new java.io.IOException("Incomplete APK download");
-                if (pick.digest.startsWith("sha256:")) {
-                    StringBuilder hex = new StringBuilder();
-                    for (byte b : sha.digest()) hex.append(String.format("%02x", b));
-                    if (!hex.toString().equalsIgnoreCase(pick.digest.substring(7))) { set("error", "checksum", ""); return; }
+                StringBuilder hex = new StringBuilder();
+                for (byte b : sha.digest()) hex.append(String.format("%02x", b));
+                if (!hex.toString().equalsIgnoreCase(pick.digest.substring(7))) {
+                    set("error", "checksum", "");
+                    return;
                 }
                 PackageInstaller installer = c.getPackageManager().getPackageInstaller();
                 PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);

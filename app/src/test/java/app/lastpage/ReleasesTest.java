@@ -6,9 +6,10 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 public class ReleasesTest {
-    private JSONObject release(String tag, String assetName, String url) throws Exception {
+    private JSONObject release(String tag, String assetName, String ignoredUrl) throws Exception {
+        String url = "https://github.com/JoyfulAs/LastPage/releases/download/" + tag + "/" + assetName;
         JSONObject asset = new JSONObject().put("name", assetName)
-                .put("browser_download_url", url).put("digest", "sha256:abc");
+                .put("browser_download_url", url).put("digest", "sha256:" + "a".repeat(64));
         return new JSONObject().put("tag_name", tag).put("draft", false).put("prerelease", false)
                 .put("html_url", "https://github.com/JoyfulAs/LastPage/releases/tag/" + tag)
                 .put("assets", new JSONArray().put(asset));
@@ -23,7 +24,7 @@ public class ReleasesTest {
         assertNotNull(pick);
         assertEquals(39, pick.version);
         assertEquals("v0.32", pick.displayVersion);
-        assertEquals("https://example.test/32.apk", pick.apkUrl);
+        assertEquals("https://github.com/JoyfulAs/LastPage/releases/download/guardfix-39/LastPageLite-v0.32-GuardFix.apk", pick.apkUrl);
     }
 
     @Test public void guardFixDoesNotOfferLiteOrTestTrackPackages() throws Exception {
@@ -48,6 +49,25 @@ public class ReleasesTest {
         assertNotNull(pick);
         assertEquals(34, pick.version);
         assertEquals("https://example.test/34.apk", pick.apkUrl);
+    }
+
+    @Test public void refusesAnUpdateWithoutASha256Digest() throws Exception {
+        JSONObject release = release("guardfix-40", "LastPageLite-v0.40-GuardFix.apk", "");
+        release.getJSONArray("assets").getJSONObject(0).put("digest", "");
+        assertNull(Releases.pick(new JSONArray().put(release).toString(), 39, true));
+    }
+
+    @Test public void refusesAnAssetOutsideTheExactRepositoryDownloadPath() throws Exception {
+        JSONObject release = release("guardfix-40", "LastPageLite-v0.40-GuardFix.apk", "");
+        release.getJSONArray("assets").getJSONObject(0)
+                .put("browser_download_url", "https://github.com.evil/JoyfulAs/LastPage/releases/download/guardfix-40/LastPageLite-v0.40-GuardFix.apk");
+        assertNull(Releases.pick(new JSONArray().put(release).toString(), 39, true));
+    }
+
+    @Test public void requiresAFullSha256Digest() {
+        assertTrue(Releases.validSha256("sha256:" + "a".repeat(64)));
+        assertFalse(Releases.validSha256("sha256:abc"));
+        assertFalse(Releases.validSha256(null));
     }
 
     @Test public void skipsDraftsAndPrereleases() throws Exception {

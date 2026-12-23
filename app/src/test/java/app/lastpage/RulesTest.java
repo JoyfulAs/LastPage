@@ -7,6 +7,17 @@ import org.junit.Test;
 public class RulesTest {
     private static final long MIN = 60_000L;
 
+    @Test public void dailyLimitCannotExceedThreeHours() {
+        assertTrue(validDailyLimit(1));
+        assertTrue(validDailyLimit(180));
+        assertFalse(validDailyLimit(0));
+        assertFalse(validDailyLimit(181));
+        assertFalse(validDailyLimit(1440));
+        assertEquals(0, clampDailyLimit(-1));
+        assertEquals(180, clampDailyLimit(180));
+        assertEquals(180, clampDailyLimit(1440));
+    }
+
     @Test public void noLimitChosenBlocksNothing() {
         assertFalse(limitReached(10 * MIN, 0, 1, 1, 5));
     }

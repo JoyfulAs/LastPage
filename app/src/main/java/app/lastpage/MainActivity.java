@@ -10,7 +10,10 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import java.io.ByteArrayOutputStream;
@@ -31,8 +34,26 @@ public class MainActivity extends Activity {
         store = new Store(this);
         web = new WebView(this);
         web.setBackgroundColor(0xFF101214);
-        web.getSettings().setJavaScriptEnabled(true);
-        web.addJavascriptInterface(new Bridge(), "Android"); // only the bundled page is ever loaded
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setAllowFileAccess(true); // required only for the bundled android_asset page and its font
+        settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setBlockNetworkLoads(true); // networking is handled by the native, checksum-verified updater
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setSafeBrowsingEnabled(true);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !isBundledDocument(request.getUrl());
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !isBundledDocument(Uri.parse(url));
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "Android");
         web.setOnApplyWindowInsetsListener((v, insets) -> {
             v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                     insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
@@ -40,6 +61,14 @@ public class MainActivity extends Activity {
         });
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
+    }
+
+    private static boolean isBundledDocument(Uri uri) {
+        return uri != null
+                && "file".equalsIgnoreCase(uri.getScheme())
+                && uri.getAuthority() == null
+                && "/android_asset/index.html".equals(uri.getPath())
+                && uri.getQuery() == null;
     }
 
     @Override protected void onResume() {
@@ -152,7 +181,15 @@ public class MainActivity extends Activity {
             Updater.install(MainActivity.this);
         }
         @JavascriptInterface public void openLink(String url) {
-            if (url != null && url.startsWith("https://github.com/JoyfulAs/")) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            if (url == null) return;
+            Uri uri = Uri.parse(url);
+            String path = uri.getPath();
+            if ("https".equalsIgnoreCase(uri.getScheme())
+                    && "github.com".equalsIgnoreCase(uri.getHost())
+                    && uri.getUserInfo() == null && uri.getPort() == -1
+                    && path != null && path.startsWith("/JoyfulAs/LastPage/")) {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            }
         }
     }
 }

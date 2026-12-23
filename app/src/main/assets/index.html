@@ -1,6 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src file: data:; font-src file: data:; connect-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Last Page</title>
 <style>
 @font-face{font-family:"Noto Kufi Arabic";src:url("fonts/NotoKufiArabic.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:swap}
@@ -44,7 +45,7 @@ p{margin:0 0 10px;line-height:1.55}.muted{color:var(--muted)}.small{font-size:12
 .chips button[aria-current],.choice-pair>button[aria-current],.qday[aria-current],.qtime-grid button[aria-current],.choice[aria-current]{border-color:var(--blue)!important;background:#26384b!important}
 .stepper{display:flex;direction:ltr;gap:8px;margin:13px 0}.stepper input{flex:1;width:100%;font-size:25px;text-align:center;-moz-appearance:textfield}.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.stepper button{width:48px;padding:0;font-size:21px}
 .legend{display:flex;flex-wrap:wrap;gap:7px 13px;margin-top:10px;color:var(--muted);font-size:12px}.legend i{display:inline-block;width:11px;height:11px;margin-inline-end:6px;border-radius:3px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.10)}.legend-app{display:inline-flex;align-items:center}
-svg{display:block;width:100%;height:auto}.hrs{display:flex;align-items:flex-end;gap:3px;height:80px;direction:ltr}.hrs i{flex:1;min-height:2px;border-radius:2px 2px 0 0;background:var(--blue)}.hrsl{display:flex;justify-content:space-between;direction:ltr;margin-top:5px;color:var(--quiet);font-size:10px}
+svg{display:block;width:100%;height:auto}.hrs{display:flex;align-items:flex-end;gap:3px;height:80px;direction:ltr}.hrs i{flex:1;min-height:2px;border-radius:2px 2px 0 0;background:var(--chart-hours)}.hrsl{display:flex;justify-content:space-between;direction:ltr;margin-top:5px;color:var(--quiet);font-size:10px}
 .pick{width:100%;margin-top:6px;text-align:start;font-weight:500}#q{width:100%;margin-top:10px}.update-panel{margin-top:10px}.update-panel p:last-child{margin-bottom:0}
 nav{display:grid;flex:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:7px 7px calc(7px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule);background:#12161a}
 nav button{min-width:0;min-height:46px;padding:7px 2px;border:1px solid transparent;border-radius:8px;background:transparent!important;color:var(--muted);font-size:11px;font-weight:540;box-shadow:none;white-space:nowrap}
@@ -53,7 +54,7 @@ nav button[aria-current]{border-color:var(--blue-line);background:var(--blue-was
 .q-planner{margin:13px 0 19px;padding:14px;border:1px solid var(--rule);border-radius:var(--r2);background:var(--panel)}.q-planner>input{min-height:47px;background:var(--field);font-size:15px}.q-section-label{margin:15px 0 7px;color:var(--muted);font-size:12px;font-weight:650}
 .qday-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0}.qday-grid[hidden],.qtime-panel[hidden]{display:none!important}.qday{display:flex;min-width:0;min-height:54px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:6px 3px;background:var(--blue-wash)!important;border:1.5px solid var(--blue-line);color:var(--text)}.qday-name{font-size:10px;color:var(--muted)}.qday-date{font-size:14px;font-weight:700}.qday[aria-current]{border-color:var(--blue);background:#26384b!important}
 .q-more{width:100%;margin:2px 0 9px;font-size:12.5px}.qtime-card{margin:12px 0 10px;padding:11px;border:1px solid var(--rule);border-radius:11px;background:#151a20}.qtime-summary{display:flex;justify-content:space-between;align-items:center;gap:10px}.qtime-value{direction:ltr;text-align:start;color:var(--text);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.qtime-summary p{margin:2px 0 0}.qtime-summary button{min-height:35px;padding:6px 9px;font-size:12px}.qtime-panel{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}.qtime-table{display:grid;grid-template-columns:minmax(0,1fr) minmax(146px,1.25fr);gap:9px}.qtime-label{margin-bottom:7px;color:var(--muted);font-size:11.5px;font-weight:620}.qtime-grid{display:grid;gap:5px}.qtime-hours{grid-template-columns:repeat(4,minmax(0,1fr))}.qtime-minutes{grid-template-columns:repeat(5,minmax(0,1fr));max-height:310px;overflow-y:auto;align-content:start;overscroll-behavior:contain;padding:2px 1px}.qtime-grid button{min-width:0;min-height:34px;padding:5px 2px;font-size:12px;font-variant-numeric:tabular-nums}.qtime-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.qtime-actions button{padding:7px 5px;font-size:12px}
-.q-progress{margin:12px 0 17px;padding:13px}.q-progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.q-progress-head p{margin:2px 0 0}.q-progress-total{color:var(--blue);font-size:21px;font-variant-numeric:tabular-nums}.q-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:6px;margin-top:12px}.q-chart-col{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;text-align:center}.q-chart-count{color:var(--text);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}.q-chart-track{display:flex;width:100%;max-width:25px;height:68px;align-items:flex-end;overflow:hidden;border-radius:3px;background:#30363d}.q-chart-bar{width:100%;min-height:2px;border-radius:3px 3px 0 0;background:var(--blue)!important}.q-chart-day{color:var(--muted);font-size:10px;line-height:1.2;white-space:nowrap}.q-group{margin-top:14px}.q-group h2{margin:17px 0 4px}
+.q-progress{margin:12px 0 17px;padding:13px}.q-progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.q-progress-head p{margin:2px 0 0}.q-progress-total{color:var(--blue);font-size:21px;font-variant-numeric:tabular-nums}.q-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:6px;margin-top:12px}.q-chart-col{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;text-align:center}.q-chart-count{color:var(--text);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}.q-chart-track{display:flex;width:100%;max-width:25px;height:68px;align-items:flex-end;overflow:hidden;border-radius:3px;background:#30363d}.q-chart-bar{width:100%;min-height:2px;border-radius:3px 3px 0 0;background:var(--chart-quests)!important}.q-chart-day{color:var(--muted);font-size:10px;line-height:1.2;white-space:nowrap}.q-group{margin-top:14px}.q-group h2{margin:17px 0 4px}
 .today-hero{margin:7px 0 17px;padding:17px 16px 16px;border:1px solid var(--rule);border-radius:var(--r2);background:var(--panel)}
 .today-hero.over{border-color:#554349;background:var(--panel)}
 .today-kicker{margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:620;letter-spacing:.04em;text-transform:none}
@@ -70,7 +71,7 @@ nav button[aria-current]{border-color:var(--blue-line);background:var(--blue-was
 
 
 /* Last Page — utility editorial direction. No ornamental cards, pills, gradients or fake brand mark. */
-:root{--bg:#101214;--panel:#141719;--panel2:#1b2023;--field:#15191b;--text:#e5e5df;--muted:#a2a49e;--quiet:#747873;--rule:#2b302e;--rule2:#46504b;--blue:#9aafc6;--blue-line:#526d89;--blue-wash:#17232e;--red:#744149;--red-line:#8a535c;--green:#a0b1a0;--bad:#bc8b91;--r:6px;--r2:8px}
+:root{--bg:#101214;--panel:#141719;--panel2:#1b2023;--field:#15191b;--text:#e5e5df;--muted:#a2a49e;--quiet:#747873;--rule:#2b302e;--rule2:#46504b;--blue:#9aafc6;--blue-line:#526d89;--blue-wash:#17232e;--red:#744149;--red-line:#8a535c;--green:#a0b1a0;--bad:#bc8b91;--chart-hours:#79A9CC;--chart-quests:#82B59A;--r:6px;--r2:8px}
 html,body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;font-size:14px;line-height:1.55}
 button{min-height:42px;padding:9px 12px;border-radius:6px;font-size:13px;font-weight:560;transition:background-color .12s ease,border-color .12s ease}
 button:hover:not(:disabled){border-color:#65756e;background:#202724!important}
@@ -157,7 +158,7 @@ en:{
 'u.h':'h','u.m':'m','u.s':'s','lang':'العربية',
 'nav.today':'Today','nav.stats':'Stats','nav.settings':'Settings','nav.changes':'History',
 'onb.title':'Set your daily limit','onb.body':'One limit covers all locked apps together, including messages. When it is used up, the apps are blocked until midnight.',
-'hours':'Hours','minutes':'Minutes','save':'Save limit','err.range':'Choose between 1 minute and 24 hours.',
+'hours':'Hours','minutes':'Minutes','save':'Save limit','err.range':'Choose between 1 minute and 3 hours.',
 'setup.title':'Permissions required','setup.body':'Counting and blocking stay off until both permissions are granted. Select <b>Last Page Lite</b> in each list.',
 'setup.usage':'Grant usage access','usage.done':'Usage access: granted','setup.overlay':'Grant display over other apps','overlay.done':'Display over other apps: granted',
 'setup.hint':'Option unavailable? Open App info, open the three-dot menu and choose “Allow restricted settings”.','appinfo':'Open App info',
@@ -194,7 +195,7 @@ ar:{
 'u.h':'س','u.m':'د','u.s':'ث','lang':'English',
 'nav.today':'اليوم','nav.stats':'الإحصاءات','nav.settings':'الإعدادات','nav.changes':'السجل',
 'onb.title':'حدّد حدك اليومي','onb.body':'يشمل حد واحد كل التطبيقات المقفلة معًا، بما فيها الرسائل. عند استهلاكه تُحجب التطبيقات حتى منتصف الليل.',
-'hours':'ساعات','minutes':'دقائق','save':'حفظ الحد','err.range':'اختر بين دقيقة واحدة و24 ساعة.',
+'hours':'ساعات','minutes':'دقائق','save':'حفظ الحد','err.range':'اختر بين دقيقة واحدة و3 ساعات.',
 'setup.title':'أذونات مطلوبة','setup.body':'لن يبدأ العدّ أو الحجب قبل منح الإذنين. اختر <b>Last Page Lite</b> في كل قائمة.',
 'setup.usage':'منح إذن الوصول إلى بيانات الاستخدام','usage.done':'الوصول إلى بيانات الاستخدام: ممنوح','setup.overlay':'منح إذن العرض فوق التطبيقات الأخرى','overlay.done':'العرض فوق التطبيقات الأخرى: ممنوح','setup.hint':'الخيار غير متاح؟ افتح معلومات التطبيق، ثم القائمة (ثلاث نقاط) واختر «السماح بالإعدادات المقيّدة».','appinfo':'فتح معلومات التطبيق',
 'today.timeup':'تم بلوغ الحد اليومي','today.setdone':'اكتملت المجموعة {n}',
@@ -272,6 +273,8 @@ Object.assign(LANGS.ar,{
 'limit.pending':'تسري الزيادة إلى {v} من الغد.','streak.line':'السلسلة: {w} ضمن الحد. الأفضل: {bw}','streak.none':'ابقَ ضمن حدّك اليوم لتبدأ سلسلة.',
 'hrs.h':'الاستخدام حسب الساعة','hrs.peak':'ساعة الذروة: {a}:00 إلى {b}:00 (آخر 7 أيام)','whyc.h':'أسباب فتح التطبيقات','why.bored':'ملل','why.stressed':'توتر','why.notification':'إشعار','why.habit':'عادة',
 'today.bed':'قفل وقت النوم مفعّل حتى {t}.','ev.row.bed':'قفل النوم من {a} إلى {b}','ev.row.bedoff':'تم إيقاف قفل النوم','ev.row.break':'استراحة، {h} س','ev.bed':'تغييرات وقت النوم','ev.break':'الاستراحات'});
+Object.assign(LANGS.en,{'limit.max':'Maximum: 3 hours.','appcap.err':'Enter 0 or a whole number from 1 to 180 minutes.'});
+Object.assign(LANGS.ar,{'limit.max':'الحد الأقصى: 3 ساعات.','appcap.err':'أدخل 0 أو رقمًا صحيحًا من 1 إلى 180 دقيقة.'});
 let lang='en';
 LANGS.en['today.kicker']='DAILY FOCUS';LANGS.ar['today.kicker']='تركيزك اليومي';
 LANGS.en['brand.tag']='MAKE TIME YOURS';LANGS.ar['brand.tag']='وقتك لك';
@@ -283,8 +286,8 @@ const westernDigits=value=>String(value).replace(/[٠-٩۰-۹]/g,ch=>{const code
 const t=(k,v={})=>{let s=LANGS[lang][k]??LANGS.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return westernDigits(s)};
 
 /* ---------- helpers ---------- */
-const APP_COLORS={TIKTOK:'#2DD4BF',INSTAGRAM:'#C026D3',YOUTUBE:'#FF3B30'};
-const PAL=['#9a8fa0','#8d9d92','#a68f84','#8298a8'];
+const APP_COLORS={TIKTOK:'#36C8CE',INSTAGRAM:'#A78BFA',YOUTUBE:'#F05B62'};
+const PAL=['#E6B655','#68B6D8','#75B58D','#D58A67','#A69BCB','#91A7B5'];
 const appColor=id=>APP_COLORS[String(id).toUpperCase()]||PAL[Math.abs([...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0))%PAL.length];
 const appSwatch=id=>appColor(id);
 let tab='today',S,sig='',lastUpd='',ticks=0,picking=false,installed=[];
@@ -331,17 +334,26 @@ function shell(html){
   root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(document.activeElement)document.activeElement.blur();tab=b.dataset.t;picking=false;qMoreDates=false;refresh();q('main').scrollTop=0});
 }
 function picker(start){
-  return `<div class="pair limit-pair"><label>${t('hours')}<input id="h" type="number" inputmode="numeric" min="0" max="24" value="${start?Math.floor(start/60):''}"></label><label>${t('minutes')}<input id="m" type="number" inputmode="numeric" min="0" max="59" value="${start?start%60:''}"></label></div>
-  <div class="chips">${[30,60,120,180].map(v=>`<button data-v="${v}">${hm(v)}</button>`).join('')}</div>
-  <button class="primary" id="save">${t('save')}</button><p id="err" class="up" role="alert"></p>`;
+  return `<div class="pair limit-pair"><label>${t('hours')}<input id="h" type="number" inputmode="numeric" min="0" max="3" step="1" value="${start?Math.floor(start/60):''}"></label><label>${t('minutes')}<input id="m" type="number" inputmode="numeric" min="0" max="59" step="1" value="${start?start%60:''}"></label></div>
+  <p class="muted small limit-max">${t('limit.max')}</p>
+  <div class="chips">${[30,60,120,180].map(v=>`<button type="button" data-v="${v}">${hm(v)}</button>`).join('')}</div>
+  <button type="button" class="primary" id="save">${t('save')}</button><p id="err" class="up" role="alert"></p>`;
 }
 function bindPicker(){
   const h=q('#h'),m=q('#m');
   root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{h.value=Math.floor(b.dataset.v/60);m.value=b.dataset.v%60});
   q('#save').onclick=()=>{
     const a=Number(h.value||0),b=Number(m.value||0),v=a*60+b;
-    if(!Number.isInteger(v)||a<0||b<0||b>59||v<1||v>1440){q('#err').textContent=t('err.range');return}
-    document.activeElement.blur();Android.setLimit(v);tab='today';root.innerHTML='';refresh();
+    if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||a>3||b<0||b>59||v<1||v>180){
+      q('#err').textContent=t('err.range');
+      h.setAttribute('aria-invalid','true');m.setAttribute('aria-invalid','true');
+      return;
+    }
+    h.removeAttribute('aria-invalid');m.removeAttribute('aria-invalid');
+    document.activeElement.blur();
+    Android.setLimit(v);
+    // Keep the current screen. On first setup, tab already defaults to Today.
+    refresh();
   };
 }
 function langScreen(){
@@ -571,7 +583,7 @@ function settings(){
   <section class="settings-section"><h2>${t('note.h')}</h2><p class="muted small">${t('note.body')}</p><textarea id="note" rows="3" maxlength="140" placeholder="${esc(t('note.ph'))}">${esc(S.note||'')}</textarea><button class="wide primary" id="savenote">${t('note.save')}</button></section>
   <section class="settings-section"><h2>${t('why.h')}</h2><p class="muted small">${t('why.body')}</p>
   <div class="chips two choice-pair"><button data-why="1" ${S.askWhy?'aria-current="true"':''}>${t('why.on')}</button><button data-why="0" ${S.askWhy?'':'aria-current="true"'}>${t('why.off')}</button></div></section>
-  <section class="settings-section"><h2>${t('appcap.h')}</h2><p class="muted small">${t('appcap.body')}</p>${appRows.map(a=>`<div class="row"><span>${esc(a.label)}<br><small class="muted">${t('appcap.used')}: ${hm(Math.floor((a.used||0)/60000))}</small></span><input type="number" min="0" max="1440" value="${a.appLimit||0}" data-applimit-value="${esc(a.id)}" style="width:76px;text-align:center"><button class="primary" data-applimit-save="${esc(a.id)}">${t('appcap.save')}</button></div>`).join('')}<h2>${t('apps.h')}</h2><p class="muted small">${t('apps.body')}</p>
+  <section class="settings-section"><h2>${t('appcap.h')}</h2><p class="muted small">${t('appcap.body')}</p>${appRows.map(a=>`<div class="row"><span>${esc(a.label)}<br><small class="muted">${t('appcap.used')}: ${hm(Math.floor((a.used||0)/60000))}</small></span><input type="number" min="0" max="180" step="1" value="${a.appLimit||0}" data-applimit-value="${esc(a.id)}" style="width:76px;text-align:center"><button class="primary" data-applimit-save="${esc(a.id)}">${t('appcap.save')}</button></div>`).join('')}<h2>${t('apps.h')}</h2><p class="muted small">${t('apps.body')}</p>
   <p class="muted small">${t('apps.fixednote')}</p>
   ${names.map(n=>`<div class="row"><span>${esc(n)}</span>${fixed.has(n)?`<span class="muted small">${t('apps.fixed')}</span>`:`<button data-un="${esc(n)}">${t('apps.remove')}</button>`}</div>`).join('')}
   <button class="wide" id="addapp">${picking?t('apps.close'):t('apps.add')}</button>
@@ -581,7 +593,16 @@ function settings(){
   </section><section class="settings-section"><h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:('v'+S.versionName)})}</p><div id="upd"></div></section>`);
   bindPicker();
   q('#guardrepair').onclick=()=>{Android.restartGuard();setTimeout(()=>refresh(),800)};
-  root.querySelectorAll('[data-applimit-save]').forEach(b=>b.onclick=()=>{const id=b.dataset.applimitSave;const input=[...root.querySelectorAll('[data-applimit-value]')].find(x=>x.dataset.applimitValue===id);const n=Number(input.value);if(!Number.isInteger(n)||n<0||n>1440){input.focus();return}Android.setAppLimit(id,n);refresh()});
+  root.querySelectorAll('[data-applimit-save]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.applimitSave;
+    const input=[...root.querySelectorAll('[data-applimit-value]')].find(x=>x.dataset.applimitValue===id);
+    const n=Number(input.value);
+    if(!Number.isInteger(n)||n<0||n>180){
+      input.setCustomValidity(t('appcap.err'));input.reportValidity();input.focus();return;
+    }
+    input.setCustomValidity('');
+    Android.setAppLimit(id,n);refresh();
+  });
   root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{q('#sets').value=b.dataset.sv});
   const step=d=>{q('#sets').value=Math.max(S.minSets,Math.min(12,(Number(q('#sets').value)||1)+d))};
   q('#smin').onclick=()=>step(-1);q('#splus').onclick=()=>step(1);

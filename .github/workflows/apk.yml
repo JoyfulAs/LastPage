@@ -1,10 +1,10 @@
-name: Build APK
+name: Build QA APK
 on:
   push:
-    branches: ['fix/accessibility-foreground-guard']
+    branches: ['fix/limit']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -19,6 +19,8 @@ jobs:
         with:
           path: ~/lastpage-signing
           key: lastpage-signing-v1-${{ github.ref_name }}
+          restore-keys: |
+            lastpage-signing-v1-fix/accessibility-foreground-guard
       - name: Create or restore signing key
         run: |
           mkdir -p ~/lastpage-signing
@@ -62,8 +64,19 @@ jobs:
           if (!guard.includes('overlayHandoff.shouldSuppress(app, now)') || (guard.split('overlayHandoff.begin(app, SystemClock.elapsedRealtime(), OVERLAY_HANDOFF_GRACE_MS)').length - 1) !== 2 || !guard.includes('removeViewImmediate(oldCover)')) throw new Error('Close/Open handoff must remove the overlay immediately without a redraw');
           const handoff = fs.readFileSync('app/src/main/java/app/lastpage/OverlayHandoff.java', 'utf8');
           if (!handoff.includes('now >= expiresAt') || !handoff.includes('appId.equals(currentAppId)')) throw new Error('Overlay handoff grace period must end on app change or timeout');
-          if (!html.includes("const APP_COLORS={TIKTOK:'#2DD4BF',INSTAGRAM:'#C026D3',YOUTUBE:'#FF3B30'};")) throw new Error('Chart brand colors must remain clearly distinguishable');
+          if (!html.includes("const APP_COLORS={TIKTOK:'#36C8CE',INSTAGRAM:'#A78BFA',YOUTUBE:'#F05B62'};") || !html.includes('--chart-hours:#79A9CC') || !html.includes('--chart-quests:#82B59A')) throw new Error('Graph colors must use the differentiated platform and activity palettes');
           if (!html.includes('Array.from({length:60},(_,i)=>') || !html.includes('.choice-pair>button:not([aria-current])') || !html.includes('.qday:not([aria-current])') || !html.includes('.qtime-grid button:not([aria-current])') || !html.includes('.qtime-minutes{grid-template-columns:repeat(5')) throw new Error('Planner minute or neutral selection styling is missing');
+          const store = fs.readFileSync('app/src/main/java/app/lastpage/Store.java', 'utf8');
+          const rules = fs.readFileSync('app/src/main/java/app/lastpage/Rules.java', 'utf8');
+          if (!rules.includes('MAX_DAILY_LIMIT_MINUTES = 180') || !rules.includes('validDailyLimit')) throw new Error('Three-hour native daily limit is missing');
+          if (!store.includes('Rules.validDailyLimit(minutes)') || !store.includes('Rules.clampDailyLimit(p.getInt("pendingLimit"')) || !store.includes('validQuestArray')) throw new Error('Stored or imported limits are not safely bounded');
+          if (!html.includes('max="3"') || !html.includes('v>180') || !html.includes('max="180"') || html.includes("tab='today';root.innerHTML=''")) throw new Error('Three-hour UI cap or in-place Save Limit behavior is missing');
+          const mainActivity = fs.readFileSync('app/src/main/java/app/lastpage/MainActivity.java', 'utf8');
+          if (!mainActivity.includes('setAllowUniversalAccessFromFileURLs(false)') || !mainActivity.includes('setAllowFileAccessFromFileURLs(false)') || !mainActivity.includes('setBlockNetworkLoads(true)') || !mainActivity.includes('isBundledDocument(request.getUrl())') || !html.includes('Content-Security-Policy')) throw new Error('WebView document boundary hardening is missing');
+          const releases = fs.readFileSync('app/src/main/java/app/lastpage/Releases.java', 'utf8');
+          const updater = fs.readFileSync('app/src/main/java/app/lastpage/Updater.java', 'utf8');
+          if (!releases.includes('validSha256') || !releases.includes('trustedAssetUrl') || !updater.includes('Releases.validSha256(pick.digest)') || !updater.includes('received > 2 * 1024 * 1024')) throw new Error('Updater must require trusted repository assets, SHA-256, and bounded metadata downloads');
+          if (!store.includes('value instanceof Boolean') || !store.includes('validObjectArray') || !store.includes('validLockedBackup') || !store.includes('quest.opt("done") instanceof Boolean')) throw new Error('Backup import type and structure validation is incomplete');
           const text = fs.readFileSync('app/src/main/java/app/lastpage/Texts.java', 'utf8');
           for (const key of ['cover.brand.sub','cover.kicker','why.kicker']) if (!text.includes('"' + key + '"')) throw new Error('Missing localized popup text: ' + key);
           fs.writeFileSync('/tmp/lastpage-webview.js', html.slice(start + 8, end));
@@ -79,20 +92,14 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='63' versionName='0.55'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='64' versionName='0.56'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.55-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.56-QA.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.55-GuardFix-apk
-          path: LastPageLite-v0.55-GuardFix.apk
-      - env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          gh release create "guardfix-63" LastPageLite-v0.55-GuardFix.apk \
-            --title "Last Page Lite v0.55 - Family Share" \
-            --notes "Signed non-debuggable family-share APK. Verified application id app.lastpage.lite.guardfix, versionName 0.55 and versionCode 63. Explicit Close/Open actions remove the blocker window immediately and suppress redraw during the short app handoff; no permission changes. Quest planner dates and times use neutral ordinary borders until selected, when the blue selection border appears. All 60 minute values (02éÝyø§yÓ59) are available in a compact scrollable grid. Chart colors are clearly separated: TikTok teal, Instagram violet, YouTube red. Keeps the existing blocker and permissions, split-screen/picture-in-picture handling, Kufi Arabic, Western numerals, app identity, and signing configuration. AndroidManifest.xml is unchanged." \
-            --target "$GITHUB_SHA"
+          name: LastPageLite-v0.56-QA-apk
+          path: LastPageLite-v0.56-QA.apk

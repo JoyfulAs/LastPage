@@ -6,6 +6,18 @@ public final class Rules {
         "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.zhiliaoapp.musically.go",
         "com.instagram.android", "com.google.android.youtube"};
 
+    /** Hard upper bound for all user-configurable daily usage limits. */
+    public static final int MAX_DAILY_LIMIT_MINUTES = 180;
+
+    public static boolean validDailyLimit(int minutes) {
+        return minutes >= 1 && minutes <= MAX_DAILY_LIMIT_MINUTES;
+    }
+
+    /** Clamp legacy settings and backups safely to the current product limit. */
+    public static int clampDailyLimit(int minutes) {
+        return Math.max(0, Math.min(MAX_DAILY_LIMIT_MINUTES, minutes));
+    }
+
     /**
      * Prefer the event-only accessibility sample when it is from this boot and newer than the
      * latest UsageStats event. The boot offset invalidates persisted samples after a device reboot.

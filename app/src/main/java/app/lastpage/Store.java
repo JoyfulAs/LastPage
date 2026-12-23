@@ -32,19 +32,33 @@ final class Store {
     /** 0 means the user has not chosen a limit yet, so nothing is blocked. */
     int limit() {
         String pendingDay = p.getString("pendingDay", null);
-        if (pendingDay != null && today().compareTo(pendingDay) >= 0) { // a raise chosen yesterday starts today
-            p.edit().putInt("limit", p.getInt("pendingLimit", p.getInt("limit", 0)))
+        int stored = p.getInt("limit", 0);
+        if (pendingDay != null && today().compareTo(pendingDay) >= 0) {
+            stored = Rules.clampDailyLimit(p.getInt("pendingLimit", stored));
+            p.edit().putInt("limit", stored)
                     .remove("pendingDay").remove("pendingLimit").apply();
+        } else {
+            int bounded = Rules.clampDailyLimit(stored);
+            if (bounded != stored) p.edit().putInt("limit", bounded).apply();
+            stored = bounded;
         }
-        return p.getInt("limit", 0);
+        int firstLimit = p.getInt("firstLimit", stored);
+        int boundedFirstLimit = Rules.clampDailyLimit(firstLimit);
+        if (boundedFirstLimit != firstLimit)
+            p.edit().putInt("firstLimit", boundedFirstLimit).apply();
+        return stored;
     }
 
-    int pendingLimit() { limit(); return p.getString("pendingDay", null) == null ? 0 : p.getInt("pendingLimit", 0); }
+    int pendingLimit() {
+        limit();
+        return p.getString("pendingDay", null) == null
+                ? 0 : Rules.clampDailyLimit(p.getInt("pendingLimit", 0));
+    }
 
     /** Lowering applies at once. Raising starts tomorrow, so the limit cannot be stretched in the middle of a day. */
     void setLimit(int minutes) {
         int old = limit();
-        if (minutes < 1 || minutes > 24 * 60) return;
+        if (!Rules.validDailyLimit(minutes)) return;
         if (minutes == old) { p.edit().remove("pendingDay").remove("pendingLimit").apply(); return; } // cancels a waiting raise
         boolean raise = old > 0 && minutes > old;
         SharedPreferences.Editor e = p.edit();
@@ -123,9 +137,16 @@ final class Store {
         return sum;
     }
 
-    int appLimit(String id) { return p.getInt("appLimit." + id, 0); }
+    int appLimit(String id) {
+        if (id == null || id.isEmpty()) return 0;
+        String key = "appLimit." + id;
+        int stored = p.getInt(key, 0);
+        int bounded = Rules.clampDailyLimit(stored);
+        if (bounded != stored) p.edit().putInt(key, bounded).apply();
+        return bounded;
+    }
     void setAppLimit(String id, int minutes) {
-        if (id == null || id.isEmpty() || minutes < 0 || minutes > 1440) return;
+        if (id == null || id.isEmpty() || minutes < 0 || minutes > Rules.MAX_DAILY_LIMIT_MINUTES) return;
         p.edit().putInt("appLimit." + id, minutes).apply();
     }
     boolean appLimitReached(String id) {
@@ -502,7 +523,14 @@ final class Store {
             SharedPreferences.Editor e = p.edit();
             for (Map.Entry<String, Object> entry : staged.entrySet()) {
                 Object v = entry.getValue(); String k = entry.getKey();
-                if (v instanceof Integer) e.putInt(k, (Integer) v);
+                if (v instanceof Integer) {
+                    int n = (Integer) v;
+                    if (k.equals("limit") || k.equals("firstLimit") || k.startsWith("appLimit."))
+                        n = Rules.clampDailyLimit(n);
+                    else if (k.equals("firstCap"))
+                        n = Math.min(n, Rules.maxFirstCapMinutes(Rules.MAX_DAILY_LIMIT_MINUTES));
+                    e.putInt(k, n);
+                }
                 else if (v instanceof Long) e.putLong(k, (Long) v);
                 else if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
                 else if (v instanceof String) e.putString(k, (String) v);
@@ -512,25 +540,88 @@ final class Store {
         } catch (Exception e) { return "invalid"; }
     }
 
-    private static boolean validImportedValue(String key, Object value) {
-        if (value instanceof Integer) {
+    static boolean validImportedValue(String key, Object value) {
+        if (key == null || key.isEmpty() || key.length() > 300 || value == null) return false;
+
+        if (key.equals("limit") || key.equals("firstLimit") || key.startsWith("appLimit.")) {
+            if (!(value instanceof Integer)) return false;
             int n = (Integer) value;
-            if (key.equals("limit") || key.equals("firstLimit")) return n >= 0 && n <= 1440;
-            if (key.equals("sets")) return n >= 1 && n <= 12;
-            if (key.equals("firstCap")) return n >= 0 && n <= 216;
-            if (key.equals("best")) return n >= 0 && n <= 400;
-            if (key.startsWith("qd.") || key.startsWith("why.") || key.startsWith("msg.") || key.startsWith("extra.") || key.startsWith("bonus.")) return n >= 0 && n <= 100_000;
+            return n >= 0 && n <= 1440; // legacy backups are clamped to 3 hours when applied
         }
-        if (value instanceof Long) return (Long) value >= 0;
+        if (key.equals("sets")) return value instanceof Integer && (Integer) value >= 1 && (Integer) value <= 12;
+        if (key.equals("firstCap")) return value instanceof Integer && (Integer) value >= 0 && (Integer) value <= 216;
+        if (key.equals("best")) return value instanceof Integer && (Integer) value >= 0 && (Integer) value <= 400;
+        if (key.startsWith("unlocked.")) return value instanceof Integer && (Integer) value >= 1 && (Integer) value <= 12;
+        if (key.startsWith("qd.") || key.startsWith("why.") || key.startsWith("msg.")
+                || key.startsWith("extra.") || key.startsWith("bonus."))
+            return value instanceof Integer && (Integer) value >= 0 && (Integer) value <= 100_000;
+
+        if (key.startsWith("t.") || key.startsWith("h.") || key.startsWith("first.") || key.startsWith("cap."))
+            return value instanceof Long && (Long) value >= 0;
+        if (key.startsWith("asked.") || key.startsWith("firstDone.") || key.startsWith("notified."))
+            return value instanceof Boolean;
+
         if (value instanceof String) {
             String v = (String) value;
-            if (v.length() > 100_000) return false;
             if (key.equals("lang")) return "en".equals(v) || "ar".equals(v);
             if (key.equals("bedStart") || key.equals("bedEnd")) return Rules.parseHm(v) >= 0;
             if (key.equals("note")) return v.length() <= 140;
-            if (key.equals("locked")) return v.length() <= 20_000;
+            if (key.startsWith("label.")) return v.length() <= 200;
+            if (key.equals("firstDay")) return v.matches("\\d{4}-\\d{2}-\\d{2}");
+            if (key.equals("locked")) return validLockedBackup(v);
+            if (key.equals("changes") || key.equals("events")) return validObjectArray(v, 2_000);
+            if (key.equals("quests")) return validQuestArray(v);
         }
-        return true;
+        if (key.equals("bedOn") || key.equals("askWhy")) return value instanceof Boolean;
+        return false;
+    }
+
+    private static boolean validObjectArray(String json, int maxItems) {
+        try {
+            JSONArray array = new JSONArray(json);
+            if (array.length() > maxItems) return false;
+            for (int i = 0; i < array.length(); i++)
+                if (!(array.get(i) instanceof JSONObject)) return false;
+            return true;
+        } catch (JSONException e) {
+            return false;
+        }
+    }
+
+    private static boolean validLockedBackup(String json) {
+        try {
+            JSONArray array = new JSONArray(json);
+            if (array.length() > 200) return false;
+            for (int i = 0; i < array.length(); i++) {
+                String pkg = array.getString(i);
+                if (pkg.length() > 255 || !pkg.matches("[A-Za-z0-9_.]+")) return false;
+            }
+            return true;
+        } catch (JSONException e) {
+            return false;
+        }
+    }
+
+    private static boolean validQuestArray(String json) {
+        try {
+            JSONArray array = new JSONArray(json);
+            if (array.length() > 1_000) return false;
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject quest = array.getJSONObject(i);
+                String text = quest.optString("text", "");
+                String day = quest.optString("day", "");
+                String time = quest.optString("time", "");
+                if (!(quest.opt("id") instanceof Number) || quest.optLong("id", 0) <= 0
+                        || !(quest.opt("text") instanceof String) || text.isEmpty() || text.length() > 120
+                        || !(quest.opt("day") instanceof String) || !day.matches("\\d{4}-\\d{2}-\\d{2}")
+                        || !(quest.opt("time") instanceof String) || (!time.isEmpty() && Rules.parseHm(time) < 0)
+                        || !(quest.opt("done") instanceof Boolean)
+                        || !(quest.opt("doneAt") instanceof Number) || quest.optLong("doneAt", -1) < 0) return false;
+            }
+            return true;
+        } catch (JSONException e) {
+            return false;
+        }
     }
 
     /** Quests finished per day for the last 14 days, oldest first. */
