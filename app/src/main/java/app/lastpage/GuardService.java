@@ -541,9 +541,16 @@ public class GuardService extends Service {
         if (!store.note().isEmpty()) {
             divider(box, 6, 12, line);
             box.addView(label(Texts.get(store, "cover.note.h"), 11, blue, true, 5));
-            TextView noteText = label("\u201C" + store.note() + "\u201D", 15, Color.WHITE, false, 8);
-            noteText.setTypeface(textTypeface(false, true));
-            box.addView(noteText);
+            LinearLayout noteOutput = new LinearLayout(this);
+            noteOutput.setOrientation(LinearLayout.VERTICAL);
+            noteOutput.setPadding(dp(12), dp(10), dp(12), dp(10));
+            noteOutput.setBackground(shape(0xFF542E34, 8, 0xFF8A535C));
+            TextView noteText = label("\u201C" + store.note() + "\u201D", 15, Color.WHITE, false, 0);
+            noteText.setTypeface(textTypeface(false, false));
+            noteOutput.addView(noteText);
+            LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(-1, -2);
+            noteLp.bottomMargin = dp(8);
+            box.addView(noteOutput, noteLp);
         }
 
         // Current quest: plain text with one clear completion action.
@@ -585,7 +592,7 @@ public class GuardService extends Service {
         }
 
         final boolean[] leaving = {false};
-        box.addView(button(Texts.get(store, "btn.close"), choice, Color.WHITE, blue, v -> {
+        box.addView(button(Texts.get(store, "btn.close"), confirm, Color.WHITE, confirmBorder, v -> {
             if (leaving[0]) return;
             leaving[0] = true;
             if (first) finishFirstSession(app);
@@ -669,7 +676,7 @@ public class GuardService extends Service {
         View current = cover;
         if (current == null) { uncover(); after.run(); return; }
         current.animate().cancel();
-        current.animate().alpha(0f).translationY(-dp(8)).setDuration(150L)
+        current.animate().alpha(0f).translationY(-dp(8)).setDuration(250L)
                 .setInterpolator(new android.view.animation.AccelerateInterpolator())
                 .withEndAction(() -> { uncover(); after.run(); }).start();
     }
