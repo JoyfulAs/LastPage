@@ -28,8 +28,8 @@ final class Store {
     String lang() { return p.getString("lang", "en"); }
     boolean langChosen() { return p.contains("lang"); }
     void setLang(String l) { if ("ar".equals(l) || "en".equals(l)) p.edit().putString("lang", l).apply(); }
-    String englishFont() { String f=p.getString("englishFont","michael"); return "holmes".equals(f)||"stephanie".equals(f)||"michael".equals(f)?f:"michael"; }
-    void setEnglishFont(String f) { if ("holmes".equals(f)||"stephanie".equals(f)||"michael".equals(f)) p.edit().putString("englishFont",f).apply(); }
+    String englishFont() { return "michael"; }
+    void setEnglishFont(String f) { /* English typography is fixed to Michael. */ }
 
     boolean tutorialSeen() { return p.getBoolean("tutorialSeen", false); }
     void markTutorialSeen() { p.edit().putBoolean("tutorialSeen", true).apply(); }
