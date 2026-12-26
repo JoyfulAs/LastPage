@@ -556,8 +556,20 @@ public class GuardService extends Service {
             String time = cur.optString("time");
             box.addView(label(cur.optString("text"), 18, Color.WHITE, true, time.isEmpty() ? 10 : 2));
             if (!time.isEmpty()) box.addView(label(time, 13, blue, false, 8));
-            Button done = button(Texts.get(store, "btn.quest.done"), confirm, Color.WHITE, confirmBorder,
-                    v -> { store.setQuestDone(cur.optLong("id"), true); LastPageWidget.refresh(this); uncover(); });
+            final boolean[] questConfirming = {false};
+            Button done = button(Texts.get(store, "btn.quest.done"), surface, Color.WHITE, line, v -> {
+                if (!questConfirming[0]) {
+                    questConfirming[0] = true;
+                    Button confirmButton = (Button) v;
+                    confirmButton.setText(Texts.get(store, "btn.quest.confirm"));
+                    confirmButton.setTextColor(blue);
+                    confirmButton.setBackground(shape(0xFF273544, 14, blue));
+                    return;
+                }
+                store.setQuestDone(cur.optLong("id"), true);
+                LastPageWidget.refresh(this);
+                uncover();
+            });
             done.setTextSize(13);
             box.addView(done);
             if (quests.size() > 1) {
