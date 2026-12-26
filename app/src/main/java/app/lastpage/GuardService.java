@@ -39,7 +39,7 @@ import android.widget.TextView;
 public class GuardService extends Service {
     private static final String ACTION_MAIN_ACTIVITY_VISIBILITY = "app.lastpage.MAIN_ACTIVITY_VISIBILITY";
     private static final String EXTRA_MAIN_ACTIVITY_VISIBLE = "main_activity_visible";
-    private static final long TICK = 500, USAGE_EVENT_OVERLAP = 60_000L;
+    private static final long TICK = 1_000, USAGE_EVENT_OVERLAP = 60_000L;
     private static final long EXIT_CONFIRM_MS = 1_200L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
@@ -52,7 +52,7 @@ public class GuardService extends Service {
     private boolean mainActivityVisible;
     private View cover;
     private android.os.CountDownTimer waitTimer;
-    private long lastReminderCheck, lastWidget;
+    private long lastReminderCheck, lastWidget, lastHeartbeat;
     private AudioFocusRequest focus;
     private boolean mutedByUs;
     private android.graphics.Typeface kufiTypeface;
@@ -163,7 +163,11 @@ public class GuardService extends Service {
     }
 
     private void check() {
-        getSharedPreferences("guard_health", MODE_PRIVATE).edit().putLong("heartbeat", System.currentTimeMillis()).apply();
+        if (SystemClock.elapsedRealtime() - lastHeartbeat >= 30_000L) {
+            lastHeartbeat = SystemClock.elapsedRealtime();
+            getSharedPreferences("guard_health", MODE_PRIVATE).edit()
+                    .putLong("heartbeat", System.currentTimeMillis()).apply();
+        }
         long now = SystemClock.elapsedRealtime();
         long elapsed = Math.min(now - lastTick, 2 * TICK);
         lastTick = now;
@@ -172,8 +176,8 @@ public class GuardService extends Service {
             stopSelf();
             return;
         }
-        if (now - lastReminderCheck > 10_000) { lastReminderCheck = now; remind(); }
-        if (now - lastWidget > 30_000) { lastWidget = now; LastPageWidget.refresh(this); }
+        if (now - lastReminderCheck > 30_000) { lastReminderCheck = now; remind(); }
+        if (now - lastWidget > 60_000) { lastWidget = now; LastPageWidget.refresh(this); }
         boolean screenOn = getSystemService(PowerManager.class).isInteractive()
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         if (!screenOn) foregroundTracker.clear();
