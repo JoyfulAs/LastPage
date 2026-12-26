@@ -28,6 +28,8 @@ final class Store {
     String lang() { return p.getString("lang", "en"); }
     boolean langChosen() { return p.contains("lang"); }
     void setLang(String l) { if ("ar".equals(l) || "en".equals(l)) p.edit().putString("lang", l).apply(); }
+    String englishFont() { String f=p.getString("englishFont","michael"); return "holmes".equals(f)||"stephanie".equals(f)||"michael".equals(f)?f:"michael"; }
+    void setEnglishFont(String f) { if ("holmes".equals(f)||"stephanie".equals(f)||"michael".equals(f)) p.edit().putString("englishFont",f).apply(); }
 
     boolean tutorialSeen() { return p.getBoolean("tutorialSeen", false); }
     void markTutorialSeen() { p.edit().putBoolean("tutorialSeen", true).apply(); }
@@ -680,7 +682,7 @@ final class Store {
                     .put("firstMax", Rules.maxFirstCapMinutes(limit())).put("first", first)
                     .put("langChosen", langChosen()).put("tutorialSeen", tutorialSeen()).put("firstLimit", p.getInt("firstLimit", 0))
                     .put("bonus", bonus()).put("extras", extras())
-                    .put("sets", sets()).put("minSets", Rules.minSetsToday(usedToday(), sets())).put("unlocked", unlocked()).put("cap", capped() ? cap() : 0).put("spent", totalSpent()).put("lang", lang())
+                    .put("sets", sets()).put("minSets", Rules.minSetsToday(usedToday(), sets())).put("unlocked", unlocked()).put("cap", capped() ? cap() : 0).put("spent", totalSpent()).put("lang", lang()).put("englishFont", englishFont())
                     .put("usage", usage).put("overlay", overlay)
                     .put("apps", apps).put("locked", lockedList)
                     .put("days", days).put("changes", changes()).put("events", events());

@@ -449,8 +449,11 @@ public class GuardService extends Service {
                 // Fall back to the platform Arabic font if the bundled asset cannot be loaded.
             }
         }
-        String family = italic ? "sans-serif" : (bold ? "sans-serif-medium" : "sans-serif");
-        return android.graphics.Typeface.create(family, style);
+        switch (store.englishFont()) {
+            case "holmes": return android.graphics.Typeface.create("serif", bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            case "stephanie": return android.graphics.Typeface.create("cursive", bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            default: return android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD);
+        }
     }
 
     private Button button(String label, int bg, int fg, int stroke, View.OnClickListener click) {
@@ -569,12 +572,14 @@ public class GuardService extends Service {
             }
         }
 
+        final boolean[] leaving = {false};
         box.addView(button(Texts.get(store, "btn.close"), choice, Color.WHITE, blue, v -> {
+            if (leaving[0]) return;
+            leaving[0] = true;
             if (first) finishFirstSession(app);
             overlayHandoff.begin(app, SystemClock.elapsedRealtime(), OVERLAY_HANDOFF_GRACE_MS);
-            uncover();
-            startActivity(new Intent(Intent.ACTION_MAIN)
-                    .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            dismissCoverThen(() -> startActivity(new Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         }));
         if (special == null && !app.equals("YOUTUBE"))
             box.addView(label(Texts.get(store, "msg.locked"), 14, muted, false, 12));
@@ -599,10 +604,11 @@ public class GuardService extends Service {
             box.addView(plus);
         }
         box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? blue : muted, blue, v -> {
+            if (leaving[0]) return;
+            leaving[0] = true;
             if (first) finishActiveFirstSession();
             overlayHandoff.begin(app, SystemClock.elapsedRealtime(), OVERLAY_HANDOFF_GRACE_MS);
-            uncover();
-            startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            dismissCoverThen(() -> startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         }));
 
         android.widget.ScrollView scroll = popupScroll(box, canvas);
@@ -645,6 +651,15 @@ public class GuardService extends Service {
         catch (RuntimeException e) { /* nothing more to do */ }
         mutedByUs = false;
         store.setMutedByUs(false);
+    }
+
+    private void dismissCoverThen(Runnable after) {
+        View current = cover;
+        if (current == null) { uncover(); after.run(); return; }
+        current.animate().cancel();
+        current.animate().alpha(0f).translationY(-dp(8)).setDuration(150L)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                .withEndAction(() -> { uncover(); after.run(); }).start();
     }
 
     private void uncover() {
