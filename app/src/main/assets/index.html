@@ -650,6 +650,7 @@ function today(){
 /* Update only the numbers each second, so buttons are never replaced under a finger. */
 function tick(){
   ticks++;
+  if(tab!=='today'&&!(tab==='stats'&&ticks%5===0))return;
   S=JSON.parse(Android.state());
   if(!S.langChosen||!S.limit||typing())return;
   if(tab==='today'){
