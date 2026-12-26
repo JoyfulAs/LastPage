@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void restartGuard() { GuardService.startIfAllowed(MainActivity.this); }
         @JavascriptInterface public void extend() { store.extend(null); }
         @JavascriptInterface public void setLang(String lang) { store.setLang(lang); }
+        @JavascriptInterface public void setEnglishFont(String font) { store.setEnglishFont(font); }
         @JavascriptInterface public void setSets(int n) { store.setSets(n); }
         @JavascriptInterface public void setBedtime(boolean on, String start, String end) { store.setBedtime(on, start, end); }
         @JavascriptInterface public void startBreak(int hours) { store.startBreak(hours); }

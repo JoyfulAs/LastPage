@@ -357,12 +357,25 @@ public class GuardService extends Service {
         return g;
     }
 
+    private android.graphics.Typeface englishTypeface(boolean bold) {
+        if (!"en".equals(store.lang()))
+            return android.graphics.Typeface.create(bold ? "sans-serif-medium" : "sans-serif", android.graphics.Typeface.NORMAL);
+        switch (store.englishFont()) {
+            case "holmes":
+                return android.graphics.Typeface.create("serif", bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            case "stephanie":
+                return android.graphics.Typeface.create("cursive", bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            default:
+                return android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD);
+        }
+    }
+
     private Button button(String label, int bg, int fg, int stroke, View.OnClickListener click) {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
         b.setTextSize(16);
-        b.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        b.setTypeface(englishTypeface(true));
         b.setTextColor(fg);
         b.setBackground(shape(bg, 14, stroke));
         b.setStateListAnimator(null);
@@ -379,7 +392,7 @@ public class GuardService extends Service {
         t.setTextSize(size);
         t.setTextColor(color);
         t.setGravity(Gravity.START);
-        t.setTypeface(android.graphics.Typeface.create(bold ? "sans-serif-medium" : "sans-serif", android.graphics.Typeface.NORMAL));
+        t.setTypeface(englishTypeface(bold));
         t.setLineSpacing(0, 1.15f);
         t.setPadding(0, 0, 0, dp(bottomDp));
         return t;
@@ -492,8 +505,20 @@ public class GuardService extends Service {
             String time = cur.optString("time");
             card.addView(label(cur.optString("text"), 20, Color.WHITE, true, time.isEmpty() ? 12 : 2));
             if (!time.isEmpty()) card.addView(label(time, 14, blue, false, 8));
-            TextView done = label(Texts.get(store, "btn.quest.done"), 14, blue, true, 12);
-            done.setOnClickListener(v -> { store.setQuestDone(cur.optLong("id"), true); LastPageWidget.refresh(this); uncover(); });
+            final boolean[] questConfirming = {false};
+            Button done = button(Texts.get(store, "btn.quest.done"), surface, Color.WHITE, line, v -> {
+                if (!questConfirming[0]) {
+                    questConfirming[0] = true;
+                    Button confirm = (Button) v;
+                    confirm.setText(Texts.get(store, "btn.quest.confirm"));
+                    confirm.setTextColor(blue);
+                    confirm.setBackground(shape(0xFF273544, 14, blue));
+                    return;
+                }
+                store.setQuestDone(cur.optLong("id"), true);
+                LastPageWidget.refresh(this);
+                uncover();
+            });
             card.addView(done);
             if (quests.size() > 1) {
                 card.addView(label(Texts.get(store, "cover.quest.also"), 12, muted, true, 4));
@@ -506,11 +531,13 @@ public class GuardService extends Service {
         }
         box.addView(card);
 
+        final boolean[] leaving = {false};
         box.addView(button(Texts.get(store, "btn.close"), 0xFF3978F6, Color.WHITE, 0, v -> {
+            if (leaving[0]) return;
+            leaving[0] = true;
             if (first) finishFirstSession(app);
-            uncover();
-            startActivity(new Intent(Intent.ACTION_MAIN)
-                    .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            dismissCoverThen(() -> startActivity(new Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         }));
         if (special == null && !app.equals("YOUTUBE"))
             box.addView(label(Texts.get(store, "msg.locked"), 14, muted, false, 12));
@@ -535,9 +562,10 @@ public class GuardService extends Service {
             box.addView(plus);
         }
         box.addView(button(Texts.get(store, "btn.open"), Color.TRANSPARENT, moreSets ? blue : muted, 0, v -> {
+            if (leaving[0]) return;
+            leaving[0] = true;
             if (first) finishActiveFirstSession();
-            uncover();
-            startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            dismissCoverThen(() -> startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         }));
 
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
@@ -582,6 +610,26 @@ public class GuardService extends Service {
         catch (RuntimeException e) { /* nothing more to do */ }
         mutedByUs = false;
         store.setMutedByUs(false);
+    }
+
+    private void dismissCoverThen(Runnable after) {
+        View current = cover;
+        if (current == null) {
+            uncover();
+            after.run();
+            return;
+        }
+        current.animate().cancel();
+        current.animate()
+                .alpha(0f)
+                .translationY(-dp(8))
+                .setDuration(150L)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                .withEndAction(() -> {
+                    uncover();
+                    after.run();
+                })
+                .start();
     }
 
     private void uncover() {

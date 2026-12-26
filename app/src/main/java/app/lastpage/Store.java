@@ -29,6 +29,15 @@ final class Store {
     boolean langChosen() { return p.contains("lang"); }
     void setLang(String l) { if ("ar".equals(l) || "en".equals(l)) p.edit().putString("lang", l).apply(); }
 
+    String englishFont() {
+        String font = p.getString("englishFont", "michael");
+        return "holmes".equals(font) || "stephanie".equals(font) || "michael".equals(font) ? font : "michael";
+    }
+    void setEnglishFont(String font) {
+        if ("holmes".equals(font) || "stephanie".equals(font) || "michael".equals(font))
+            p.edit().putString("englishFont", font).apply();
+    }
+
     /** 0 means the user has not chosen a limit yet, so nothing is blocked. */
     int limit() {
         String pendingDay = p.getString("pendingDay", null);
@@ -449,7 +458,7 @@ final class Store {
         JSONArray hs = new JSONArray();
         for (long h : hours) hs.put(h);
         return new JSONObject().put("msgLeft", messagesLeft()).put("plusWait", Rules.plusWaitSeconds(extras())).put("pendingLimit", pendingLimit()).put("streak", streak()).put("best", bestStreak())
-                .put("note", note()).put("bedOn", bedOn()).put("bedStart", bedStart()).put("bedEnd", bedEnd())
+                .put("note", note()).put("englishFont", englishFont()).put("bedOn", bedOn()).put("bedStart", bedStart()).put("bedEnd", bedEnd())
                 .put("bedNow", bedtimeNow()).put("breakUntil", breakUntil()).put("breakNow", breakNow())
                 .put("askWhy", askWhy()).put("why", why).put("hours", hs);
     }
@@ -469,7 +478,7 @@ final class Store {
     private static boolean importable(String k) {
         for (String x : new String[]{"t.", "h.", "why.", "asked.", "first.", "firstDone.", "unlocked.", "cap.", "bonus.", "extra.", "msg.", "qd.", "notified.", "label.", "appLimit."})
             if (k.startsWith(x)) return true;
-        return Arrays.asList("limit", "firstLimit", "sets", "firstCap", "lang", "locked", "changes", "events", "quests", "note",
+        return Arrays.asList("limit", "firstLimit", "sets", "firstCap", "lang", "englishFont", "locked", "changes", "events", "quests", "note",
                 "bedOn", "bedStart", "bedEnd", "firstDay", "best", "askWhy").contains(k);
     }
 
@@ -526,6 +535,7 @@ final class Store {
             String v = (String) value;
             if (v.length() > 100_000) return false;
             if (key.equals("lang")) return "en".equals(v) || "ar".equals(v);
+            if (key.equals("englishFont")) return "holmes".equals(v) || "stephanie".equals(v) || "michael".equals(v);
             if (key.equals("bedStart") || key.equals("bedEnd")) return Rules.parseHm(v) >= 0;
             if (key.equals("note")) return v.length() <= 140;
             if (key.equals("locked")) return v.length() <= 20_000;

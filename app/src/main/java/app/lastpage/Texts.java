@@ -30,6 +30,7 @@ final class Texts {
         {"cover.break.body", "Apps are locked until %s.", "التطبيقات مقفلة حتى %s."},
         {"cover.note.h", "PERSONAL NOTE", "ملاحظة شخصية"},
         {"btn.quest.done", "Mark as done", "تحديد كمنجزة"},
+        {"btn.quest.confirm", "Confirm?", "تأكيد؟"},
         {"breath.in", "Breathe in", "شهيق"},
         {"breath.out", "Breathe out", "زفير"},
         {"why.title", "Why are you opening %s?", "لماذا تفتح %s؟"},

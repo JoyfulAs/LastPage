@@ -17,7 +17,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--canva
 button,input,textarea{font:inherit}
 button{appearance:none;min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--wine-border);border-radius:var(--radius-sm);background:var(--wine)!important;color:#eee7e5;font-weight:600;letter-spacing:.005em;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);transition:background-color .14s ease,border-color .14s ease,filter .14s ease,transform .14s ease;-webkit-tap-highlight-color:transparent}
 button:hover:not(:disabled){background:var(--wine-raised)!important}
-button:active:not(:disabled){transform:translateY(1px);filter:brightness(1.04)}
+button:active:not(:disabled){transform:scale(.97);filter:brightness(1.04)}
 button:disabled{opacity:.42;filter:saturate(.45);box-shadow:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 button.primary{min-height:48px;background:var(--wine-raised)!important;border-color:var(--wine-border);color:#f2ecea;font-size:15px;font-weight:700}
@@ -53,6 +53,34 @@ p{margin:0 0 10px;line-height:1.55}.muted{color:var(--muted)}.small{font-size:12
 .pair.limit-pair{direction:ltr;align-items:stretch}.pair.limit-pair label{display:flex;flex-direction:column;gap:6px}
 html[dir=rtl] .pair.limit-pair label{direction:rtl;text-align:right}html[dir=ltr] .pair.limit-pair label{direction:ltr;text-align:left}
 .pair.limit-pair input{font-variant-numeric:tabular-nums;direction:ltr}
+.bed-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}
+.bed-times label{display:flex;min-width:0;flex-direction:column;gap:6px;color:var(--muted);font-size:12px;font-weight:650}
+.bed-time-button{display:flex;min-width:0;min-height:60px;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:8px 12px!important;border:1px solid var(--line-strong)!important;border-radius:12px;background:var(--surface-raised)!important;color:var(--ink);text-align:start}
+.bed-time-button:disabled{opacity:.55}
+.bed-time-value{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;direction:ltr}
+.bed-time-hint{font-size:10px;color:var(--muted);font-weight:500}
+.bed-picker{margin:10px 0 12px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-inset)}
+.bed-picker[hidden]{display:none!important}
+.bed-picker-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:var(--muted);font-size:12px}
+.bed-picker-head strong{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums;direction:ltr}
+.bed-picker-groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.bed-picker-label{margin-bottom:7px;color:var(--muted);font-size:11px;font-weight:700}
+.bed-picker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.bed-picker-grid button{min-width:0;min-height:38px;padding:5px 1px;font-size:12px;font-variant-numeric:tabular-nums}
+.bed-picker-grid button[aria-current]{border-color:#91a2b5!important;background:#4a3940!important;box-shadow:inset 0 0 0 1px rgba(145,162,181,.12)}
+.bed-picker-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.bed-picker-actions button{min-height:40px;padding:7px 5px;font-size:12px}
+.font-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.font-choice{display:flex;min-width:0;min-height:70px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:8px!important;border:1px solid var(--line)!important;border-radius:11px;background:var(--surface-raised)!important;color:var(--ink);text-align:start}
+.font-choice[aria-current]{border-color:var(--blue)!important;background:var(--blue-wash)!important;box-shadow:inset 0 0 0 1px rgba(145,162,181,.12)}
+.font-sample{font-size:18px;line-height:1.1}
+.font-caption{color:var(--muted);font-size:9.5px;font-weight:500;line-height:1.2}
+.font-choice[data-font-style=holmes] .font-sample{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:.025em}
+.font-choice[data-font-style=stephanie] .font-sample{font-family:cursive;font-style:italic;font-weight:600}
+.font-choice[data-font-style=michael] .font-sample{font-family:Georgia,'Times New Roman',serif;font-weight:900;letter-spacing:-.035em}
+html[lang=en][data-english-font=holmes] h1,html[lang=en][data-english-font=holmes] h2,html[lang=en][data-english-font=holmes] .big,html[lang=en][data-english-font=holmes] .q-progress-total,html[lang=en][data-english-font=holmes] .qtime-value,html[lang=en][data-english-font=holmes] .bed-time-value{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:.015em}
+html[lang=en][data-english-font=stephanie] h1,html[lang=en][data-english-font=stephanie] h2,html[lang=en][data-english-font=stephanie] .big,html[lang=en][data-english-font=stephanie] .q-progress-total,html[lang=en][data-english-font=stephanie] .qtime-value,html[lang=en][data-english-font=stephanie] .bed-time-value{font-family:cursive;font-style:italic;font-weight:600;letter-spacing:0}
+html[lang=en][data-english-font=michael] h1,html[lang=en][data-english-font=michael] h2,html[lang=en][data-english-font=michael] .big,html[lang=en][data-english-font=michael] .q-progress-total,html[lang=en][data-english-font=michael] .qtime-value,html[lang=en][data-english-font=michael] .bed-time-value{font-family:Georgia,'Times New Roman',serif;font-weight:900;letter-spacing:-.035em}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 16px}
 .chips.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
 .chips.three{grid-template-columns:repeat(3,minmax(0,1fr));direction:ltr}
@@ -73,7 +101,9 @@ nav{display:grid;flex:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px
 nav button{min-width:0;min-height:48px;padding:8px 3px;border:1px solid transparent;border-radius:10px;background:#211c21!important;color:var(--muted);font-size:11.5px;font-weight:550;letter-spacing:0;box-shadow:none;white-space:nowrap}
 nav button[aria-current]{border-color:#46576a;background:#242932!important;color:var(--ink);box-shadow:inset 0 1px 0 rgba(145,162,181,.08);font-weight:700}
 .q{justify-content:flex-start}.q .qt{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}.qd .qt{text-decoration:line-through;color:var(--subtle)}
-.qc{flex:none;width:34px;min-height:34px;padding:0;border:1.5px solid var(--blue);border-radius:50%;background:#352a30!important;color:#fff}
+.qc{display:flex;flex:none;align-items:center;justify-content:center;width:48px;min-width:48px;min-height:48px;padding:0;border:1.5px solid var(--blue);border-radius:50%;background:#352a30!important;color:#fff}
+.qc svg{display:block;width:21px;height:21px}
+.qc-confirm{width:auto;min-width:104px;padding:0 12px;border-radius:999px;background:var(--blue-wash)!important;color:var(--ink);font-size:12px}
 .qd .qc{background:#435045!important;border-color:#778b7a;color:#eef0eb}
 .qx{flex:none;min-height:34px!important;padding:0 8px!important;border-color:#65484e;background:#3d2a30!important;color:#d9cacc;font-size:21px!important;line-height:1}
 .q-planner{margin:14px 0 20px;padding:15px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
@@ -215,12 +245,14 @@ ar:{
 'ev.row.plus':'إضافة 5 دقائق','ev.row.msg':'عرض الرسائل','ev.row.set':'بدء المجموعة {n}','ev.row.sets':'المجموعات من {a} إلى {b}','ev.inapp':'داخل Last Page',
 'ev.extra':'أُضيف {x} في ذلك اليوم','ev.pass':'تصريح 3 دقائق','ev.none':'لا توجد سجلات.','hist.every':'كل تغييرات الحد','hist.nochange':'لم يتم تغيير الحد بعد.'
 }};
+Object.assign(LANGS.en,{'font.h':'English type style','font.body':'Choose a lettering style for English headings.','font.holmes':'Holmes','font.stephanie':'Stephanie','font.michael':'Michael','font.holmes.desc':'Classic serif','font.stephanie.desc':'Signature script','font.michael.desc':'Bold serif'});
 Object.assign(LANGS.en,{'lang.pick':'Choose your language','lang.h':'Language','lang.en':'English','lang.ar':'العربية',
 'apps.fixed':'Required','apps.fixednote':'TikTok, Instagram and YouTube are always locked and cannot be removed.',
 'first.h':'First session of the day','first.body':'The first session in each of TikTok, Instagram and YouTube each day ends after the time you set. It must be below 15% of your daily limit ({limit}).',
 'first.label':'Minutes (0 = off)','first.max':'Maximum: {max} min','first.save':'Save','first.small':'The daily limit is too low for a first-session limit.',
 'first.err':'Enter a whole number from 0 to {max}.','first.ready':'Ready ({m})','first.left':'{t} left','first.used':'Used','first.now':'Current: {m}','first.off':'Current: off',
 'ev.firstchg':'First-session limit changes','ev.row.first':'First-session limit {a} to {b} min'});
+Object.assign(LANGS.ar,{'font.h':'نمط الخط الإنجليزي','font.body':'اختر أسلوبًا لعناوين التطبيق باللغة الإنجليزية.','font.holmes':'Holmes','font.stephanie':'Stephanie','font.michael':'Michael','font.holmes.desc':'سيريف كلاسيكي','font.stephanie.desc':'خط توقيع','font.michael.desc':'سيريف عريض'});
 Object.assign(LANGS.ar,{'lang.pick':'اختر لغتك','lang.h':'اللغة','lang.en':'English','lang.ar':'العربية',
 'apps.fixed':'إلزامي','apps.fixednote':'تيك توك وإنستغرام ويوتيوب مقفلة دائمًا ولا يمكن إزالتها.',
 'first.h':'أول جلسة في اليوم','first.body':'تنتهي أول جلسة في كل من تيك توك وإنستغرام ويوتيوب كل يوم بعد المدة التي تحدّدها. ويجب أن تكون أقل من 15% من حدّك اليومي ({limit}).',
@@ -234,8 +266,8 @@ Object.assign(LANGS.ar,{'nav.quests':'المهام','q.h':'المهام','q.body
 'q.ph':'المهمة','q.tomorrow':'غدًا','q.today':'اليوم','q.time':'الوقت (اختياري)','q.add':'إضافة','q.empty':'لا توجد مهام.','q.current':'المهمة الحالية','q.currentn':'المهام الحالية',
 'q.none':'لا توجد مهام مفتوحة لليوم.','q.sec.today':'اليوم','q.sec.tomorrow':'غدًا','q.sec.earlier':'متأخرة','q.done':'تحديد كمنجزة','q.undo':'إلغاء الإنجاز','q.del':'حذف','q.notime':'أي وقت','q.len':'أدخل المهمة.'});
 
-Object.assign(LANGS.en,{'q.date':'Choose a day','q.moreDates':'More dates','q.lessDates':'Fewer dates','q.planAhead':'Plan ahead · up to 30 days','q.chooseTime':'Choose time','q.anyTime':'Any time','q.pickTime':'Choose an hour, then choose the minutes.','q.hour':'Hour','q.minute':'Minute','q.useTime':'Use selected time','q.clearTime':'No time','q.doneChart':'Quests completed','q.chartSub':'Completed each day · last 7 days','q.noDone':'No quests completed yet','q.upcoming':'Upcoming quests'});
-Object.assign(LANGS.ar,{'q.date':'اختر اليوم','q.moreDates':'مواعيد أخرى','q.lessDates':'عرض أقل','q.planAhead':'خطّط مسبقًا · حتى 30 يومًا','q.chooseTime':'اختيار الوقت','q.anyTime':'أي وقت','q.pickTime':'اختر الساعة، ثم اختر الدقائق.','q.hour':'الساعة','q.minute':'الدقائق','q.useTime':'اعتماد الوقت المحدد','q.clearTime':'بلا وقت محدد','q.doneChart':'المهام المنجزة','q.chartSub':'الإنجاز اليومي · آخر 7 أيام','q.noDone':'لم تُنجز أي مهمة بعد','q.upcoming':'المهام القادمة'});
+Object.assign(LANGS.en,{'q.confirm':'Confirm?','q.date':'Choose a day','q.moreDates':'More dates','q.lessDates':'Fewer dates','q.planAhead':'Plan ahead · up to 30 days','q.chooseTime':'Choose time','q.anyTime':'Any time','q.pickTime':'Choose an hour, then choose the minutes.','q.hour':'Hour','q.minute':'Minute','q.useTime':'Use selected time','q.clearTime':'No time','q.doneChart':'Quests completed','q.chartSub':'Completed each day · last 7 days','q.noDone':'No quests completed yet','q.upcoming':'Upcoming quests'});
+Object.assign(LANGS.ar,{'q.confirm':'تأكيد؟','q.date':'اختر اليوم','q.moreDates':'مواعيد أخرى','q.lessDates':'عرض أقل','q.planAhead':'خطّط مسبقًا · حتى 30 يومًا','q.chooseTime':'اختيار الوقت','q.anyTime':'أي وقت','q.pickTime':'اختر الساعة، ثم اختر الدقائق.','q.hour':'الساعة','q.minute':'الدقائق','q.useTime':'اعتماد الوقت المحدد','q.clearTime':'بلا وقت محدد','q.doneChart':'المهام المنجزة','q.chartSub':'الإنجاز اليومي · آخر 7 أيام','q.noDone':'لم تُنجز أي مهمة بعد','q.upcoming':'المهام القادمة'});
 Object.assign(LANGS.en,{'guard.h':'Protection health','guard.ok':'Protection is responding.','guard.stale':'Protection has not checked in recently.','guard.need':'Enable both permissions to turn protection on.','guard.repair':'Restart protection','appcap.h':'Per-app limits','appcap.body':'Optional daily caps for each app. Set 0 to use only the shared daily limit.','appcap.save':'Save','appcap.used':'Used today'});
 Object.assign(LANGS.ar,{'guard.h':'حالة الحماية','guard.ok':'الحماية تعمل وتستجيب.','guard.stale':'لم ترسل الحماية إشارة حديثة.','guard.need':'فعّل الإذنين لتشغيل الحماية.','guard.repair':'إعادة تشغيل الحماية','appcap.h':'حدود كل تطبيق','appcap.body':'حدود يومية اختيارية لكل تطبيق. اجعلها 0 لاستخدام الحد اليومي المشترك فقط.','appcap.save':'حفظ','appcap.used':'المستخدم اليوم'});
 
@@ -244,7 +276,7 @@ Object.assign(LANGS.ar,{'week.insight.less':'انخفض وقتك الإجمال�
 Object.assign(LANGS.en,{'to':'to','sets.raiseonly':'The number of sets can only be raised today (minimum {n}). It can be lowered again tomorrow.','week.h':'Last 7 days','week.total':'Total time','week.avg':'Daily average','week.within':'Days within your limit','week.saved':'Time below limit','week.top':'Most used app','week.quests':'Quests completed','week.vs':'Change from previous week','week.less':'{p}% lower','week.more':'{p}% higher','week.same':'No significant change','week.nodata':'Not enough data yet.','plus.wait':'Wait {s}s...','notif.hint':'Quest reminders need notifications. Allow them if Android asks.'});
 Object.assign(LANGS.ar,{'to':'إلى','sets.raiseonly':'لا يمكن إلا زيادة عدد المجموعات اليوم (الحد الأدنى {n}). يمكنك تقليله غدًا.','week.h':'آخر 7 أيام','week.total':'إجمالي الوقت','week.avg':'المتوسط اليومي','week.within':'أيام ضمن حدّك','week.saved':'الوقت دون الحد','week.top':'التطبيق الأكثر استخدامًا','week.quests':'المهام المنجزة','week.vs':'التغيّر عن الأسبوع السابق','week.less':'أقل بنسبة {p}%','week.more':'أعلى بنسبة {p}%','week.same':'لا تغيّر ملحوظ','week.nodata':'لا توجد بيانات كافية بعد.','plus.wait':'انتظر {s} ث...','notif.hint':'تذكيرات المهام تحتاج إلى الإشعارات. اسمح بها إذا سأل أندرويد.'});
 Object.assign(LANGS.en,{
-'bed.h':'Bedtime lock','bed.body':'Blocks all locked apps between two times each night. Settings cannot be changed while the lock is active.','bed.start':'From','bed.end':'Until','bed.on':'On','bed.off':'Off','bed.save':'Save','bed.locked':'The lock is active, so these settings cannot be changed until it ends.',
+'bed.h':'Bedtime lock','bed.tap':'Tap to choose','bed.hour':'Hour','bed.minute':'Minute','bed.apply':'Use time','bed.cancel':'Cancel','bed.same':'Start and end times must be different.','bed.body':'Blocks all locked apps between two times each night. Settings cannot be changed while the lock is active.','bed.start':'From','bed.end':'Until','bed.on':'On','bed.off':'Off','bed.save':'Save','bed.locked':'The lock is active, so these settings cannot be changed until it ends.',
 'brk.h':'Break','brk.body':'Blocks all locked apps for the chosen time. A break cannot be cancelled.','brk.confirm':'Tap again to confirm','brk.active':'Break active until {t}.',
 'note.h':'Personal note','note.body':'Displayed on the block screen.','note.ph':'Why are you limiting your scrolling?','note.save':'Save',
 'why.h':'Reason prompt','why.body':'On the first opening of each app each day, Last Page asks why you opened it. Answers are used for statistics only.','why.on':'On','why.off':'Off',
@@ -253,7 +285,7 @@ Object.assign(LANGS.en,{
 'hrs.h':'Usage by hour','hrs.peak':'Peak hour: {a}:00 to {b}:00 (last 7 days)','whyc.h':'Reasons for opening apps','why.bored':'Bored','why.stressed':'Stressed','why.notification':'Notification','why.habit':'Habit',
 'today.bed':'Bedtime lock active until {t}.','ev.row.bed':'Bedtime lock {a} to {b}','ev.row.bedoff':'Bedtime lock turned off','ev.row.break':'Break, {h}h','ev.bed':'Bedtime changes','ev.break':'Breaks'});
 Object.assign(LANGS.ar,{
-'bed.h':'قفل وقت النوم','bed.body':'يحجب كل التطبيقات المقفلة بين وقتين كل ليلة. لا يمكن تعديل الإعدادات أثناء فترة القفل.','bed.start':'من','bed.end':'إلى','bed.on':'تشغيل','bed.off':'إيقاف','bed.save':'حفظ','bed.locked':'القفل نشط الآن، لذلك لا يمكن تغيير هذه الإعدادات حتى ينتهي.',
+'bed.h':'قفل وقت النوم','bed.tap':'اضغط لاختيار الوقت','bed.hour':'الساعة','bed.minute':'الدقائق','bed.apply':'اعتماد الوقت','bed.cancel':'إلغاء','bed.same':'يجب أن يختلف وقت البداية عن وقت النهاية.','bed.body':'يحجب كل التطبيقات المقفلة بين وقتين كل ليلة. لا يمكن تعديل الإعدادات أثناء فترة القفل.','bed.start':'من','bed.end':'إلى','bed.on':'تشغيل','bed.off':'إيقاف','bed.save':'حفظ','bed.locked':'القفل نشط الآن، لذلك لا يمكن تغيير هذه الإعدادات حتى ينتهي.',
 'brk.h':'استراحة','brk.body':'يحجب كل التطبيقات المقفلة للمدة المحددة. لا يمكن إلغاء الاستراحة.','brk.confirm':'اضغط مرة أخرى للتأكيد','brk.active':'الاستراحة مفعّلة حتى {t}.',
 'note.h':'ملاحظة شخصية','note.body':'تظهر على شاشة الحجب.','note.ph':'لماذا تحدّ من التصفح؟','note.save':'حفظ',
 'why.h':'سؤال السبب','why.body':'عند أول فتح لكل تطبيق في اليوم يسأل Last Page عن السبب. تُستخدم الإجابات في الإحصاءات فقط.','why.on':'تشغيل','why.off':'إيقاف',
@@ -275,7 +307,7 @@ const ver=n=>'v0.'+String(n).padStart(2,'0');
 const sum=d=>Object.values(d.t).reduce((a,b)=>a+b,0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const typing=()=>document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName);
-let bedSel=null,brkAsk=0;
+let bedSel=null,brkAsk=0,bedStartDraft=null,bedEndDraft=null,bedTarget='',bedHour=23,bedMinute=0,qConfirmId=null;
 const FORMS={en:{sets:['set','sets'],days:['day','days'],times:['time','times'],changes:['change','changes']},
  ar:{sets:['مجموعة واحدة','مجموعتان','مجموعات','مجموعة'],days:['يوم واحد','يومان','أيام','يومًا'],times:['مرة واحدة','مرتين','مرات','مرة'],changes:['تغيير واحد','تغييران','تغييرات','تغييرًا']}};
 const plural=(kind,n)=>{const f=FORMS[lang][kind];if(lang==='ar')return n===1?f[0]:n===2?f[1]:n+' '+(n<=10?f[2]:f[3]);return n+' '+(n===1?f[0]:f[1])};
@@ -288,7 +320,7 @@ const isOver=()=>used()>=budget();
 const moreSets=()=>!S.spent&&(S.unlocked<S.sets||S.cap>0);
 const signature=()=>[S.limit,S.bonus,S.extras,S.usage,S.overlay,S.sets,S.unlocked,S.cap,S.spent,S.streak,S.bedNow,S.bedOn,S.breakNow,S.pendingLimit,S.askWhy,S.apps.length,S.locked.length,S.firstCap,S.langChosen,(S.quests||[]).map(x=>x.id+(x.done?'d':'o')).join(''),isOver()].join();
 const labelOf=id=>{const a=S.apps.find(x=>x.id===id);return a?a.label:''};
-function applyLang(){lang=S.lang==='ar'?'ar':'en';document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.lang=lang}
+function applyLang(){lang=S.lang==='ar'?'ar':'en';document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.lang=lang;document.documentElement.dataset.englishFont=['holmes','stephanie','michael'].includes(S.englishFont)?S.englishFont:'michael'}
 const dateText=ms=>new Date(ms).toLocaleString(lang==='ar'?'ar-EG-u-nu-latn':undefined);
 
 function render(){if(!S.langChosen)langScreen();else if(!S.limit)onboard();else({today,stats,quests,settings,history})[tab]()}
@@ -341,7 +373,11 @@ function onboard(){
 /* ---------- Quests ---------- */
 const qSort=(a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99');
 const qOpenToday=()=>(S.quests||[]).filter(x=>!x.done&&x.day<=S.today).sort(qSort);
-function qRow(x){return `<div class="row q ${x.done?'qd':''}"><button class="qc" data-qd="${x.id}" data-v="${x.done?0:1}" aria-label="${esc(t(x.done?'q.undo':'q.done'))}">${x.done?'✓':''}</button><span class="qt">${esc(x.text)}${x.time?`<br><span class="muted small">${esc(x.time)}</span>`:''}</span><button class="qx" data-qx="${x.id}" aria-label="${esc(t('q.del'))}">×</button></div>`}
+const qDoneIcon='<svg class="qc-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.4 12.4l3 3.1 6.4-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function qRow(x){
+ const waiting=!x.done&&qConfirmId===String(x.id),label=x.done?'q.undo':waiting?'q.confirm':'q.done';
+ return '<div class="row q '+(x.done?'qd':'')+'"><button type="button" class="qc '+(waiting?'qc-confirm':'')+'" data-qd="'+x.id+'" data-v="'+(x.done?0:1)+'" aria-label="'+esc(t(label))+'">'+(x.done?qDoneIcon:waiting?esc(t('q.confirm')):'')+'</button><span class="qt">'+esc(x.text)+(x.time?'<br><span class="muted small">'+esc(x.time)+'</span>':'')+'</span><button type="button" class="qx" data-qx="'+x.id+'" aria-label="'+esc(t('q.del'))+'">×</button></div>';
+}
 let qDay=1,qMoreDates=false,qTime='',qTimeOpen=false,qHour=9,qMinute=0;
 function qDateObject(offset){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d}
 function qDateParts(offset){const d=qDateObject(offset),locale=lang==='ar'?'ar-EG':'en-US';return{weekday:d.toLocaleDateString(locale,{weekday:'short'}),date:d.toLocaleDateString(locale,{day:'numeric',month:'numeric'})}}
@@ -390,8 +426,8 @@ function quests(){
  q('#qtime-apply').onclick=()=>{qTime=pad2(qHour)+':'+pad2(qMinute);qTimeOpen=false;paintQuestTime()};
  q('#qadd').onclick=()=>{const v=q('#qt').value.trim();if(!v){q('#qerr').textContent=t('q.len');q('#qt').focus();return}document.activeElement.blur();Android.addQuest(v,qDay,qTime);if(qTime&&Android.askNotifications)Android.askNotifications();refresh()};
  q('#qt').onkeydown=e=>{if(e.key==='Enter')q('#qadd').click()};
- root.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{Android.doneQuest(b.dataset.qd,b.dataset.v==='1');refresh()});
- root.querySelectorAll('[data-qx]').forEach(b=>b.onclick=()=>{Android.removeQuest(b.dataset.qx);refresh()});
+ root.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{const id=String(b.dataset.qd),markDone=b.dataset.v==='1';if(markDone&&qConfirmId!==id){qConfirmId=id;refresh();return}qConfirmId=null;Android.doneQuest(id,markDone);refresh()});
+ root.querySelectorAll('[data-qx]').forEach(b=>b.onclick=()=>{if(qConfirmId===String(b.dataset.qx))qConfirmId=null;Android.removeQuest(b.dataset.qx);refresh()});
 }
 
 /* ---------- Today ---------- */
@@ -526,7 +562,36 @@ function renderPicks(){
   box.innerHTML=list.length?list.map(a=>`<button class="pick" data-pk="${esc(a.pkg)}" data-lb="${esc(a.label)}">${esc(a.label)}</button>`).join(''):`<p class="muted">${t('apps.none')}</p>`;
   box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{Android.lock(b.dataset.pk,b.dataset.lb);picking=false;refresh()});
 }
+
+function bedPickerMarkup(){
+ const hours=Array.from({length:24},(_,i)=>'<button type="button" data-bed-hour="'+i+'">'+pad2(i)+'</button>').join('');
+ const minutes=Array.from({length:12},(_,i)=>{const v=i*5;return '<button type="button" data-bed-minute="'+v+'">'+pad2(v)+'</button>'}).join('');
+ return '<section class="bed-picker" id="bed-picker" hidden><div class="bed-picker-head"><span id="bed-picker-title"></span><strong id="bed-picker-value">23:00</strong></div><div class="bed-picker-groups"><div><div class="bed-picker-label">'+t('bed.hour')+'</div><div class="bed-picker-grid">'+hours+'</div></div><div><div class="bed-picker-label">'+t('bed.minute')+'</div><div class="bed-picker-grid">'+minutes+'</div></div></div><div class="bed-picker-actions"><button type="button" id="bed-picker-cancel">'+t('bed.cancel')+'</button><button type="button" class="primary" id="bed-picker-apply">'+t('bed.apply')+'</button></div></section>';
+}
+function paintBedPicker(){
+ const panel=q('#bed-picker');if(!panel)return;
+ panel.hidden=!bedTarget;
+ const value=pad2(bedHour)+':'+pad2(bedMinute);
+ if(q('#bed-picker-title'))q('#bed-picker-title').textContent=bedTarget==='start'?t('bed.start'):t('bed.end');
+ if(q('#bed-picker-value'))q('#bed-picker-value').textContent=value;
+ root.querySelectorAll('[data-bed-hour]').forEach(b=>b.toggleAttribute('aria-current',Number(b.dataset.bedHour)===bedHour));
+ root.querySelectorAll('[data-bed-minute]').forEach(b=>b.toggleAttribute('aria-current',Number(b.dataset.bedMinute)===bedMinute));
+ if(q('#bed-start-pick'))q('#bed-start-pick').setAttribute('aria-expanded',String(bedTarget==='start'));
+ if(q('#bed-end-pick'))q('#bed-end-pick').setAttribute('aria-expanded',String(bedTarget==='end'));
+}
+function openBedPicker(target){
+ if(bedTarget===target){bedTarget='';paintBedPicker();return}
+ bedTarget=target;
+ const current=target==='start'?bedStartDraft:bedEndDraft;
+ const parts=String(current||'23:00').split(':').map(Number);
+ bedHour=Number.isFinite(parts[0])?parts[0]:23;
+ bedMinute=Number.isFinite(parts[1])?parts[1]:0;
+ paintBedPicker();
+}
+
 function settings(){
+  if(bedStartDraft===null)bedStartDraft=S.bedStart||'23:00';
+  if(bedEndDraft===null)bedEndDraft=S.bedEnd||'06:00';
   const fixed=new Set(S.apps.filter(a=>a.fixed).map(a=>a.label));
   const names=[];S.locked.forEach(a=>{if(!names.includes(a.label))names.push(a.label)});
   const appRows=[];S.locked.forEach(a=>{if(!appRows.some(x=>x.id===a.id))appRows.push(a)});
@@ -541,10 +606,14 @@ function settings(){
   ${S.firstMax<1?`<p class="muted small">${t('first.small')}</p>`:`<div class="pair"><label>${t('first.label')}<input id="fc" type="number" inputmode="numeric" min="0" max="${S.firstMax}" value="${S.firstCap}"></label></div>
   <p class="muted small">${t('first.max',{max:S.firstMax})}. ${S.firstCap?t('first.now',{m:hm(S.firstCap)}):t('first.off')}</p>
   <button class="wide" id="savefc">${t('first.save')}</button><p id="ferr" class="up" role="alert"></p>`}
-  <h2>${t('bed.h')}</h2><p class="muted small">${t('bed.body')}</p>
-  <div class="chips two choice-pair"><button data-bed="1" ${S.bedNow?'disabled':''}>${t('bed.on')}</button><button data-bed="0" ${S.bedNow?'disabled':''}>${t('bed.off')}</button></div>
-  <div class="pair limit-pair"><label>${t('bed.start')}<input id="bs" type="time" value="${S.bedStart}" ${S.bedNow?'disabled':''}></label><label>${t('bed.end')}<input id="be" type="time" value="${S.bedEnd}" ${S.bedNow?'disabled':''}></label></div>
-  ${S.bedNow?`<p class="muted small">${t('bed.locked')}</p>`:`<button class="wide" id="savebed">${t('bed.save')}</button>`}
+  <h2>\${t('bed.h')}</h2><p class="muted small">\${t('bed.body')}</p>
+  <div class="chips two choice-pair"><button data-bed="1" \${S.bedNow?'disabled':''}>\${t('bed.on')}</button><button data-bed="0" \${S.bedNow?'disabled':''}>\${t('bed.off')}</button></div>
+  <div class="bed-times">
+    <label>\${t('bed.start')}<button type="button" class="bed-time-button" id="bed-start-pick" aria-expanded="false" \${S.bedNow?'disabled':''}><strong class="bed-time-value" id="bed-start-value">\${esc(bedStartDraft)}</strong><small class="bed-time-hint">\${t('bed.tap')}</small></button></label>
+    <label>\${t('bed.end')}<button type="button" class="bed-time-button" id="bed-end-pick" aria-expanded="false" \${S.bedNow?'disabled':''}><strong class="bed-time-value" id="bed-end-value">\${esc(bedEndDraft)}</strong><small class="bed-time-hint">\${t('bed.tap')}</small></button></label>
+  </div>
+  \${bedPickerMarkup()}<p id="bed-err" class="up small bed-error" role="alert"></p>
+  \${S.bedNow?'<p class="muted small">'+t('bed.locked')+'</p>':'<button class="wide" id="savebed">'+t('bed.save')+'</button>'}
   <h2>${t('brk.h')}</h2><p class="muted small">${t('brk.body')}</p>${S.breakNow?`<p>${t('brk.active',{t:clock(S.breakUntil)})}</p>`:''}
   <div class="chips three">${[1,3,8].map(h=>`<button data-brk="${h}">${brkAsk===h?t('brk.confirm'):h+t('u.h')}</button>`).join('')}</div>
   <h2>${t('note.h')}</h2><p class="muted small">${t('note.body')}</p><textarea id="note" rows="3" maxlength="140" placeholder="${esc(t('note.ph'))}">${esc(S.note||'')}</textarea><button class="wide" id="savenote" style="margin-top:10px">${t('note.save')}</button>
@@ -555,6 +624,8 @@ function settings(){
   ${names.map(n=>`<div class="row"><span>${esc(n)}</span>${fixed.has(n)?`<span class="muted small">${t('apps.fixed')}</span>`:`<button data-un="${esc(n)}">${t('apps.remove')}</button>`}</div>`).join('')}
   <button class="wide" id="addapp" style="margin-top:12px">${picking?t('apps.close'):t('apps.add')}</button>
   ${picking?`<input id="q" type="text" placeholder="${esc(t('apps.search'))}" aria-label="${esc(t('apps.search'))}"><div id="pl"></div>`:''}
+  <h2>\${t('font.h')}</h2><p class="muted small">\${t('font.body')}</p>
+  <div class="font-choices">\${['holmes','stephanie','michael'].map(style=>'<button type="button" class="font-choice" data-font-style="'+style+'" '+(S.englishFont===style?'aria-current="true"':'')+'><span class="font-sample">'+t('font.'+style)+'</span><small class="font-caption">'+t('font.'+style+'.desc')+'</small></button>').join('')}</div>
   <h2>${t('lang.h')}</h2><div class="chips two choice-pair">${['en','ar'].map(l=>`<button data-lg="${l}" ${lang===l?'aria-current="true" class="primary"':''}>${t('lang.'+l)}</button>`).join('')}</div>
   <h2>${t('bk.h')}</h2><p class="muted small">${t('bk.body')}</p><button class="wide" id="bkexp">${t('bk.export')}</button><div id="bkout"></div>
   <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:('v'+S.versionName)})}</p><div id="upd"></div>`);
@@ -568,9 +639,21 @@ function settings(){
   root.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{Android.setLang(b.dataset.lg);refresh()});
   if(bedSel===null)bedSel=!!S.bedOn;
   const paintBed=()=>root.querySelectorAll('[data-bed]').forEach(b=>b.toggleAttribute('aria-current',(b.dataset.bed==='1')===bedSel));paintBed();
+  root.querySelectorAll('[data-font-style]').forEach(b=>b.onclick=()=>{Android.setEnglishFont(b.dataset.fontStyle);refresh()});
+  if(q('#bed-start-pick'))q('#bed-start-pick').onclick=()=>openBedPicker('start');
+  if(q('#bed-end-pick'))q('#bed-end-pick').onclick=()=>openBedPicker('end');
+  root.querySelectorAll('[data-bed-hour]').forEach(b=>b.onclick=()=>{bedHour=Number(b.dataset.bedHour);paintBedPicker()});
+  root.querySelectorAll('[data-bed-minute]').forEach(b=>b.onclick=()=>{bedMinute=Number(b.dataset.bedMinute);paintBedPicker()});
+  if(q('#bed-picker-cancel'))q('#bed-picker-cancel').onclick=()=>{bedTarget='';paintBedPicker()};
+  if(q('#bed-picker-apply'))q('#bed-picker-apply').onclick=()=>{
+    const value=pad2(bedHour)+':'+pad2(bedMinute);
+    if(bedTarget==='start'){bedStartDraft=value;q('#bed-start-value').textContent=value}
+    else if(bedTarget==='end'){bedEndDraft=value;q('#bed-end-value').textContent=value}
+    bedTarget='';paintBedPicker();
+  };
   root.querySelectorAll('[data-bed]').forEach(b=>b.onclick=()=>{bedSel=b.dataset.bed==='1';paintBed()});
-  if(q('#savebed'))q('#savebed').onclick=()=>{const a=q('#bs').value,c=q('#be').value;if(!a||!c||a===c)return;document.activeElement.blur();Android.setBedtime(bedSel,a,c);bedSel=null;refresh()};
-  root.querySelectorAll('[data-brk]').forEach(b=>b.onclick=()=>{const h=Number(b.dataset.brk);if(brkAsk!==h){brkAsk=h;settings();return}brkAsk=0;Android.startBreak(h);refresh()});
+  if(q('#savebed'))q('#savebed').onclick=()=>{const a=bedStartDraft,c=bedEndDraft;if(!a||!c||a===c){q('#bed-err').textContent=t('bed.same');return}document.activeElement.blur();Android.setBedtime(bedSel,a,c);bedSel=null;bedStartDraft=null;bedEndDraft=null;bedTarget='';refresh()};
+  root.querySelectorAll('[data-brk]').forEach(b=>b.onclick=()=>{const h=Number(b.dataset.brk);if(brkAsk!==h){brkAsk=h;root.querySelectorAll('[data-brk]').forEach(choice=>{const v=Number(choice.dataset.brk),waiting=v===brkAsk;choice.textContent=waiting?t('brk.confirm'):v+t('u.h');choice.setAttribute('aria-pressed',String(waiting))});return}brkAsk=0;Android.startBreak(h);refresh()});
   q('#savenote').onclick=()=>{document.activeElement.blur();Android.setNote(q('#note').value);refresh()};
   root.querySelectorAll('[data-why]').forEach(b=>b.onclick=()=>{Android.setAskWhy(b.dataset.why==='1');refresh()});
   q('#bkexp').onclick=()=>{const j=Android.exportBackup();q('#bkout').innerHTML=`<textarea id="bktext" rows="4" readonly></textarea><div class="chips two"><button id="bkcopy">${t('bk.copy')}</button><button id="bkshare">${t('bk.share')}</button></div><p id="bkmsg" class="muted small"></p>`;q('#bktext').value=j;
