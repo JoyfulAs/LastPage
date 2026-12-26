@@ -78,7 +78,7 @@ html[dir=rtl] .pair.limit-pair label{direction:rtl;text-align:right}html[dir=ltr
 .font-choice[data-font-style=holmes] .font-sample{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:.025em}
 .font-choice[data-font-style=stephanie] .font-sample{font-family:cursive;font-style:italic;font-weight:600}
 .font-choice[data-font-style=michael] .font-sample{font-family:Georgia,'Times New Roman',serif;font-weight:900;letter-spacing:-.035em}
-html[lang=en][data-english-font=holmes] h1,html[lang=en][data-english-font=holmes] h2,html[lang=en][data-english-font=holmes] .big,html[lang=en][data-english-font=holmes] .q-progress-total,html[lang=en][data-english-font=holmes] .qtime-value,html[lang=en][data-english-font=holmes] .bed-time-value{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:.015em}
+html[lang=en][data-english-font=holmes] body{font-family:Georgia,'Times New Roman',serif}\nhtml[lang=en][data-english-font=stephanie] body{font-family:cursive;font-style:italic}\nhtml[lang=en][data-english-font=michael] body{font-family:Georgia,'Times New Roman',serif}\nhtml[lang=en][data-english-font=holmes] h1,html[lang=en][data-english-font=holmes] h2,html[lang=en][data-english-font=holmes] .big,html[lang=en][data-english-font=holmes] .q-progress-total,html[lang=en][data-english-font=holmes] .qtime-value,html[lang=en][data-english-font=holmes] .bed-time-value{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:.015em}
 html[lang=en][data-english-font=stephanie] h1,html[lang=en][data-english-font=stephanie] h2,html[lang=en][data-english-font=stephanie] .big,html[lang=en][data-english-font=stephanie] .q-progress-total,html[lang=en][data-english-font=stephanie] .qtime-value,html[lang=en][data-english-font=stephanie] .bed-time-value{font-family:cursive;font-style:italic;font-weight:600;letter-spacing:0}
 html[lang=en][data-english-font=michael] h1,html[lang=en][data-english-font=michael] h2,html[lang=en][data-english-font=michael] .big,html[lang=en][data-english-font=michael] .q-progress-total,html[lang=en][data-english-font=michael] .qtime-value,html[lang=en][data-english-font=michael] .bed-time-value{font-family:Georgia,'Times New Roman',serif;font-weight:900;letter-spacing:-.035em}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 16px}
@@ -245,14 +245,14 @@ ar:{
 'ev.row.plus':'إضافة 5 دقائق','ev.row.msg':'عرض الرسائل','ev.row.set':'بدء المجموعة {n}','ev.row.sets':'المجموعات من {a} إلى {b}','ev.inapp':'داخل Last Page',
 'ev.extra':'أُضيف {x} في ذلك اليوم','ev.pass':'تصريح 3 دقائق','ev.none':'لا توجد سجلات.','hist.every':'كل تغييرات الحد','hist.nochange':'لم يتم تغيير الحد بعد.'
 }};
-Object.assign(LANGS.en,{'font.h':'English type style','font.body':'Choose a lettering style for English headings.','font.holmes':'Holmes','font.stephanie':'Stephanie','font.michael':'Michael','font.holmes.desc':'Classic serif','font.stephanie.desc':'Signature script','font.michael.desc':'Bold serif'});
+Object.assign(LANGS.en,{'font.h':'English type style','font.body':'Choose a lettering style for English text.','font.holmes':'Holmes','font.stephanie':'Stephanie','font.michael':'Michael','font.holmes.desc':'Classic serif','font.stephanie.desc':'Signature script','font.michael.desc':'Bold serif'});
 Object.assign(LANGS.en,{'lang.pick':'Choose your language','lang.h':'Language','lang.en':'English','lang.ar':'العربية',
 'apps.fixed':'Required','apps.fixednote':'TikTok, Instagram and YouTube are always locked and cannot be removed.',
 'first.h':'First session of the day','first.body':'The first session in each of TikTok, Instagram and YouTube each day ends after the time you set. It must be below 15% of your daily limit ({limit}).',
 'first.label':'Minutes (0 = off)','first.max':'Maximum: {max} min','first.save':'Save','first.small':'The daily limit is too low for a first-session limit.',
 'first.err':'Enter a whole number from 0 to {max}.','first.ready':'Ready ({m})','first.left':'{t} left','first.used':'Used','first.now':'Current: {m}','first.off':'Current: off',
 'ev.firstchg':'First-session limit changes','ev.row.first':'First-session limit {a} to {b} min'});
-Object.assign(LANGS.ar,{'font.h':'نمط الخط الإنجليزي','font.body':'اختر أسلوبًا لعناوين التطبيق باللغة الإنجليزية.','font.holmes':'Holmes','font.stephanie':'Stephanie','font.michael':'Michael','font.holmes.desc':'سيريف كلاسيكي','font.stephanie.desc':'خط توقيع','font.michael.desc':'سيريف عريض'});
+Object.assign(LANGS.ar,{'font.h':'نمط الخط الإنجليزي','font.body':'اختر أسلوبًا للنصوص الإنجليزية في التطبيق.','font.holmes':'Holmes','font.stephanie':'Stephanie','font.michael':'Michael','font.holmes.desc':'سيريف كلاسيكي','font.stephanie.desc':'خط توقيع','font.michael.desc':'سيريف عريض'});
 Object.assign(LANGS.ar,{'lang.pick':'اختر لغتك','lang.h':'اللغة','lang.en':'English','lang.ar':'العربية',
 'apps.fixed':'إلزامي','apps.fixednote':'تيك توك وإنستغرام ويوتيوب مقفلة دائمًا ولا يمكن إزالتها.',
 'first.h':'أول جلسة في اليوم','first.body':'تنتهي أول جلسة في كل من تيك توك وإنستغرام ويوتيوب كل يوم بعد المدة التي تحدّدها. ويجب أن تكون أقل من 15% من حدّك اليومي ({limit}).',
@@ -606,14 +606,14 @@ function settings(){
   ${S.firstMax<1?`<p class="muted small">${t('first.small')}</p>`:`<div class="pair"><label>${t('first.label')}<input id="fc" type="number" inputmode="numeric" min="0" max="${S.firstMax}" value="${S.firstCap}"></label></div>
   <p class="muted small">${t('first.max',{max:S.firstMax})}. ${S.firstCap?t('first.now',{m:hm(S.firstCap)}):t('first.off')}</p>
   <button class="wide" id="savefc">${t('first.save')}</button><p id="ferr" class="up" role="alert"></p>`}
-  <h2>\${t('bed.h')}</h2><p class="muted small">\${t('bed.body')}</p>
-  <div class="chips two choice-pair"><button data-bed="1" \${S.bedNow?'disabled':''}>\${t('bed.on')}</button><button data-bed="0" \${S.bedNow?'disabled':''}>\${t('bed.off')}</button></div>
+  <h2>${t('bed.h')}</h2><p class="muted small">${t('bed.body')}</p>
+  <div class="chips two choice-pair"><button data-bed="1" ${S.bedNow?'disabled':''}>${t('bed.on')}</button><button data-bed="0" ${S.bedNow?'disabled':''}>${t('bed.off')}</button></div>
   <div class="bed-times">
-    <label>\${t('bed.start')}<button type="button" class="bed-time-button" id="bed-start-pick" aria-expanded="false" \${S.bedNow?'disabled':''}><strong class="bed-time-value" id="bed-start-value">\${esc(bedStartDraft)}</strong><small class="bed-time-hint">\${t('bed.tap')}</small></button></label>
-    <label>\${t('bed.end')}<button type="button" class="bed-time-button" id="bed-end-pick" aria-expanded="false" \${S.bedNow?'disabled':''}><strong class="bed-time-value" id="bed-end-value">\${esc(bedEndDraft)}</strong><small class="bed-time-hint">\${t('bed.tap')}</small></button></label>
+    <label>${t('bed.start')}<button type="button" class="bed-time-button" id="bed-start-pick" aria-expanded="false" ${S.bedNow?'disabled':''}><strong class="bed-time-value" id="bed-start-value">${esc(bedStartDraft)}</strong><small class="bed-time-hint">${t('bed.tap')}</small></button></label>
+    <label>${t('bed.end')}<button type="button" class="bed-time-button" id="bed-end-pick" aria-expanded="false" ${S.bedNow?'disabled':''}><strong class="bed-time-value" id="bed-end-value">${esc(bedEndDraft)}</strong><small class="bed-time-hint">${t('bed.tap')}</small></button></label>
   </div>
-  \${bedPickerMarkup()}<p id="bed-err" class="up small bed-error" role="alert"></p>
-  \${S.bedNow?'<p class="muted small">'+t('bed.locked')+'</p>':'<button class="wide" id="savebed">'+t('bed.save')+'</button>'}
+  ${bedPickerMarkup()}<p id="bed-err" class="up small bed-error" role="alert"></p>
+  ${S.bedNow?'<p class="muted small">'+t('bed.locked')+'</p>':'<button class="wide" id="savebed">'+t('bed.save')+'</button>'}
   <h2>${t('brk.h')}</h2><p class="muted small">${t('brk.body')}</p>${S.breakNow?`<p>${t('brk.active',{t:clock(S.breakUntil)})}</p>`:''}
   <div class="chips three">${[1,3,8].map(h=>`<button data-brk="${h}">${brkAsk===h?t('brk.confirm'):h+t('u.h')}</button>`).join('')}</div>
   <h2>${t('note.h')}</h2><p class="muted small">${t('note.body')}</p><textarea id="note" rows="3" maxlength="140" placeholder="${esc(t('note.ph'))}">${esc(S.note||'')}</textarea><button class="wide" id="savenote" style="margin-top:10px">${t('note.save')}</button>
@@ -624,8 +624,8 @@ function settings(){
   ${names.map(n=>`<div class="row"><span>${esc(n)}</span>${fixed.has(n)?`<span class="muted small">${t('apps.fixed')}</span>`:`<button data-un="${esc(n)}">${t('apps.remove')}</button>`}</div>`).join('')}
   <button class="wide" id="addapp" style="margin-top:12px">${picking?t('apps.close'):t('apps.add')}</button>
   ${picking?`<input id="q" type="text" placeholder="${esc(t('apps.search'))}" aria-label="${esc(t('apps.search'))}"><div id="pl"></div>`:''}
-  <h2>\${t('font.h')}</h2><p class="muted small">\${t('font.body')}</p>
-  <div class="font-choices">\${['holmes','stephanie','michael'].map(style=>'<button type="button" class="font-choice" data-font-style="'+style+'" '+(S.englishFont===style?'aria-current="true"':'')+'><span class="font-sample">'+t('font.'+style)+'</span><small class="font-caption">'+t('font.'+style+'.desc')+'</small></button>').join('')}</div>
+  <h2>${t('font.h')}</h2><p class="muted small">${t('font.body')}</p>
+  <div class="font-choices">${['holmes','stephanie','michael'].map(style=>'<button type="button" class="font-choice" data-font-style="'+style+'" '+(S.englishFont===style?'aria-current="true"':'')+'><span class="font-sample">'+t('font.'+style)+'</span><small class="font-caption">'+t('font.'+style+'.desc')+'</small></button>').join('')}</div>
   <h2>${t('lang.h')}</h2><div class="chips two choice-pair">${['en','ar'].map(l=>`<button data-lg="${l}" ${lang===l?'aria-current="true" class="primary"':''}>${t('lang.'+l)}</button>`).join('')}</div>
   <h2>${t('bk.h')}</h2><p class="muted small">${t('bk.body')}</p><button class="wide" id="bkexp">${t('bk.export')}</button><div id="bkout"></div>
   <h2>${t('upd.h')}</h2><p class="muted small">${t('upd.installed',{v:('v'+S.versionName)})}</p><div id="upd"></div>`);
