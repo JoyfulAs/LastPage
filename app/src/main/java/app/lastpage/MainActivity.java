@@ -73,6 +73,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (web != null) web.onResume();
         GuardService.startIfAllowed(this);
         GuardService.setMainActivityVisible(this, true);
         // Back from the "install unknown apps" screen: carry on with the update by itself.
@@ -82,6 +83,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() {
         GuardService.setMainActivityVisible(this, false);
+        if (web != null) web.onPause();
         super.onPause();
     }
 
