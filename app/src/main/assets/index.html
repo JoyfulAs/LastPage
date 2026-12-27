@@ -652,7 +652,7 @@ function today(){
 /* Refresh live usage state every two seconds; keep rendered controls in place. */
 function tick(){
   ticks++;
-  if(tab!=='today'&&!(tab==='stats'&&ticks%5===0))return;
+  if(tab!=='today'&&!(tab==='stats'&&ticks%4===0))return;
   S=JSON.parse(Android.state());
   if(!S.langChosen||!S.limit||typing())return;
   if(tab==='today'){
@@ -827,7 +827,7 @@ function settings(){
   root.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{Android.unlock(b.dataset.un);refresh()});
   q('#addapp').onclick=()=>{picking=!picking;if(picking)installed=JSON.parse(Android.installedApps());refresh();if(picking){q('#q').oninput=renderPicks;renderPicks()}};
   if(picking){q('#q').oninput=renderPicks;renderPicks()}
-    paintUpd();window.updTimer=setInterval(paintUpd,5000);
+    paintUpd();window.updTimer=setInterval(paintUpd,10000);
 }
 
 /* ---------- Changes ---------- */
@@ -860,5 +860,5 @@ function history(){
   <h2>${t('hist.every')}</h2>${c.length?c.slice().reverse().map(x=>`<div class="row"><span>${hm(x.from)} ${t('to')} ${hm(x.to)}<br><span class="muted small">${dateText(x.at)}</span></span><span class="${x.to>x.from?'up':'down'}">${x.to>x.from?'▲ +':'▼ −'}${hm(Math.abs(x.to-x.from))}</span></div>`).join(''):`<p class="muted">${t('hist.nochange')}</p>`}`);
 }
 refresh();
-setInterval(tick,2000);
+setInterval(tick,3000);
 </script>
