@@ -453,11 +453,8 @@ public class GuardService extends Service {
                 // Fall back to the platform Arabic font if the bundled asset cannot be loaded.
             }
         }
-        switch (store.englishFont()) {
-            case "holmes": return android.graphics.Typeface.create("serif", bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            case "stephanie": return android.graphics.Typeface.create("cursive", bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            default: return android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD);
-        }
+        // Michael is the only English style; preserve the requested text weight.
+        return android.graphics.Typeface.create(android.graphics.Typeface.SERIF, style);
     }
 
     private Button button(String label, int bg, int fg, int stroke, View.OnClickListener click) {
