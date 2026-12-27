@@ -1,7 +1,7 @@
 name: Build and Release APK
 on:
   push:
-    branches: ['fix/accessibility-foreground-guard']
+    branches: ['main']
     paths-ignore:
       - '.github/workflows/apk.yml'
   workflow_dispatch:
@@ -61,6 +61,8 @@ jobs:
           if (!html.includes('.choice-pair>button') || !html.includes('--blue-line')) throw new Error('Choice controls must use blue outlines');
           if (!html.includes('.app-topbar') || !html.includes('.today-hero') || !html.includes('.settings-section') || !html.includes('.q-planner') || !html.includes('class="wide action-outline" id="plus"')) throw new Error('Missing redesigned screen styling');
           const guard = fs.readFileSync('app/src/main/java/app/lastpage/GuardService.java', 'utf8');
+          if (!guard.includes("setDuration(300L)")) throw new Error("Popup dismissal must be 300 ms");
+          if (!html.includes("setInterval(tick,2000)")) throw new Error("Dashboard polling must use the reduced two-second interval");
           if (!guard.includes('foregroundTracker.accept') || !guard.includes('UsageEvents.Event.ACTIVITY_STOPPED') || !guard.includes('foregroundTracker.lockedPackage') || guard.includes('getLastTimeVisible()') || guard.includes('refreshFrontFromUsageStats')) throw new Error('Visible-activity guard or stale foreground fallback validation failed');
           const tracker = fs.readFileSync('app/src/main/java/app/lastpage/ForegroundTracker.java', 'utf8');
           if (!tracker.includes('visibleActivities') || !tracker.includes('PAUSED deliberately does not remove')) throw new Error('Paused-but-visible activity handling is missing');
@@ -105,7 +107,7 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='67' versionName='0.59'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='68' versionName='0.60'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
@@ -122,12 +124,12 @@ jobs:
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.59-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.60-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.59-GuardFix-apk
-          path: LastPageLite-v0.59-GuardFix.apk
+          name: LastPageLite-v0.60-GuardFix-apk
+          path: LastPageLite-v0.60-GuardFix.apk
       - name: Publish v0.59 after signature verification
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-67" LastPageLite-v0.59-GuardFix.apk --title "Last Page Lite v0.59" --notes "Last Page Lite v0.59. Includes the latest quest confirmation and Michael-only English typography, separate Arabic Kufi typography, aligned quest controls, popup note styling, 250 ms popup dismissal, and reduced background polling/WebView work. Unit tests, source checks, package identity, and the original signing certificate are verified. Physical-device testing has not yet been completed." --target "$GITHUB_SHA"
+          gh release create "guardfix-68" LastPageLite-v0.60-GuardFix.apk --title "Last Page Lite v0.60" --notes "Last Page Lite v0.60. Popup dismissal is now 300 ms. Dashboard native-state polling is reduced from every 1 second to every 2 seconds, cutting WebView-to-native state reads roughly in half while the Today and Stats screens are active. Existing foreground guard cadence is unchanged to preserve lock responsiveness. Unit tests, source checks, package identity, and original signing certificate are verified. Physical-device battery measurements have not yet been completed." --target "$GITHUB_SHA"
