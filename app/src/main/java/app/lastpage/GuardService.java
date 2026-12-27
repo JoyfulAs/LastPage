@@ -677,7 +677,7 @@ public class GuardService extends Service {
         View current = cover;
         if (current == null) { uncover(); after.run(); return; }
         current.animate().cancel();
-        current.animate().alpha(0f).translationY(-dp(8)).setDuration(250L)
+        current.animate().alpha(0f).translationY(-dp(8)).setDuration(300L)
                 .setInterpolator(new android.view.animation.AccelerateInterpolator())
                 .withEndAction(() -> { uncover(); after.run(); }).start();
     }
