@@ -39,7 +39,7 @@ import android.widget.TextView;
 public class GuardService extends Service {
     private static final String ACTION_MAIN_ACTIVITY_VISIBILITY = "app.lastpage.MAIN_ACTIVITY_VISIBILITY";
     private static final String EXTRA_MAIN_ACTIVITY_VISIBLE = "main_activity_visible";
-    private static final long TICK = 1_000, USAGE_EVENT_OVERLAP = 60_000L;
+    private static final long TICK = 1_000, USAGE_EVENT_OVERLAP = 5_000L;
     private static final long EXIT_CONFIRM_MS = 1_200L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
@@ -134,7 +134,7 @@ public class GuardService extends Service {
      */
     private String frontPackage() {
         long now = System.currentTimeMillis();
-        long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : now - USAGE_EVENT_OVERLAP;
+        long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : Math.max(0L, queriedUntil - USAGE_EVENT_OVERLAP);
         UsageEvents events = getSystemService(UsageStatsManager.class).queryEvents(from, now);
         UsageEvents.Event e = new UsageEvents.Event();
 
@@ -677,7 +677,7 @@ public class GuardService extends Service {
         View current = cover;
         if (current == null) { uncover(); after.run(); return; }
         current.animate().cancel();
-        current.animate().alpha(0f).translationY(-dp(8)).setDuration(300L)
+        current.animate().alpha(0f).translationY(-dp(8)).setDuration(350L)
                 .setInterpolator(new android.view.animation.AccelerateInterpolator())
                 .withEndAction(() -> { uncover(); after.run(); }).start();
     }
