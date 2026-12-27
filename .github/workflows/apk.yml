@@ -105,7 +105,7 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='66' versionName='0.58'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='67' versionName='0.59'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
@@ -122,12 +122,12 @@ jobs:
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.58-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.59-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.58-GuardFix-apk
-          path: LastPageLite-v0.58-GuardFix.apk
-      - name: Publish v0.58 after signature verification
+          name: LastPageLite-v0.59-GuardFix-apk
+          path: LastPageLite-v0.59-GuardFix.apk
+      - name: Publish v0.59 after signature verification
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-66" LastPageLite-v0.58-GuardFix.apk --title "Last Page Lite v0.58" --notes "Last Page Lite v0.58. Includes two-step quest completion, custom bedtime time picker, in-place break confirmation, custom finished-quest icon, English type styles (Michael default), and 150 ms overlay dismissal. Unit tests, source checks, package identity, and original signing certificate are verified. Physical-device testing has not yet been completed." --target "$GITHUB_SHA"
+          gh release create "guardfix-67" LastPageLite-v0.59-GuardFix.apk --title "Last Page Lite v0.59" --notes "Last Page Lite v0.59. Includes the latest quest confirmation and Michael-only English typography, separate Arabic Kufi typography, aligned quest controls, popup note styling, 250 ms popup dismissal, and reduced background polling/WebView work. Unit tests, source checks, package identity, and the original signing certificate are verified. Physical-device testing has not yet been completed." --target "$GITHUB_SHA"
