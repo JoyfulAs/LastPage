@@ -1,10 +1,12 @@
 package app.lastpage;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.util.Base64;
+import android.util.Log;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -28,6 +30,18 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private WebView web;
     private Store store;
+    private volatile String cachedAppIconDataUri;
+
+    private void launchIntent(Intent intent) {
+        if (intent == null) return;
+        runOnUiThread(() -> {
+            try {
+                startActivity(intent);
+            } catch (ActivityNotFoundException | SecurityException e) {
+                Log.w("LastPage", "Unable to launch intent: " + intent.getAction(), e);
+            }
+        });
+    }
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -88,7 +102,8 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
-        @JavascriptInterface public String appIconDataUri() {
+        @JavascriptInterface public synchronized String appIconDataUri() {
+            if (cachedAppIconDataUri != null) return cachedAppIconDataUri;
             Bitmap bitmap = null;
             try {
                 Drawable icon = getPackageManager().getApplicationIcon(getPackageName());
@@ -98,10 +113,16 @@ public class MainActivity extends Activity {
                 icon.setBounds(0, 0, size, size);
                 icon.draw(canvas);
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
-                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) return "";
-                return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                    cachedAppIconDataUri = "";
+                    return cachedAppIconDataUri;
+                }
+                cachedAppIconDataUri = "data:image/png;base64,"
+                        + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                return cachedAppIconDataUri;
             } catch (Exception ignored) {
-                return "";
+                cachedAppIconDataUri = "";
+                return cachedAppIconDataUri;
             } finally {
                 if (bitmap != null) bitmap.recycle();
             }
@@ -134,8 +155,8 @@ public class MainActivity extends Activity {
                     .setPrimaryClip(android.content.ClipData.newPlainText("Last Page backup", text));
         }
         @JavascriptInterface public void share(String text) {
-            runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_TEXT, text), null)));
+            launchIntent(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, text), null));
         }
         @JavascriptInterface public void askNotifications() {
             if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -165,12 +186,12 @@ public class MainActivity extends Activity {
                 return out.toString();
             } catch (Exception e) { return "[]"; }
         }
-        @JavascriptInterface public void openUsage() { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); }
+        @JavascriptInterface public void openUsage() { launchIntent(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); }
         @JavascriptInterface public void openOverlay() {
-            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+            launchIntent(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
         }
         @JavascriptInterface public void openAppInfo() {
-            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+            launchIntent(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
         }
         @JavascriptInterface public void checkUpdate() { Updater.check(MainActivity.this); }
         @JavascriptInterface public String updateState() { return Updater.state(); }
@@ -178,7 +199,7 @@ public class MainActivity extends Activity {
             if (!getPackageManager().canRequestPackageInstalls()) {
                 Updater.waitingForPermission = true;
                 Updater.set("needperm", "allow", "");
-                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                launchIntent(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
                 return;
             }
             Updater.install(MainActivity.this);
@@ -191,7 +212,7 @@ public class MainActivity extends Activity {
                     && "github.com".equalsIgnoreCase(uri.getHost())
                     && uri.getUserInfo() == null && uri.getPort() == -1
                     && path != null && path.startsWith("/JoyfulAs/LastPage/")) {
-                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                launchIntent(new Intent(Intent.ACTION_VIEW, uri));
             }
         }
     }
