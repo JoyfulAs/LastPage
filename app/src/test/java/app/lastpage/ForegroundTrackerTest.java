@@ -44,6 +44,14 @@ public class ForegroundTrackerTest {
         assertNull(tracker.packageName());
     }
 
+    @Test public void clockRollbackCanBeFollowedByFreshForegroundEvents() {
+        ForegroundTracker tracker = new ForegroundTracker();
+        tracker.accept("com.example.before", "OldActivity", 10_000L, true, false);
+        tracker.resetEventTimestamp();
+        tracker.accept("com.example.after", "NewActivity", 1_000L, true, false);
+        assertEquals("com.example.after", tracker.packageName());
+    }
+
     @Test public void screenOffClearPreventsAnOldAppFromBeingRestoredAfterIdle() {
         ForegroundTracker tracker = new ForegroundTracker();
         tracker.accept("com.example.locked", "MainActivity", 100L, true, false);
