@@ -22,12 +22,15 @@ import org.json.JSONObject;
  */
 final class Updater {
     private static final String API = "https://api.github.com/repos/JoyfulAs/LastPage/releases?per_page=100";
+    private static final Object STATE_LOCK = new Object();
     private static volatile JSONObject state = make("idle", "", "", -1, "", "");
     private static volatile Releases.Pick found;
     /** True while the user is in Android's settings turning on "install unknown apps" for this app. */
     static volatile boolean waitingForPermission;
 
-    static String state() { return state.toString(); }
+    static String state() {
+        synchronized (STATE_LOCK) { return state.toString(); }
+    }
 
     private static JSONObject make(String phase, String key, String arg, int version, String link, String displayVersion) {
         JSONObject o = new JSONObject();
@@ -38,13 +41,17 @@ final class Updater {
 
     /** Changes the message but keeps the update that was found, so Install stays available after a problem. */
     static void set(String phase, String key, String arg) {
+        synchronized (STATE_LOCK) { setLocked(phase, key, arg); }
+    }
+
+    private static void setLocked(String phase, String key, String arg) {
         Releases.Pick p = found;
         state = make(phase, key, arg, p == null ? -1 : p.version, p == null ? "" : p.pageUrl, p == null ? "" : p.displayVersion);
     }
 
-    private static boolean busy() {
-        String p = state.optString("phase");
-        return p.equals("checking") || p.equals("downloading");
+    private static boolean busyLocked() {
+        String phase = state.optString("phase");
+        return phase.equals("checking") || phase.equals("downloading");
     }
 
     private static String packageVersionName(Context c) {
@@ -67,11 +74,13 @@ final class Updater {
     }
 
     static void check(Context context) {
-        if (busy()) return;
         Context c = context.getApplicationContext();
-        found = null;
-        waitingForPermission = false;
-        set("checking", "checking", "");
+        synchronized (STATE_LOCK) {
+            if (busyLocked()) return;
+            found = null;
+            waitingForPermission = false;
+            setLocked("checking", "checking", "");
+        }
         new Thread(() -> {
             HttpURLConnection h = null;
             try {
@@ -94,8 +103,10 @@ final class Updater {
                 long current = currentCode(c);
                 Releases.Pick pick = Releases.pick(body.toString(), current, c.getPackageName().endsWith(".guardfix"));
                 if (pick == null) { set("none", "none", "v" + packageVersionName(c)); return; }
-                found = pick;
-                set("found", "", "");
+                synchronized (STATE_LOCK) {
+                    found = pick;
+                    setLocked("found", "", "");
+                }
             } catch (Exception e) {
                 set("error", "nonet", "");
             } finally {
@@ -106,12 +117,19 @@ final class Updater {
 
     /** Needs "install unknown apps" to be allowed. The screen checks that first. */
     static void install(Context context) {
-        Releases.Pick pick = found;
-        if (pick == null || busy()) return;
-        if (!Releases.validSha256(pick.digest)) { set("error", "checksum", ""); return; }
-        waitingForPermission = false;
         Context c = context.getApplicationContext();
-        set("downloading", "downloading", "");
+        final Releases.Pick pick;
+        synchronized (STATE_LOCK) {
+            if (busyLocked()) return;
+            pick = found;
+            if (pick == null) return;
+            if (!Releases.validSha256(pick.digest)) {
+                setLocked("error", "checksum", "");
+                return;
+            }
+            waitingForPermission = false;
+            setLocked("downloading", "downloading", "");
+        }
         new Thread(() -> {
             File file = new File(c.getCacheDir(), "update.apk");
             try {
