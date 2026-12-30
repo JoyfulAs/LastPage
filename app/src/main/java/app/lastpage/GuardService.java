@@ -9,8 +9,10 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
@@ -39,7 +41,7 @@ import android.widget.TextView;
 public class GuardService extends Service {
     private static final String ACTION_MAIN_ACTIVITY_VISIBILITY = "app.lastpage.MAIN_ACTIVITY_VISIBILITY";
     private static final String EXTRA_MAIN_ACTIVITY_VISIBLE = "main_activity_visible";
-    private static final long TICK = 1_000, USAGE_EVENT_OVERLAP = 60_000L;
+    private static final long TICK = 1_000, SCREEN_OFF_TICK = 30_000L, USAGE_EVENT_OVERLAP = 60_000L;
     private static final long EXIT_CONFIRM_MS = 1_200L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
@@ -49,7 +51,7 @@ public class GuardService extends Service {
     private long queriedUntil, lastTick, pendingExitSince;
     private String pendingExitPackage;
     private String countingApp, coverKey, reasonPromptApp, firstCapApp;
-    private boolean mainActivityVisible;
+    private boolean mainActivityVisible, screenActive, screenReceiverRegistered;
     private View cover;
     private android.os.CountDownTimer waitTimer;
     private long lastReminderCheck, lastWidget, lastHeartbeat;
@@ -85,7 +87,16 @@ public class GuardService extends Service {
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
-            try { check(); } finally { handler.postDelayed(this, TICK); }
+            try { check(); }
+            finally { handler.postDelayed(this, screenActive ? TICK : SCREEN_OFF_TICK); }
+        }
+    };
+
+    private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            // Re-evaluate immediately on screen transitions and after the user unlocks.
+            handler.removeCallbacks(tick);
+            handler.post(tick);
         }
     };
 
@@ -104,6 +115,15 @@ public class GuardService extends Service {
                 .build();
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(1, n);
+
+        IntentFilter screenFilter = new IntentFilter();
+        screenFilter.addAction(Intent.ACTION_SCREEN_ON);
+        screenFilter.addAction(Intent.ACTION_SCREEN_OFF);
+        screenFilter.addAction(Intent.ACTION_USER_PRESENT);
+        if (Build.VERSION.SDK_INT >= 33)
+            registerReceiver(screenReceiver, screenFilter, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(screenReceiver, screenFilter);
+        screenReceiverRegistered = true;
         handler.post(tick);
     }
 
@@ -123,6 +143,11 @@ public class GuardService extends Service {
 
     @Override public void onDestroy() {
         handler.removeCallbacks(tick);
+        if (screenReceiverRegistered) {
+            try { unregisterReceiver(screenReceiver); }
+            catch (IllegalArgumentException ignored) { /* Already unregistered during shutdown. */ }
+            screenReceiverRegistered = false;
+        }
         uncover();
         super.onDestroy();
     }
@@ -134,6 +159,10 @@ public class GuardService extends Service {
      */
     private String frontPackage() {
         long now = System.currentTimeMillis();
+        if (queriedUntil != 0 && now < queriedUntil) {
+            // UsageEvents timestamps use wall time too; a clock rollback must not freeze tracking.
+            foregroundTracker.resetEventTimestamp();
+        }
         long from = queriedUntil == 0 ? now - 6 * 60 * 60 * 1000L : now - USAGE_EVENT_OVERLAP;
         UsageEvents events = getSystemService(UsageStatsManager.class).queryEvents(from, now);
         UsageEvents.Event e = new UsageEvents.Event();
@@ -180,8 +209,20 @@ public class GuardService extends Service {
         if (now - lastWidget > 60_000) { lastWidget = now; LastPageWidget.refresh(this); }
         boolean screenOn = getSystemService(PowerManager.class).isInteractive()
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
-        if (!screenOn) foregroundTracker.clear();
-        String pkg = screenOn ? frontPackage() : null;
+        if (!screenOn) {
+            if (screenActive) {
+                // Clear session and overlay once on the transition, not on every background tick.
+                foregroundTracker.clear();
+                endSession();
+                pendingExitPackage = null;
+                pendingExitSince = 0;
+                uncover();
+            }
+            screenActive = false;
+            return;
+        }
+        screenActive = true;
+        String pkg = frontPackage();
         java.util.Set<String> lockedPackages = store.locked();
         String lockedPkg = screenOn ? foregroundTracker.lockedPackage(lockedPackages) : null;
         String app = lockedPkg == null ? null : Rules.idFor(lockedPkg);
