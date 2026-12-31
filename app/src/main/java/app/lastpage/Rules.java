@@ -35,6 +35,15 @@ public final class Rules {
         return monitorPackage;
     }
 
+    /** An overdue, unfinished quest can be carried forward; current and future quests stay put. */
+    public static boolean canMoveQuestToTomorrow(String questDay, boolean done, String today) {
+        return !done && isIsoDay(questDay) && isIsoDay(today) && questDay.compareTo(today) < 0;
+    }
+
+    private static boolean isIsoDay(String day) {
+        return day != null && day.matches("\\d{4}-\\d{2}-\\d{2}");
+    }
+
     /** Stable id for an app. The first three keep their old ids so saved history still matches. */
     public static String idFor(String pkg) {
         if (pkg == null) return null;

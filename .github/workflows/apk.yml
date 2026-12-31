@@ -1,9 +1,5 @@
 name: Build and Release APK
 on:
-  push:
-    branches: ['main']
-    paths-ignore:
-      - '.github/workflows/apk.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -62,7 +58,7 @@ jobs:
           if (!html.includes('.app-topbar') || !html.includes('.today-hero') || !html.includes('.settings-section') || !html.includes('.q-planner') || !html.includes('class="wide action-outline" id="plus"')) throw new Error('Missing redesigned screen styling');
           const guard = fs.readFileSync('app/src/main/java/app/lastpage/GuardService.java', 'utf8');
           if (!guard.includes("setDuration(300L)")) throw new Error("Popup dismissal must be 300 ms");
-          if (!html.includes("setInterval(tick,2000)")) throw new Error("Dashboard polling must use the reduced two-second interval");
+          if (!html.includes("function scheduleTick()") || !html.includes("tab==='today'?2000:10000") || !html.includes("document.addEventListener('visibilitychange',scheduleTick)") || html.includes("setInterval(tick,2000)")) throw new Error("Live polling must be adaptive and pause while hidden");
           if (!guard.includes('foregroundTracker.accept') || !guard.includes('UsageEvents.Event.ACTIVITY_STOPPED') || !guard.includes('foregroundTracker.lockedPackage') || guard.includes('getLastTimeVisible()') || guard.includes('refreshFrontFromUsageStats')) throw new Error('Visible-activity guard or stale foreground fallback validation failed');
           const tracker = fs.readFileSync('app/src/main/java/app/lastpage/ForegroundTracker.java', 'utf8');
           if (!tracker.includes('visibleActivities') || !tracker.includes('PAUSED deliberately does not remove')) throw new Error('Paused-but-visible activity handling is missing');
@@ -87,6 +83,7 @@ jobs:
           if (!store.includes('Rules.validDailyLimit(minutes)') || !store.includes('Rules.clampDailyLimit') || !store.includes('validQuestArray')) throw new Error('Stored or imported limits are not safely bounded');
           if (!html.includes('max="3"') || !html.includes('v>180') || !html.includes('max="180"') || html.includes("tab='today';root.innerHTML=''")) throw new Error('Three-hour UI cap or in-place Save Limit behavior is missing');
           const mainActivity = fs.readFileSync('app/src/main/java/app/lastpage/MainActivity.java', 'utf8');
+          if (!html.includes('class="q-finish') || !html.includes('data-qmove=') || !store.includes('moveQuestToTomorrow') || !mainActivity.includes('moveQuestToTomorrow') || !rules.includes('canMoveQuestToTomorrow')) throw new Error('Quest finish and overdue rollover actions are incomplete');
           if (!mainActivity.includes('setAllowUniversalAccessFromFileURLs(false)') || !mainActivity.includes('setAllowFileAccessFromFileURLs(false)') || !mainActivity.includes('setBlockNetworkLoads(true)') || !mainActivity.includes('isBundledDocument(request.getUrl())') || !html.includes('Content-Security-Policy')) throw new Error('WebView document boundary hardening is missing');
           const releases = fs.readFileSync('app/src/main/java/app/lastpage/Releases.java', 'utf8');
           const updater = fs.readFileSync('app/src/main/java/app/lastpage/Updater.java', 'utf8');
@@ -107,7 +104,7 @@ jobs:
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | head -n 1
-          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='68' versionName='0.60'"
+          echo "$BADGING" | grep -F "package: name='app.lastpage.lite.guardfix' versionCode='69' versionName='0.61'"
           if echo "$BADGING" | grep -Fq "application-debuggable"; then
             echo "Release APK must not be debuggable" >&2
             exit 1
@@ -124,12 +121,12 @@ jobs:
             exit 1
           fi
       - name: Prepare APK
-        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.60-GuardFix.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LastPageLite-v0.61-GuardFix.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastPageLite-v0.60-GuardFix-apk
-          path: LastPageLite-v0.60-GuardFix.apk
-      - name: Publish v0.59 after signature verification
+          name: LastPageLite-v0.61-GuardFix-apk
+          path: LastPageLite-v0.61-GuardFix.apk
+      - name: Publish v0.61 after signature verification
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "guardfix-68" LastPageLite-v0.60-GuardFix.apk --title "Last Page Lite v0.60" --notes "Last Page Lite v0.60. Popup dismissal is now 300 ms. Dashboard native-state polling is reduced from every 1 second to every 2 seconds, cutting WebView-to-native state reads roughly in half while the Today and Stats screens are active. Existing foreground guard cadence is unchanged to preserve lock responsiveness. Unit tests, source checks, package identity, and original signing certificate are verified. Physical-device battery measurements have not yet been completed." --target "$GITHUB_SHA"
+          gh release create "guardfix-69" LastPageLite-v0.61-GuardFix.apk --title "Last Page Lite v0.61" --notes "Last Page Lite v0.61. Overdue unfinished quests can be moved to tomorrow without losing their time or completion history. The Finish control has been redesigned with clearer Finish, Confirm, and Done states. WebView polling now runs only on Today and Stats, pauses while hidden, and uses a ten-second Stats refresh. The native foreground protection check remains at one second for responsiveness; the repeated UsageEvents overlap is reduced from 60 seconds to 10 seconds to avoid reprocessing old events. Automated unit tests, source checks, package identity, and the original signing certificate are verified. Physical-device battery measurements have not yet been completed." --target "$GITHUB_SHA"

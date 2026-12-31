@@ -166,6 +166,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void setFirstCap(int n) { store.setFirstCap(n); }
         @JavascriptInterface public void addQuest(String text, int dayOffset, String time) { store.addQuest(text, dayOffset, time); LastPageWidget.refresh(MainActivity.this); }
         @JavascriptInterface public void doneQuest(String id, boolean done) { try { store.setQuestDone(Long.parseLong(id), done); LastPageWidget.refresh(MainActivity.this); } catch (NumberFormatException e) { /* ignore */ } }
+        @JavascriptInterface public void moveQuestToTomorrow(String id) { try { if (store.moveQuestToTomorrow(Long.parseLong(id))) LastPageWidget.refresh(MainActivity.this); } catch (NumberFormatException e) { /* ignore */ } }
         @JavascriptInterface public void removeQuest(String id) { try { store.removeQuest(Long.parseLong(id)); LastPageWidget.refresh(MainActivity.this); } catch (NumberFormatException e) { /* ignore */ } }
         @JavascriptInterface public void startSet() { store.startNextSet(); }
         @JavascriptInterface public void lock(String pkg, String label) { store.lock(pkg, label); }
