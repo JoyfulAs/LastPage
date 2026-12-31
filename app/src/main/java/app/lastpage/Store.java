@@ -2,10 +2,13 @@ package app.lastpage;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
-import java.util.Date;
+import java.time.DateTimeException;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -19,10 +22,15 @@ import org.json.JSONObject;
 
 /** All data lives in private SharedPreferences on the phone. */
 final class Store {
+    private static final DateTimeFormatter DAY_FORMAT = DateTimeFormatter.ofPattern("uuuu-MM-dd", Locale.US);
+    private static final DateTimeFormatter HM_FORMAT = DateTimeFormatter.ofPattern("HH:mm", Locale.US);
+
     private final SharedPreferences p;
     Store(Context c) { p = c.getSharedPreferences("lastpage", Context.MODE_PRIVATE); }
 
-    static String day(long when) { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(when)); }
+    static String day(long when) {
+        return Instant.ofEpochMilli(when).atZone(ZoneId.systemDefault()).format(DAY_FORMAT);
+    }
     private static String today() { return day(System.currentTimeMillis()); }
 
     String lang() { return p.getString("lang", "en"); }
@@ -284,8 +292,11 @@ final class Store {
     }
 
     private static long dayStart(String d) {
-        try { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(d).getTime(); }
-        catch (Exception e) { return System.currentTimeMillis(); }
+        try {
+            return LocalDate.parse(d, DAY_FORMAT).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        } catch (DateTimeException e) {
+            return System.currentTimeMillis();
+        }
     }
 
     static String dayOffset(int offset) {
@@ -297,12 +308,23 @@ final class Store {
     /** Removes finished quests a day after they were finished and unfinished ones 6 days after their day. */
     private JSONArray purge() {
         JSONArray all = quests(), keep = new JSONArray();
+        Set<String> expiredIds = new HashSet<>();
         long now = System.currentTimeMillis();
         for (int i = 0; i < all.length(); i++) {
             JSONObject q = all.optJSONObject(i);
-            if (q != null && !Rules.questExpired(q.optBoolean("done"), q.optLong("doneAt"), dayStart(q.optString("day")), now)) keep.put(q);
+            if (q == null) continue;
+            if (!Rules.questExpired(q.optBoolean("done"), q.optLong("doneAt"), dayStart(q.optString("day")), now)) {
+                keep.put(q);
+            } else {
+                long id = q.optLong("id");
+                if (id > 0) expiredIds.add(Long.toString(id));
+            }
         }
-        if (keep.length() != all.length()) p.edit().putString("quests", keep.toString()).apply();
+        if (keep.length() != all.length()) {
+            SharedPreferences.Editor edit = p.edit().putString("quests", keep.toString());
+            for (String id : expiredIds) edit.remove("notified." + id);
+            edit.apply();
+        }
         return keep;
     }
 
@@ -341,14 +363,17 @@ final class Store {
 
     void removeQuest(long id) {
         JSONArray all = purge(), keep = new JSONArray();
-        for (int i = 0; i < all.length(); i++) if (all.optJSONObject(i).optLong("id") != id) keep.put(all.optJSONObject(i));
-        p.edit().putString("quests", keep.toString()).apply();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject q = all.optJSONObject(i);
+            if (q != null && q.optLong("id") != id) keep.put(q);
+        }
+        p.edit().putString("quests", keep.toString()).remove("notified." + id).apply();
     }
 
     /** Quests for today whose time has come and that have not been reminded yet. */
     java.util.List<JSONObject> dueReminders() {
         java.util.List<JSONObject> out = new java.util.ArrayList<>();
-        String d = today(), nowHm = new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
+        String d = today(), nowHm = hm(System.currentTimeMillis());
         JSONArray all = purge();
         for (int i = 0; i < all.length(); i++) {
             JSONObject q = all.optJSONObject(i);
@@ -404,7 +429,9 @@ final class Store {
         catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
-    static String hm(long ms) { return new SimpleDateFormat("HH:mm", Locale.US).format(new Date(ms)); }
+    static String hm(long ms) {
+        return Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(HM_FORMAT);
+    }
 
     String note() { return p.getString("note", ""); }
     void setNote(String s) {
@@ -444,8 +471,13 @@ final class Store {
     }
 
     int bestStreak() {
-        int best = Math.max(p.getInt("best", 0), streak());
-        if (best != p.getInt("best", 0)) p.edit().putInt("best", best).apply();
+        return bestStreak(streak());
+    }
+
+    int bestStreak(int currentStreak) {
+        int storedBest = p.getInt("best", 0);
+        int best = Math.max(storedBest, currentStreak);
+        if (best != storedBest) p.edit().putInt("best", best).apply();
         return best;
     }
 
@@ -474,7 +506,8 @@ final class Store {
         }
         JSONArray hs = new JSONArray();
         for (long h : hours) hs.put(h);
-        return new JSONObject().put("msgLeft", messagesLeft()).put("plusWait", Rules.plusWaitSeconds(extras())).put("pendingLimit", pendingLimit()).put("streak", streak()).put("best", bestStreak())
+        int currentStreak = streak();
+        return new JSONObject().put("msgLeft", messagesLeft()).put("plusWait", Rules.plusWaitSeconds(extras())).put("pendingLimit", pendingLimit()).put("streak", currentStreak).put("best", bestStreak(currentStreak))
                 .put("note", note()).put("bedOn", bedOn()).put("bedStart", bedStart()).put("bedEnd", bedEnd())
                 .put("bedNow", bedtimeNow()).put("breakUntil", breakUntil()).put("breakNow", breakNow())
                 .put("askWhy", askWhy()).put("why", why).put("hours", hs);

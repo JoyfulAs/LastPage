@@ -77,6 +77,10 @@ final class ForegroundTracker {
         return null;
     }
 
+    void resetEventTimestamp() {
+        lastEventTimestamp = -1L;
+    }
+
     void clear() {
         visibleActivities.clear();
         foregroundPackage = null;
