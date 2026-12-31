@@ -361,6 +361,25 @@ final class Store {
         p.edit().putString("quests", all.toString()).apply();
     }
 
+    /** Move only an overdue, unfinished quest to tomorrow; its time and history remain intact. */
+    boolean moveQuestToTomorrow(long id) {
+        JSONArray all = purge();
+        String currentDay = today();
+        String tomorrow = dayOffset(1);
+        try {
+            for (int i = 0; i < all.length(); i++) {
+                JSONObject q = all.optJSONObject(i);
+                if (q == null || q.optLong("id") != id) continue;
+                if (!Rules.canMoveQuestToTomorrow(q.optString("day"), q.optBoolean("done"), currentDay))
+                    return false;
+                q.put("day", tomorrow);
+                p.edit().putString("quests", all.toString()).remove("notified." + id).apply();
+                return true;
+            }
+        } catch (JSONException e) { throw new IllegalStateException(e); }
+        return false;
+    }
+
     void removeQuest(long id) {
         JSONArray all = purge(), keep = new JSONArray();
         for (int i = 0; i < all.length(); i++) {
