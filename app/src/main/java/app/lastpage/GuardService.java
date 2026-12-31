@@ -41,7 +41,7 @@ import android.widget.TextView;
 public class GuardService extends Service {
     private static final String ACTION_MAIN_ACTIVITY_VISIBILITY = "app.lastpage.MAIN_ACTIVITY_VISIBILITY";
     private static final String EXTRA_MAIN_ACTIVITY_VISIBLE = "main_activity_visible";
-    private static final long TICK = 1_000, SCREEN_OFF_TICK = 30_000L, USAGE_EVENT_OVERLAP = 60_000L;
+    private static final long TICK = 1_000, SCREEN_OFF_TICK = 30_000L, USAGE_EVENT_OVERLAP = 10_000L;
     private static final long EXIT_CONFIRM_MS = 1_200L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Store store;
