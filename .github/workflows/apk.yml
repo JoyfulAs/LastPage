@@ -1,6 +1,6 @@
 name: Build and Release APK
 on:
-  workflow_dispatch:
+  workflow_dispatch
 permissions:
   contents: write
 jobs:
@@ -18,11 +18,14 @@ jobs:
         with:
           path: ~/lastpage-signing
           key: lastpage-signing-v1-${{ github.ref_name }}
+          restore-keys: |
+            lastpage-signing-v1-fix/accessibility-foreground-guard
       - name: Require the original v0.55 signing-key cache
-        if: steps.signing-cache.outputs.cache-hit != 'true'
         run: |
-          echo "Original v0.55 signing-key cache was not restored; refusing to generate a new key." >&2
-          exit 1
+          if ! test -s ~/lastpage-signing/lastpage.jks; then
+            echo "Original v0.55 signing-key file was not restored; refusing to generate a new key." >&2
+            exit 1
+          fi
       - name: Create or restore signing key
         run: |
           mkdir -p ~/lastpage-signing
